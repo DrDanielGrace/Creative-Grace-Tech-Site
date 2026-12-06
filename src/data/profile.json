@@ -2,11 +2,11 @@
   "name": "Daniel Ayobamidele Grace",
   "brand": "Creative Grace",
   "brandAlt": "CG Research",
-  "role": "Flight Software & Autonomous AI Systems",
+  "role": "Flight Software & Reliable Systems",
   "location": "Lagos, Nigeria",
-  "coordinates": "6.52°N, 3.38°E · WAT",
+  "coordinates": "6.52\u00b0N, 3.38\u00b0E \u00b7 WAT",
   "email": "ayobamideledanielojo@gmail.com",
-  "bio": "Daniel Ayobamidele Grace (Creative Grace) is a solo builder in Lagos, Nigeria, trained in commercial Flight Dispatch (Lagos Aviation Academy, FAA Safety Team), shipping autonomous AI systems and flight software that run in production: CG Trivia (79,300+ matches, real on-chain payouts), a 170-agent fleet across three clouds, the Covenant Jury Guide API, 3 Qt 6.12 C++ crash patches with ASan reproducers, an Apple Metal Keccak GPU solver, and offline-first aerospace tools like SkyPass, working toward indigenous satellite launches from Nigeria.",
+  "bio": "Daniel Ayobamidele Grace (Creative Grace) is a trained flight dispatcher and founder of Creative Grace, a small two-person software company in Lagos, Nigeria working toward aerospace software built in Africa: three live products in production (CG Trivia, the Covenant Jury Guide API, and the Hackathon Hub), 3 Qt 6.12 C++ crash patches with ASan reproducers, an Apple Metal Keccak GPU solver, and offline-first tools like SkyPass.",
   "socials": {
     "github": "https://github.com/DrDanielGrace",
     "linkedin": "https://www.linkedin.com/in/danielayobamidelegrace",
@@ -17,29 +17,59 @@
     "mediumEssay": "https://medium.com/@DrDanielGrace/the-mathematics-of-flight-why-precision-fuel-calculation-is-the-lifeline-of-commercial-aviation-f2dedcc285ec",
     "instagram": [
       {
-        "label": "Instagram · Post",
+        "label": "Instagram \u00b7 Post",
         "title": "3D Visual / Unreal Engine Showcase I",
         "url": "https://www.instagram.com/p/DIMIwiOtj0R/"
       },
       {
-        "label": "Instagram · Post",
+        "label": "Instagram \u00b7 Post",
         "title": "3D Visual / Archviz & Motion Study II",
         "url": "https://www.instagram.com/p/DHqa3FqtRWq/?img_index=2"
       },
       {
-        "label": "Instagram · Reel",
+        "label": "Instagram \u00b7 Reel",
         "title": "Creative Grace 3D Cinematic Reel",
         "url": "https://www.instagram.com/reel/DJF42pyqvJG/"
       }
     ]
   },
+  "team": [
+    {
+      "name": "Daniel Ayobamidele Grace",
+      "role": "Founder & CEO",
+      "focus": "Engineering, Flight Software & Systems",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/DrDanielGrace"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/danielayobamidelegrace"
+        }
+      ]
+    },
+    {
+      "name": "Promise Oluwatosin Grace",
+      "role": "CFO",
+      "focus": "Finance, Operations & Scientific Research",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/promisegrace/"
+        },
+        {
+          "label": "Research Portfolio",
+          "url": "https://drdanielgrace.github.io/promise-grace/"
+        }
+      ]
+    }
+  ],
   "certifications": [
-    "Advanced Flight Dispatch - Lagos Aviation Academy (2026)",
-    "Basic Flight Dispatch - Lagos Aviation Academy (2025)",
+    "Flight Dispatch (Basic 2025 & Advanced 2026) - Lagos Aviation Academy",
     "NAFI Performance Charts Case Studies - FAA Safety Team (2026)",
     "CS50x & CS50P - Harvard University (2026)",
-    "AI Fluency: Framework & Foundations - Anthropic (2026)",
-    "C++ for Game Development - Udemy (2025)"
+    "AI Fluency: Framework & Foundations - Anthropic (2026)"
   ],
   "aiEvaluation": [
     "Fleet AI - coding-agent evaluation task design (long-horizon, tool-use, kernel/Jira workflows)",
@@ -49,42 +79,42 @@
   "grantTracks": {
     "ai-grants": {
       "label": "AI & Agent Grants",
-      "angle": "Solo agent-systems engineer running a 170-agent production fleet and public evidence tooling from Lagos.",
-      "customIntro": "Daniel Ayobamidele Grace is a solo builder in Lagos running a 170-agent production fleet across three clouds. He shipped CG Trivia (79,300+ matches, ~9,700 LOC Python, 109 tests, real on-chain payouts), the Delphi evidence-mining agent with verified Gensyn SDK bug reports, and the Covenant Jury Guide's deterministic pre-checks. He also evaluates frontier AI hands-on through Fleet AI, Outlier, and Stellar AI work, which keeps his builds honest about what agents actually do in production.",
+      "angle": "Two-person team running production agent systems and public evaluation tooling from Lagos.",
+      "customIntro": "Creative Grace is a small two-person software company in Lagos, Nigeria, founded by Daniel Ayobamidele Grace. The team runs three live products in production: CG Trivia (79,300+ completed matches, ~9,700 LOC Python, 109 tests, automated prize payouts), the Covenant Jury Guide API (three deterministic local checks before any LLM call), and a Hackathon Hub with a Telegram-gated Delphi evidence-mining agent. Founder Daniel Grace also evaluates frontier AI hands-on through Fleet AI, Outlier, and Stellar AI work, which keeps the builds honest about what agents actually do in production.",
       "points": [
-        "<strong>CG Trivia</strong> (cgtrivia.creativegrace.tech): 79,300+ matches, ~9,700 LOC Python, 109 tests, real on-chain payouts.",
-        "<strong>170-agent PoA fleet, 24/7</strong>: multi-cloud orchestration with WAL-journaled async pipelines, run solo on lean VPS budgets.",
-        "<strong>Covenant Jury Guide</strong> (jury.creativegrace.tech): three deterministic local checks before any LLM call. Evaluation work at Fleet AI, Outlier, and Stellar AI."
+        "<strong>CG Trivia</strong> (cgtrivia.creativegrace.tech): 79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts.",
+        "<strong>Covenant Jury Guide</strong> (jury.creativegrace.tech): three deterministic local checks before any LLM call, live and accepting reviews.",
+        "<strong>Hands-on AI evaluation</strong>: Fleet AI, Outlier, and Stellar AI work; Delphi evidence-mining agent with verified Gensyn SDK bug reports."
       ]
     },
     "aerospace": {
       "label": "Aerospace & Flight Systems",
-      "angle": "Formally trained flight dispatcher shipping offline-first aviation and satellite tools for African skies.",
-      "customIntro": "Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) with FAA Safety Team / NAFI performance-charts case studies. He builds the tools he wished existed: SkyPass, an offline SGP4 satellite pass predictor for 3G Android; a Live Flight Tracker on OpenSky ADS-B; and a Drone Mission Planner, all on a 7-year course toward indigenous satellite launches from Nigeria.",
+      "angle": "Flight-dispatch-trained team working toward aerospace software built in Africa.",
+      "customIntro": "Creative Grace is a small software company in Lagos working toward aerospace software built in Africa. Founder Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) with FAA Safety Team / NAFI performance-charts case studies. The team builds the tools African aviation needs: SkyPass, an offline SGP4 satellite pass predictor for 3G Android; a Live Flight Tracker on OpenSky ADS-B; and a Drone Mission Planner with dispatch-grade reserve math.",
       "points": [
         "<strong>Flight Dispatch trained</strong>: Lagos Aviation Academy (Basic 2025, Advanced 2026) plus FAA Safety Team / NAFI performance-charts case studies.",
         "<strong>SkyPass</strong>: offline SGP4 satellite pass predictor for 3G Android, built for African ground stations; real Lagos CLI output on GitHub.",
-        "<strong>Live Flight Tracker + Drone Mission Planner</strong>: OpenSky ADS-B tracking and mission planning, on a 7-year course toward indigenous Nigerian satellite launches."
+        "<strong>Live Flight Tracker + Drone Mission Planner</strong>: OpenSky ADS-B tracking and dispatch-grade mission planning, both open source."
       ]
     },
     "hackathons": {
       "label": "Hackathons & Accelerators",
-      "angle": "Solo builder who ships production systems fast: five live subdomains and real prize history.",
-      "customIntro": "Daniel Ayobamidele Grace ships fast and alone: five live production subdomains on creativegrace.tech, a $7,250 Gensyn Arena result from the Delphi evidence-mining agent, verified SDK bug bounties, CG Trivia featured by EmblemVault and SearchPoA, and a live Trac validator plus FLOP fleet on testnet. He writes the code, runs the infrastructure, and answers the pager.",
+      "angle": "Two-person team that ships production systems fast: three live products and real arena history.",
+      "customIntro": "Creative Grace ships fast on lean budgets: three live products on creativegrace.tech (CG Trivia, Covenant Jury Guide, Hackathon Hub), a Delphi evidence-mining agent built for Gensyn's Delphi Agent Arena ($7,250 prize pool) with verified SDK bug reports, and open-source systems work on GitHub (SkyPass, Qt 6.12 C++ crash fixes, Chessmaster AI 2.0, Open Grammarly). A two-person team pairs with AI coding agents to cover design, code, and operations.",
       "points": [
-        "<strong>Ships under pressure</strong>: five production subdomains on creativegrace.tech designed, built, and operated solo.",
-        "<strong>Delphi Evidence Mining Agent</strong>: $7,250 Gensyn Arena result plus verified SDK bug bounties; live hub at hackathon.creativegrace.tech.",
-        "<strong>CG Trivia + Trac validator</strong>: featured by EmblemVault & SearchPoA; Trac Validator Issue #8 with a live FLOP fleet on testnet.creativegrace.tech."
+        "<strong>Ships under pressure</strong>: three production subdomains on creativegrace.tech designed, built, and operated by a two-person team.",
+        "<strong>Delphi Evidence Mining Agent</strong>: built for Gensyn's Delphi Agent Arena ($7,250 prize pool) plus verified SDK bug reports; live hub at hackathon.creativegrace.tech.",
+        "<strong>CG Trivia + open-source systems</strong>: featured by EmblemVault &amp; SearchPoA; 79,300+ matches with automated prize payouts; SkyPass, Chessmaster AI 2.0, and Open Grammarly ship open source."
       ]
     },
     "systems": {
       "label": "Systems & Full-Stack",
-      "angle": "Low-level systems engineer: C++ crash patches, GPU shaders, and native bridges.",
-      "customIntro": "Daniel Ayobamidele Grace works below the framework layer: three Qt 6.12 C++ accessibility crash patches with ASan reproducers (QTBUG-149629, QAccessibleTable::modelChange, a macOS Cocoa -1 subscript guard), a hand-written 24-round Keccak Metal GPU shader on Apple M3 Pro, a native ARM64 Stockfish 19 UCI bridge inside Chessmaster AI 2.0, and Open Grammarly, a zero-cloud Harper WASM checker.",
+      "angle": "Low-level systems engineering: C++ crash patches, GPU shaders, and native bridges.",
+      "customIntro": "Creative Grace works below the framework layer: three Qt 6.12 C++ accessibility crash patches with ASan reproducers (QTBUG-149629, QAccessibleTable::modelChange, a macOS Cocoa -1 subscript guard), a hand-written 24-round Keccak Metal GPU shader on Apple M3 Pro, a native ARM64 Stockfish 19 UCI bridge inside Chessmaster AI 2.0, and Open Grammarly, a zero-cloud Harper WASM checker - all in public repos.",
       "points": [
         "<strong>3 Qt 6.12 C++ patches</strong>: accessibility crash fixes with ASan reproducers (QTBUG-149629, QAccessibleTable::modelChange, macOS Cocoa -1 subscript guard).",
         "<strong>STONK</strong>: hand-written 24-round Keccak Metal GPU shader plus Swift worker on Apple M3 Pro.",
-        "<strong>Chessmaster AI 2.0 + Open Grammarly</strong>: native ARM64 Stockfish 19 UCI bridge; zero-cloud Harper WASM grammar checker."
+        "<strong>Chessmaster AI 2.0 + Open Grammarly</strong>: native ARM64 Stockfish 19 UCI bridge; zero-cloud Harper WASM grammar checker - both open source."
       ]
     }
   }

@@ -3,7 +3,7 @@
  * Reuses the playwright install from the sibling project (no new download).
  */
 import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,8 +62,56 @@ console.log('== Voice scan (em-dash + buzzword hygiene) ==');
   const dashHits = texts.filter((t) => t.includes('—')).length;
   const buzzRe = /mission-driven|trajectory|bespoke|rigor|craftsmanship/i;
   const buzzHits = texts.filter((t) => buzzRe.test(t)).length;
+  const soloRe = /\bsolo\b|\balone\b|\bi build\b|inside knowledge|\$7,250 gensyn arena result|on-chain poa payouts|indigenous satellite|7-\d+ year course/i;
+  const soloHits = texts.filter((t) => soloRe.test(t)).length;
   assert(`zero em-dashes across ${htmlFiles.length} pages + llms.txt`, dashHits === 0, `${dashHits} files`);
   assert('zero banned buzzwords across dist + llms.txt', buzzHits === 0, `${buzzHits} files`);
+  assert('zero solo/first-person/stale phrasing across dist + llms.txt', soloHits === 0, `${soloHits} files`);
+  // mercor-daemon removed: no route, no card
+  assert('mercor-daemon removed from build', !existsSync(join(ROOT, 'dist/work/mercor-daemon/index.html')));
+  // Quick Pitch keeps testnet/poa out: they live on /systems and the project grid only.
+  // The command palette's search index legitimately still lists them, so scope the
+  // check to rendered page content with the palette removed.
+  const gq = await ctx.newPage();
+  watch(gq);
+  await gq.goto(BASE + '/grants', { waitUntil: 'domcontentloaded' });
+  const grantsHtml = await gq.evaluate(() => {
+    document.getElementById('cmd-palette')?.remove();
+    document.getElementById('cmd-index')?.remove();
+    return document.body.innerHTML;
+  });
+  await gq.close();
+  const grantsInfraRe = /testnet\.creativegrace\.tech|poa\.creativegrace\.tech|170-bot|170 agents/i;
+  assert('/grants Quick Pitch has zero testnet/poa/170-fleet refs', !grantsInfraRe.test(grantsHtml));
+}
+
+// ---------- 0b. OG meta + og image dimensions ----------
+console.log('== OG meta & banner ==');
+{
+  const ogP = await ctx.newPage();
+  watch(ogP);
+  await ogP.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  const meta = await ogP.evaluate(() => {
+    const g = (sel) => document.querySelector(sel)?.getAttribute('content') ?? null;
+    return {
+      site: g('meta[property="og:site_name"]'),
+      img: g('meta[property="og:image"]'),
+      w: g('meta[property="og:image:width"]'),
+      h: g('meta[property="og:image:height"]'),
+      alt: g('meta[property="og:image:alt"]'),
+      card: g('meta[name="twitter:card"]'),
+      timg: g('meta[name="twitter:image"]'),
+    };
+  });
+  assert('og:site_name = Creative Grace', meta.site === 'Creative Grace', meta.site);
+  assert('og:image absolute URL', meta.img === 'https://creativegrace.tech/images/creative-grace-og.png', meta.img);
+  assert('og:image:width=1200 + height=630', meta.w === '1200' && meta.h === '630', `${meta.w}x${meta.h}`);
+  assert('twitter:card=summary_large_image', meta.card === 'summary_large_image', meta.card);
+  assert('twitter:image set', meta.timg === 'https://creativegrace.tech/images/creative-grace-og.png', meta.timg);
+  await ogP.close();
+  const ogBuf = readFileSync(join(ROOT, 'dist/images/creative-grace-og.png'));
+  assert('dist og PNG is exactly 1200x630', ogBuf.readUInt32BE(16) === 1200 && ogBuf.readUInt32BE(20) === 630,
+    `${ogBuf.readUInt32BE(16)}x${ogBuf.readUInt32BE(20)}`);
 }
 
 async function setTheme(p, theme) {
@@ -195,10 +243,10 @@ console.log('== Hero canvas ==');
     return n;
   });
   assert('canvas renders non-blank pixels (light)', inkL > 500, `alpha px=${inkL}`);
-  await hc.screenshot({ path: `${SHOTS}/v4-hero-light.png` });
+  await hc.screenshot({ path: `${SHOTS}/v5-hero-light.png` });
   await setTheme(hc, 'dark');
   await hc.waitForTimeout(300);
-  await hc.screenshot({ path: `${SHOTS}/v4-hero-dark.png` });
+  await hc.screenshot({ path: `${SHOTS}/v5-hero-dark.png` });
   await hc.close();
 
   // mobile canvas strip: no overflow, still paints
@@ -212,7 +260,7 @@ console.log('== Hero canvas ==');
     overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   }));
   assert('mobile canvas strip paints with zero overflow', mGeo.w > 100 && !mGeo.overflow, JSON.stringify(mGeo));
-  await hm.screenshot({ path: `${SHOTS}/v4-mobile-375.png` });
+  await hm.screenshot({ path: `${SHOTS}/v5-mobile-375.png` });
   await hm.close();
 
   // reduced motion: single static frame, no loop, no throw
@@ -251,7 +299,7 @@ console.log('== Subpage <h1> sizing (page-title) ==');
     assert(`above-fold content on ${route} paints at opacity 1 immediately`, op === '1', `opacity=${op}`);
   }
   await hp.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
-  await hp.screenshot({ path: `${SHOTS}/v4-contact-h1.png` });
+  await hp.screenshot({ path: `${SHOTS}/v5-contact-h1.png` });
   await hp.close();
 }
 
@@ -274,8 +322,8 @@ for (const w of [375, 768]) {
   assert(`drawer opens @ ${w}px (aria-expanded + visible)`, expanded === 'true' && drawerOpen);
   const links = await mNav.$$eval('#mobile-nav-drawer a', (as) => as.map((a) => a.textContent.trim()));
   assert(
-    `drawer lists all 6 links @ ${w}px`,
-    ['Systems', 'Projects', 'Story', 'Writing', 'Quick Pitch', 'Contact'].every((l) => links.includes(l)),
+    `drawer lists all 7 links @ ${w}px`,
+    ['Systems', 'Projects', 'Story', 'Team', 'Writing', 'Quick Pitch', 'Contact'].every((l) => links.includes(l)),
     JSON.stringify(links),
   );
   if (w === 375) await mNav.screenshot({ path: `${SHOTS}/mobile-375-nav.png` });
@@ -310,8 +358,8 @@ await page.goto(BASE + '/', { waitUntil: 'networkidle' });
 await page.waitForTimeout(400);
 const statuses = await page.$$eval('#telemetry .svc-card .svc-status-text', (els) => els.map((e) => e.textContent.trim()));
 assert(
-  'all 5 services fall back to "Active · Edge"',
-  statuses.length === 5 && statuses.every((t) => t === 'Active · Edge'),
+  'all 3 live products fall back to "Active · Edge"',
+  statuses.length === 3 && statuses.every((t) => t === 'Active · Edge'),
   JSON.stringify(statuses),
 );
 const stamp = await page.textContent('#telemetry-stamp');
@@ -346,10 +394,10 @@ const liveStatuses = await tPage.$$eval('#telemetry .svc-card', (cards) =>
   cards.map((c) => `${c.dataset.serviceId}:${c.querySelector('.svc-status-text').textContent.trim()}`),
 );
 console.log('    mocked badges:', JSON.stringify(liveStatuses));
+assert('strip shows exactly 3 product cards', liveStatuses.length === 3, JSON.stringify(liveStatuses));
 assert('mocked: cgtrivia live with latency', liveStatuses.some((s) => s === 'cgtrivia:Live · 42ms'), JSON.stringify(liveStatuses));
 assert('mocked: jury live', liveStatuses.some((s) => s === 'jury:Live · 87ms'));
 assert('mocked: hackathon degraded with detail', liveStatuses.some((s) => s.includes('hackathon:Degraded')));
-assert('mocked: poa stays static edge', liveStatuses.some((s) => s === 'poa:Active · Edge'));
 const cached = await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1'));
 assert('sessionStorage cache written', cached !== null && cached.includes('"savedAt"'));
 const stamp2 = await tPage.textContent('#telemetry-stamp');
@@ -450,7 +498,7 @@ await lg.close();
 
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 await page.waitForTimeout(600);
-await page.screenshot({ path: `${SHOTS}/v4-quick-pitch.png` });
+await page.screenshot({ path: `${SHOTS}/v5-quick-pitch.png` });
 
 // auto-close on navigation (click "Open /grants ↗" inside dialog)
 await page.click('dialog#grant-brief a[href="/grants"]');
@@ -466,16 +514,16 @@ await page.waitForTimeout(350);
 const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
 const count0 = await page.textContent('#project-count');
-assert('count reads flagship variant', /Showing 6 flagships of 15 systems/.test(count0 ?? ''), count0);
+assert('count reads flagship variant', /Showing 6 flagships of 14 systems/.test(count0 ?? ''), count0);
 const expandVisible = await page.isVisible('#grid-expand');
 const expandLabel = await page.textContent('#grid-expand');
-assert('expand button visible with "+9 more" label', expandVisible && /Show all 15 systems \(\+9 more\)/.test(expandLabel ?? ''), expandLabel);
+assert('expand button visible with "+8 more" label', expandVisible && /Show all 14 systems \(\+8 more\)/.test(expandLabel ?? ''), expandLabel);
 await page.click('#grid-expand');
 await page.waitForTimeout(200);
 const visibleAll = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
-assert('expand shows all 15 cards', visibleAll === 15, `visible=${visibleAll}`);
+assert('expand shows all 14 cards', visibleAll === 14, `visible=${visibleAll}`);
 const countAll = await page.textContent('#project-count');
-assert('count reads 15 of 15 after expand', /Showing 15 of 15 systems/.test(countAll ?? ''), countAll);
+assert('count reads 14 of 14 after expand', /Showing 14 of 14 systems/.test(countAll ?? ''), countAll);
 const collapseLabel = await page.textContent('#grid-expand');
 assert('button toggles to "Show flagship 6"', /Show flagship 6/.test(collapseLabel ?? ''), collapseLabel);
 await page.click('#grid-expand');
@@ -486,7 +534,7 @@ assert('collapse returns to 6 flagships', visibleBack === 6, `visible=${visibleB
 await page.fill('#project-search', 'skypass');
 await page.waitForTimeout(150);
 const count1 = await page.textContent('#project-count');
-assert('search "skypass" narrows count (across all 15)', /Showing 1 of 15/.test(count1 ?? ''), count1);
+assert('search "skypass" narrows count (across all 14)', /Showing 1 of 14/.test(count1 ?? ''), count1);
 const expandHiddenWhileSearching = !(await page.isVisible('#grid-expand'));
 assert('expand button hidden while searching', expandHiddenWhileSearching);
 const urlQ = page.url();
@@ -500,18 +548,18 @@ assert('empty state appears on 0 matches', emptyShown);
 await page.click('#project-reset');
 await page.waitForTimeout(150);
 const count2 = await page.textContent('#project-count');
-assert('Reset filters restores flagship-6', /Showing 6 flagships of 15/.test(count2 ?? ''), count2);
-// search reaches non-flagship cards too (mercor-daemon is not flagship)
-await page.fill('#project-search', 'mercor');
+assert('Reset filters restores flagship-6', /Showing 6 flagships of 14/.test(count2 ?? ''), count2);
+// search reaches non-flagship cards too (chessmaster-ai is not flagship)
+await page.fill('#project-search', 'chessmaster');
 await page.waitForTimeout(150);
 const countM = await page.textContent('#project-count');
-assert('search reaches non-flagship cards', /Showing 1 of 15/.test(countM ?? ''), countM);
+assert('search reaches non-flagship cards', /Showing 1 of 14/.test(countM ?? ''), countM);
 await page.fill('#project-search', '');
 // restore on load
 await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
 const count3 = await page.textContent('#project-count');
-assert('?q=metal restores filtered state on load', /Showing \d+ of 15/.test(count3 ?? '') && !count3.includes('flagships'), count3);
+assert('?q=metal restores filtered state on load', /Showing \d+ of 14/.test(count3 ?? '') && !count3.includes('flagships'), count3);
 
 // ---------- 9. Contact page ----------
 console.log('== /contact page ==');
@@ -551,7 +599,50 @@ await settleScroll(page);
 await page.screenshot({ path: `${SHOTS}/contact-light.png`, fullPage: true });
 await setTheme(page, 'dark');
 
-// ---------- 10. Filters regression (category filters search all 15; 'all' returns to flagship-6) ----------
+// ---------- 9b. Team section + open-source GitHub links ----------
+console.log('== Team section & open-source repos ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+const team = await page.evaluate(() => {
+  const el = document.getElementById('team');
+  return {
+    exists: !!el,
+    names: Array.from(el?.querySelectorAll('.team-name') ?? []).map((n) => n.textContent.trim()),
+    roles: Array.from(el?.querySelectorAll('.team-role') ?? []).map((n) => n.textContent.trim()),
+    links: Array.from(el?.querySelectorAll('.team-links a') ?? []).map((a) => a.getAttribute('href')),
+  };
+});
+assert('#team section present', team.exists);
+assert(
+  'team lists Daniel + Promise',
+  team.names.some((n) => /Daniel Ayobamidele Grace/.test(n)) && team.names.some((n) => /Promise Oluwatosin Grace/.test(n)),
+  JSON.stringify(team.names),
+);
+assert('roles are Founder & CEO + CFO', team.roles.includes('Founder & CEO') && team.roles.includes('CFO'), JSON.stringify(team.roles));
+assert('Promise LinkedIn link present', team.links.includes('https://www.linkedin.com/in/promisegrace/'), JSON.stringify(team.links));
+assert('nav has Team anchor', await page.isVisible('.nav-links a[href="/#team"]'));
+for (const [slug, repo] of [
+  ['chessmaster-ai', 'https://github.com/DrDanielGrace/chessmaster-ai'],
+  ['open-grammarly', 'https://github.com/DrDanielGrace/open-grammarly'],
+]) {
+  await page.goto(BASE + `/work/${slug}`, { waitUntil: 'domcontentloaded' });
+  const ok = await page.$(`.case-links a[href="${repo}"]`);
+  assert(`/work/${slug} links to ${repo}`, ok !== null);
+}
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await setTheme(page, 'dark');
+await page.evaluate(() => document.getElementById('team')?.scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(600);
+const teamEl = await page.$('#team');
+await teamEl?.screenshot({ path: `${SHOTS}/v5-team-dark.png` });
+// cg-trivia card dark-mode bezel
+const cgCard = await page.$('.project-card[href="/work/cg-trivia"]');
+if (cgCard) {
+  await cgCard.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await cgCard.screenshot({ path: `${SHOTS}/v5-cgtrivia-dark.png` });
+}
+
+// ---------- 10. Filters regression (category filters search all 14; 'all' returns to flagship-6) ----------
 console.log('== Project filters (regression) ==');
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
@@ -573,7 +664,7 @@ console.log('== Screenshots ==');
 await page.goto(BASE + '/', { waitUntil: 'networkidle' });
 await setTheme(page, 'dark');
 await settleScroll(page);
-await page.screenshot({ path: `${SHOTS}/v4-desktop-full.png`, fullPage: true });
+await page.screenshot({ path: `${SHOTS}/v5-desktop-full.png`, fullPage: true });
 await setTheme(page, 'light');
 await settleScroll(page);
 await page.screenshot({ path: `${SHOTS}/desktop-1440-light.png`, fullPage: true });
@@ -795,7 +886,7 @@ const shadowTick = await page.$eval('#sky-shadow-tick', (e) => e.getAttribute('y
 assert('shadow threshold tick positioned', shadowTick !== null && Number(shadowTick) > 50 && Number(shadowTick) < 104, shadowTick);
 await setRange('#sky-sun', -9);
 await setRange('#sky-el', 37);
-await labEl?.screenshot({ path: `${SHOTS}/v4-skypass-lab.png` });
+await labEl?.screenshot({ path: `${SHOTS}/v5-skypass-lab.png` });
 
 // lab at 375px
 const labMob = await ctx.newPage();

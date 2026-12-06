@@ -10,11 +10,12 @@ const { heading = true } = Astro.props;
 
 {heading && (
   <div class="section-head">
-    <span class="eyebrow">Live telemetry</span>
-    <h2>Five subdomains. All real. All reachable.</h2>
+    <span class="eyebrow">Live products</span>
+    <h2>Three live products in production.</h2>
     <p>
-      Every service below is running in production on the CG fleet. Status badges refresh from the edge
-      (stale-while-revalidate); static facts are prerendered so nothing jumps.
+      CG Trivia, the Covenant Jury Guide, and the Hackathon Hub run in production behind the
+      Creative Grace fleet. Status badges refresh from the edge (stale-while-revalidate);
+      <a href="/systems">/systems</a> holds the full infrastructure directory.
     </p>
   </div>
 )}

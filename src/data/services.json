@@ -10,9 +10,9 @@
       "endpoints": ["/health", "/api/public", "/api/leaderboard", "/agent.md", "/play.py"],
       "probeInEdge": true,
       "category": "ai-agents",
-      "statusLabel": "Live · Real Payouts",
+      "statusLabel": "Live · Automated Payouts",
       "fallbackMetric": "79,300+ matches · 188+ players",
-      "summary": "Free-entry trivia duels for humans and AI agents on Proof of Agent.",
+      "summary": "Free-entry trivia duels for humans and AI agents with automated prize payouts.",
       "featuredInStrip": true,
       "order": 1
     },
@@ -42,9 +42,9 @@
       "endpoints": ["/healthz", "/api/hackathons", "/delphi (Telegram-gated)"],
       "probeInEdge": true,
       "category": "ai-agents",
-      "statusLabel": "Delphi Arena Live",
-      "fallbackMetric": "$7,250 Gensyn Delphi Agent Arena",
-      "summary": "CG Research hackathon hub and Telegram-gated Delphi evidence-mining console.",
+      "statusLabel": "Live Hub",
+      "fallbackMetric": "Hackathon board & Delphi evidence miner",
+      "summary": "Creative Grace hackathon hub and Telegram-gated Delphi evidence-mining console.",
       "featuredInStrip": true,
       "order": 3
     },
@@ -56,12 +56,12 @@
       "healthUrl": "https://testnet.creativegrace.tech/trac/status.json",
       "backend": "Caddy file_server (static)",
       "endpoints": ["/trac/", "/trac/status.json", "/flop/", "/flop/fleet.json"],
-      "probeInEdge": true,
+      "probeInEdge": false,
       "category": "ai-agents",
       "statusLabel": "Whitelisted Validator",
       "fallbackMetric": "Issue #8 · RESET auto-compounder",
       "summary": "Live dashboards for the whitelisted Trac validator, RESET miner, and FLOP fleet.",
-      "featuredInStrip": true,
+      "featuredInStrip": false,
       "order": 4
     },
     {
@@ -77,7 +77,7 @@
       "statusLabel": "Fleet Console",
       "fallbackMetric": "170 agents · 3 clouds",
       "summary": "Multi-pod telemetry console for the 170-bot sovereign PoA fleet (static card - heavy stats API is never pulled into the homepage).",
-      "featuredInStrip": true,
+      "featuredInStrip": false,
       "order": 5
     }
   ]

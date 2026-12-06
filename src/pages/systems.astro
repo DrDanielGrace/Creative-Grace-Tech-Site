@@ -5,7 +5,7 @@ import { services } from '../lib/data';
 ---
 
 <BaseLayout
-  title="Systems Directory · creativegrace.tech"
+  title="Systems Directory · Creative Grace"
   description="Full directory of live creativegrace.tech subdomains, endpoints, and backend architecture: CG Trivia, Covenant Jury, Hackathon Hub, Trac/FLOP monitors, and the PoA Fleet Console."
 >
   <section class="section">
@@ -55,9 +55,9 @@ import { services } from '../lib/data';
         <p>
           <strong>creativegrace.tech</strong> (this site) is pure static HTML on Cloudflare Pages, it cannot
           502 because there is no upstream process. Telemetry badges are served by a Cloudflare Pages
-          Function at <code class="mono">/api/telemetry</code> that probes the four lightweight health
-          endpoints server-side with a 3.5s timeout and a 60s edge cache, so visitors never hit the VPS
-          directly and there are no CORS issues.
+          Function at <code class="mono">/api/telemetry</code> that probes the three live product health
+          endpoints server-side with a 4.5s timeout, a 60s edge cache, and 300s stale-while-revalidate,
+          so visitors never hit the VPS directly and there are no CORS issues.
         </p>
         <p>
           The five subdomains resolve to a Contabo VPS running Caddy as a modular reverse proxy:

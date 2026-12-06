@@ -22,8 +22,9 @@ const chip = statusChip(p.status);
     </span>
   )}
   {p.media.type === 'image' && p.media.src && p.media.fit !== 'contain' && (
-    <span class="card-media">
+    <span class:list={['card-media', p.media.lightArt && 'light-art']}>
       <img src={p.media.src} alt={p.media.alt ?? ''} width="640" height="360" loading="lazy" />
+      {p.media.caption && <span class="card-cap">{p.media.caption}</span>}
     </span>
   )}
   {p.media.type === 'terminal' && p.media.preview && (

@@ -6,15 +6,16 @@ import AerospaceLab from '../components/AerospaceLab.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import Studios from '../components/Studios.astro';
 import Aerospace from '../components/Aerospace.astro';
+import Team from '../components/Team.astro';
 import Writing from '../components/Writing.astro';
 ---
 
 <BaseLayout
-  title="Daniel Ayobamidele Grace · Creative Grace | Flight Software & Autonomous AI Systems"
-  description="Solo builder in Lagos shipping production autonomous AI systems (170-agent fleet, CG Trivia, Covenant Jury API), Qt C++ patches, Apple Metal GPU solvers, and offline-first aerospace tools."
+  title="Creative Grace | Flight Software & Reliable Systems"
+  description="Creative Grace is a small two-person software company in Lagos working toward aerospace software built in Africa: live products in production, Qt C++ patches, Apple Metal GPU solvers, and offline-first flight tools."
 >
   <Hero />
-  <section class="section" id="systems" aria-label="Live subdomain telemetry">
+  <section class="section" id="systems" aria-label="Live products in production">
     <div class="container" data-reveal>
       <TelemetryStrip />
     </div>
@@ -37,6 +38,11 @@ import Writing from '../components/Writing.astro';
   <section class="section" id="aerospace" aria-label="Aerospace story and credentials">
     <div class="container" data-reveal>
       <Aerospace />
+    </div>
+  </section>
+  <section class="section" id="team" aria-label="Creative Grace team">
+    <div class="container" data-reveal>
+      <Team />
     </div>
   </section>
   <section class="section" id="writing" aria-label="Writing and video demos">

@@ -53,15 +53,17 @@ mockFetch(async (url) => {
 let res = await onRequestGet();
 let body = await res.json();
 assert('status 200', res.status === 200);
-assert('cache-control has max-age=60 & s-maxage=60',
+assert('cache-control has max-age=60, s-maxage=60, stale-while-revalidate=300',
   /max-age=60/.test(res.headers.get('cache-control')) &&
-  /s-maxage=60/.test(res.headers.get('cache-control')));
+  /s-maxage=60/.test(res.headers.get('cache-control')) &&
+  /stale-while-revalidate=300/.test(res.headers.get('cache-control')));
 assert('content-type json', /application\/json/.test(res.headers.get('content-type')));
 assert('checkedAt is ISO', !Number.isNaN(Date.parse(body.checkedAt)));
-for (const id of ['cgtrivia', 'jury', 'hackathon', 'testnet']) {
+for (const id of ['cgtrivia', 'jury', 'hackathon']) {
   assert(`${id} live with latencyMs`,
     body.services[id]?.status === 'live' && typeof body.services[id]?.latencyMs === 'number');
 }
+assert('testnet static (never fetched)', body.services.testnet?.status === 'static');
 assert('poa static (never fetched)', body.services.poa?.status === 'static');
 
 console.log('Scenario 2: mixed 502 + 404');
@@ -80,13 +82,13 @@ assert('still HTTP 200 overall', res.status === 200);
 
 console.log('Scenario 3: network failures & abort');
 mockFetch(async (url, init) => {
-  if (url.includes('testnet')) {
-    // hang until the function's AbortSignal.timeout(3500) fires;
+  if (url.includes('hackathon')) {
+    // hang until the function's AbortSignal.timeout(4500) fires;
     // ref'd fallback timer keeps the event loop alive until it does.
     return await new Promise((_, reject) => {
       const keepAlive = setTimeout(
         () => reject(new DOMException('The operation timed out', 'TimeoutError')),
-        3700,
+        4700,
       );
       init?.signal?.addEventListener('abort', () => {
         clearTimeout(keepAlive);
@@ -99,9 +101,10 @@ mockFetch(async (url, init) => {
 res = await onRequestGet();
 body = await res.json();
 assert('overall still 200', res.status === 200);
-assert('testnet degraded (timeout detail)',
-  body.services.testnet?.status === 'degraded' && /timeout/.test(body.services.testnet.detail ?? ''));
+assert('hackathon degraded (4500ms timeout detail)',
+  body.services.hackathon?.status === 'degraded' && /timeout 4500ms/.test(body.services.hackathon.detail ?? ''));
 assert('cgtrivia degraded (unreachable)', body.services.cgtrivia?.status === 'degraded');
+assert('testnet still static', body.services.testnet?.status === 'static');
 assert('poa still static', body.services.poa?.status === 'static');
 
 globalThis.fetch = realFetch;

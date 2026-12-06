@@ -53,6 +53,7 @@ const projectSchema = z.object({
   media: z.object({
     type: z.enum(['image', 'terminal', 'youtube']).nullable(),
     fit: z.enum(['cover', 'contain']).optional(),
+    lightArt: z.boolean().optional(),
     caption: z.string().nullable().optional(),
     preview: z.string().nullable(),
     src: z.string().nullable(),
@@ -90,6 +91,14 @@ const profileSchema = z.object({
   }),
   certifications: z.array(z.string()),
   aiEvaluation: z.array(z.string()),
+  team: z.array(
+    z.object({
+      name: z.string(),
+      role: z.string(),
+      focus: z.string(),
+      links: z.array(z.object({ label: z.string(), url: z.url() })),
+    }),
+  ),
   grantTracks: z.record(
     z.string(),
     z.object({

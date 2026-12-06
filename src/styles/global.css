@@ -464,6 +464,7 @@ body:has(dialog[open]) { overflow: hidden; }
   line-height: 1.05;
 }
 .stat-value .plus { color: var(--gold); }
+.stat-value-text { font-size: clamp(1.35rem, 2.2vw, 1.8rem); color: var(--accent); }
 .stat-label {
   display: block;
   margin-top: var(--space-2);
@@ -516,7 +517,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (min-width: 1160px) {
   .telemetry-strip {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .telemetry-strip .svc-card { flex: none; }
   .telemetry-strip .svc-host { font-size: 0.68rem; }
@@ -700,7 +701,45 @@ body:has(dialog[open]) { overflow: hidden; }
   margin-bottom: var(--space-4);
   background: var(--bg-deep);
 }
-.card-media img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.card-media img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.card-media { position: relative; }
+.card-cap {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: #EDEAE2;
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme='dark'] .card-media.light-art {
+  background: #0A0E16;
+  padding: var(--space-3);
+}
+[data-theme='dark'] .card-media.light-art img {
+  border-radius: calc(var(--radius-md) - 5px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+[data-theme='dark'] .card-media.light-art::after {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  height: 42%;
+  border-radius: 0 0 calc(var(--radius-md) - 5px) calc(var(--radius-md) - 5px);
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 14, 22, 0.5) 100%);
+  pointer-events: none;
+}
+[data-theme='dark'] .card-media.light-art .card-cap { z-index: 1; left: calc(var(--space-3) + 10px); bottom: calc(var(--space-3) + 10px); }
 .card-media.badge {
   aspect-ratio: 16/9;
   display: flex;
@@ -1458,4 +1497,69 @@ dialog.cmd-palette::backdrop { background: rgba(4, 6, 12, 0.55); backdrop-filter
   .btn-grant { padding: 0 var(--space-3); }
   .btn-grant .btn-grant-text { display: none; }
   .btn-grant .btn-grant-short { display: inline; }
+}
+
+/* ============================================================
+   Team
+   ============================================================ */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.team-card {
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.team-card:hover { border-color: var(--accent-border); transform: translateY(-2px); }
+.team-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.team-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #F4F1EB;
+  background: linear-gradient(135deg, #4168D6 0%, #3557B7 52%, #223B89 100%);
+  flex: none;
+}
+.team-name {
+  font-size: 1.12rem;
+  margin: 0 0 var(--space-1);
+}
+.chip.team-role {
+  color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 40%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+.team-focus {
+  margin: 0 0 var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+.team-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.team-links a {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .team-grid { grid-template-columns: 1fr; }
 }

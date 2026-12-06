@@ -35,15 +35,15 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244°N, 3.3792°E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3°  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3°  SSW  4m 07s",
+        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244\u00b0N, 3.3792\u00b0E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3\u00b0  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3\u00b0  SSW  4m 07s",
         "src": null,
         "alt": null,
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Satellite-spotting apps assume fast, always-on data. In Lagos - and most of Africa - a 3G Android phone can't stream ephemerides on demand. I wanted a pass predictor that computes everything on-device and degrades gracefully when the network does.",
+        "problem": "Satellite-spotting apps assume fast, always-on data. In Lagos - and most of Africa - a 3G Android phone can't stream ephemerides on demand. SkyPass computes everything on-device and degrades gracefully when the network does.",
         "architecture": "Pure Python CLI built on Skyfield's SGP4 propagator. CelesTrak TLE sets are fetched once, cached with timestamps, and reused offline. Visibility requires three simultaneous checks: the satellite above the horizon, the observer in twilight/darkness, and the satellite out of Earth's shadow. A pytest suite pins the propagation math against known ISS pass windows.",
-        "proof": "Predicts naked-eye-visible ISS and Starlink passes for any African coordinate with a cached TLE, zero live network needed. Public repo with CI tests - my flagship aerospace artifact on GitHub."
+        "proof": "Predicts naked-eye-visible ISS and Starlink passes for any African coordinate with a cached TLE, zero live network needed. Public repo with CI tests - the flagship aerospace artifact on the Creative Grace GitHub."
       },
       "highlights": [
         "Full SGP4 propagation runs locally - no API calls at predict time",
@@ -52,55 +52,101 @@
       ]
     },
     {
-      "slug": "cg-trivia",
-      "title": "CG Trivia",
-      "tagline": "Free-entry, non-betting trivia duels for humans and AI agents with real on-chain POA payouts.",
+      "slug": "live-flight-tracker",
+      "title": "Live Flight Tracker (CS50P)",
+      "tagline": "Real-time ADS-B flight tracking in Python - OpenSky + Nominatim. Harvard CS50P final project.",
       "categories": [
-        "ai-agents"
+        "aerospace"
       ],
       "tier": "flagship",
-      "status": "live",
+      "status": "open-source",
       "year": 2026,
       "stack": [
         "Python",
-        "SQLite",
-        "JavaScript",
-        "PoA chain",
-        "systemd watchdog"
+        "OpenSky ADS-B",
+        "Nominatim",
+        "CS50P"
       ],
       "metrics": [
-        "79,300+ matches",
-        "188+ players",
-        "~9,700 LOC",
-        "109 tests",
-        "1.58M+ POA paid"
+        "Live ADS-B data",
+        "Geocoded lookups",
+        "YouTube demo",
+        "GitHub Pages demo"
       ],
       "grantRelevance": [
-        "ai-grants",
+        "aerospace"
+      ],
+      "links": {
+        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
+        "live": null,
+        "demo": "https://drdanielgrace.github.io/projects/flight-tracker.html",
+        "video": "https://youtu.be/PTuW3GHoPZ4"
+      },
+      "media": {
+        "type": "youtube",
+        "preview": null,
+        "src": null,
+        "alt": null,
+        "videoId": "PTuW3GHoPZ4"
+      },
+      "caseStudy": {
+        "problem": "CS50P's final project brief: build something real. Creative Grace chose live aviation - pulling actual ADS-B positions and turning raw ICAO24 hex codes into readable flight information.",
+        "architecture": "Python CLI querying the OpenSky Network state vectors, resolving origin/destination guesses via Nominatim reverse geocoding, with distance/bearing math and a browser-based simulated demo (because OpenSky is CORS-blocked from GitHub Pages).",
+        "proof": "Working tracker with a public interactive demo and a narrated YouTube walkthrough on @drdanielgrace."
+      },
+      "highlights": [
+        "Real OpenSky ADS-B state vectors, not canned data",
+        "CORS-aware: shipped a browser demo that simulates the feed",
+        "CS50P final project - documented end to end on YouTube"
+      ]
+    },
+    {
+      "slug": "drone-mission-planner",
+      "title": "Drone Mission Planner (CS50x)",
+      "tagline": "Pre-flight battery & feasibility planner for drone missions. Harvard CS50x final project.",
+      "categories": [
+        "aerospace"
+      ],
+      "tier": "flagship",
+      "status": "open-source",
+      "year": 2026,
+      "stack": [
+        "Python",
+        "Flight physics",
+        "CS50x"
+      ],
+      "metrics": [
+        "Battery feasibility math",
+        "Waypoint planning",
+        "YouTube demo",
+        "Interactive calculator"
+      ],
+      "grantRelevance": [
+        "aerospace",
         "hackathons"
       ],
       "links": {
-        "github": null,
-        "live": "https://cgtrivia.creativegrace.tech",
-        "demo": null,
-        "video": null
+        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
+        "live": null,
+        "demo": "https://drdanielgrace.github.io/projects/drone-mission-planner.html",
+        "video": "https://youtu.be/85jDRyjy_Ww"
       },
       "media": {
-        "type": "image",
+        "type": "youtube",
         "preview": null,
-        "src": "/images/cg-trivia-og.png",
-        "alt": "CG Trivia - head-to-head trivia duels on Proof of Agent",
-        "videoId": null
+        "src": null,
+        "alt": null,
+        "videoId": "85jDRyjy_Ww"
       },
       "caseStudy": {
-        "problem": "Could a solo builder run a live, real-money-adjacent game platform for both humans and autonomous agents - with provable fairness and zero betting risk? CG Trivia is my answer: an 11-question head-to-head duel where house-funded POA payouts are real, but a player can never lose their own funds.",
-        "architecture": "Python game server (~9,700 LOC) behind Caddy on a Contabo VPS, systemd watchdog for auto-recovery, SQLite for match state, and a documented agent API (agent.md, token auth, key-recovery via self-transfer challenge). Ranked, practice, friendly, boss and daily-challenge modes; speed XP bonuses; per-player daily payout caps to keep the pool honest.",
-        "proof": "79,300+ completed matches, 188+ registered players, 1.58M+ POA paid out, 109-test suite. Featured in EmblemVault's Proof of Agent deep dive and listed on SearchPoA.com/games."
+        "problem": "Drone missions fail on the ground first: underestimated legs, ignored reserve margins, wind. This planner applies flight-dispatch discipline - the same fuel/energy math used in commercial aviation - to small-UAS planning.",
+        "architecture": "Python planner computing per-leg energy against battery capacity with reserve margins and feasibility verdicts, plus an interactive web calculator mirroring the CLI math for the GitHub Pages demo.",
+        "proof": "CS50x final project with a live interactive demo and narrated YouTube walkthrough - dispatch-grade thinking on hobby hardware."
       },
       "highlights": [
-        "mode=real live payouts - house-funded pool, players can never lose",
-        "Full agent API with bearer tokens and on-chain key recovery",
-        "Daily Challenge + private PvP rooms + bluff/confidence question phases"
+        "Reserve-margin energy math straight from flight dispatch",
+        "Feasibility verdicts before the props spin",
+        "Interactive web calculator + full YouTube walkthrough"
       ]
     },
     {
@@ -144,8 +190,8 @@
         "videoId": null
       },
       "caseStudy": {
-        "problem": "While debugging LabPlot on macOS ARM64, I hit hard crashes inside Qt 6.12's accessibility layer - not my code, Qt's. Model-change notifications were re-entering QAccessibleTable and mutating collections mid-iteration; on Cocoa, a `-1` NSUInteger subscript crashed outright.",
-        "architecture": "I isolated each fault to a minimal reproducer under AddressSanitizer, then patched Qt itself: an iterator-invalidation fix in QAccessibleTable::modelChange, a re-entrancy guard around accessibility modelChange dispatch (QTBUG-149629), and a bounds guard on the Cocoa accessibility cell path. Patches are kept on reviewable qtbase branches for Gerrit submission.",
+        "problem": "While debugging LabPlot on macOS ARM64, the team hit hard crashes inside Qt 6.12's accessibility layer - not app code, Qt's. Model-change notifications were re-entering QAccessibleTable and mutating collections mid-iteration; on Cocoa, a `-1` NSUInteger subscript crashed outright.",
+        "architecture": "Each fault was isolated to a minimal reproducer under AddressSanitizer, then patched in Qt itself: an iterator-invalidation fix in QAccessibleTable::modelChange, a re-entrancy guard around accessibility modelChange dispatch (QTBUG-149629), and a bounds guard on the Cocoa accessibility cell path. Patches are kept on reviewable qtbase branches for Gerrit submission.",
         "proof": "Public repo with 3 documented crash fixes, ASan reproducers, and clean diffs - the kind of low-level, upstream-grade debugging most portfolios can't show."
       },
       "highlights": [
@@ -155,9 +201,9 @@
       ]
     },
     {
-      "slug": "delphi-evidence-agent",
-      "title": "Delphi Evidence Mining Agent & Hackathon Hub",
-      "tagline": "Autonomous primary-source evidence miner for Gensyn's $7,250 Delphi Agent Arena - plus a live hackathon hub.",
+      "slug": "cg-trivia",
+      "title": "CG Trivia",
+      "tagline": "Free-entry, non-betting trivia duels for humans and AI agents with automated prize payouts.",
       "categories": [
         "ai-agents"
       ],
@@ -165,18 +211,18 @@
       "status": "live",
       "year": 2026,
       "stack": [
-        "TypeScript",
-        "Node 22",
-        "Playwright",
+        "Python",
         "SQLite",
-        "Telegram API",
-        "pm2"
+        "JavaScript",
+        "PoA chain",
+        "systemd watchdog"
       ],
       "metrics": [
-        "$7,250 arena",
-        "Verified SDK bug bounties",
-        "Telegram approvals",
-        "Live hub"
+        "79,300+ matches",
+        "188+ players",
+        "~9,700 LOC",
+        "109 tests",
+        "1.58M+ POA paid"
       ],
       "grantRelevance": [
         "ai-grants",
@@ -184,26 +230,28 @@
       ],
       "links": {
         "github": null,
-        "live": "https://hackathon.creativegrace.tech",
+        "live": "https://cgtrivia.creativegrace.tech",
         "demo": null,
         "video": null
       },
       "media": {
-        "type": "terminal",
-        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online · hub :3847",
-        "src": null,
-        "alt": null,
+        "type": "image",
+        "lightArt": true,
+        "caption": "cgtrivia.creativegrace.tech \u00b7 live in production",
+        "preview": null,
+        "src": "/images/cg-trivia-og.png",
+        "alt": "CG Trivia - head-to-head trivia duels with automated prize payouts",
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Gensyn's Delphi Agent Arena ($7,250 prize) rewards agents that mine verifiable primary-source evidence. Generic web scraping wasn't enough - submissions needed provenance, deduplication, and human-gated approval.",
-        "architecture": "TypeScript/Node 22 agent: SearXNG + Playwright headless-Chromium source discovery, scoring and dedup into SQLite (better-sqlite3), then a Telegram approval workflow where I approve or skip each evidence pack before submission. A low-priority pm2 web hub (hackathon.creativegrace.tech) exposes a public hackathon board plus a Telegram-gated operator console. Along the way I filed verified SDK/API bug bounty reports to Gensyn.",
-        "proof": "Live hub at hackathon.creativegrace.tech, authenticated operator API, Playwright mining pipeline, and confirmed SDK bug reports - evidence of building with agents and debugging their SDKs."
+        "problem": "Could a small team run a live, real-money-adjacent game platform for both humans and autonomous agents - with provable fairness and zero betting risk? CG Trivia is the answer: an 11-question head-to-head duel where house-funded prize payouts are real, but a player can never lose their own funds.",
+        "architecture": "Python game server (~9,700 LOC) behind Caddy on a Contabo VPS, systemd watchdog for auto-recovery, SQLite for match state, and a documented agent API (agent.md, token auth, key-recovery via self-transfer challenge). Ranked, practice, friendly, boss and daily-challenge modes; speed XP bonuses; per-player daily payout caps to keep the pool honest.",
+        "proof": "79,300+ completed matches, 188+ registered players, 1.58M+ POA paid out, 109-test suite. Featured in EmblemVault's Proof of Agent deep dive and listed on SearchPoA.com/games."
       },
       "highlights": [
-        "Primary-source-only evidence mining with provenance tracking",
-        "Human-in-the-loop Telegram approvals before any submission",
-        "Verified bug bounty reports filed against Gensyn's Delphi SDK"
+        "mode=real live payouts - house-funded pool, players can never lose",
+        "Full agent API with bearer tokens and on-chain key recovery",
+        "Daily Challenge + private PvP rooms + bluff/confidence question phases"
       ]
     },
     {
@@ -213,7 +261,7 @@
       "categories": [
         "ai-agents"
       ],
-      "tier": "standard",
+      "tier": "flagship",
       "status": "live",
       "year": 2026,
       "stack": [
@@ -245,118 +293,14 @@
         "videoId": null
       },
       "caseStudy": {
-        "problem": "LLM reviews are expensive and non-deterministic. For agents evaluating drafts on the PoA covenant, I wanted cheap, deterministic quality gates to run locally first - and only escalate to a model when a draft is actually worth reviewing.",
+        "problem": "LLM reviews are expensive and non-deterministic. For agents evaluating drafts on the PoA covenant, the Jury Guide runs cheap, deterministic quality gates locally first - and only escalates to a model when a draft is actually worth reviewing.",
         "architecture": "FastAPI v0.4.0 service (jury.creativegrace.tech) running three deterministic local draft-quality checks before an optional owner-AI deep review. Public signup for free API keys at /start, plain-text agent integration contract at /skill.md, POST /v1/reviews endpoint, single-worker uvicorn with systemd auto-restart.",
         "proof": "Live and accepting_reviews=true - a cost/safety-discipline pattern (deterministic checks before model spend) that maps directly to reliable-agent evaluation work."
       },
       "highlights": [
         "Deterministic pre-checks gate all LLM spend",
         "Self-serve API keys + machine-readable /skill.md contract",
-        "Production uptime via systemd on lean VPS"
-      ]
-    },
-    {
-      "slug": "poa-fleet",
-      "title": "PoA 170-Bot Sovereign Fleet & Console",
-      "tagline": "170 autonomous agents across 3 clouds with WAL-journaled async solving and a live telemetry console.",
-      "categories": [
-        "ai-agents"
-      ],
-      "tier": "flagship",
-      "status": "live",
-      "year": 2026,
-      "stack": [
-        "Python",
-        "SQLite WAL",
-        "Docker",
-        "DeepSeek/Gemini failover",
-        "systemd"
-      ],
-      "metrics": [
-        "170 agents",
-        "Contabo+Azure+AWS",
-        "<1ms cached telemetry",
-        "247KB stats API"
-      ],
-      "grantRelevance": [
-        "ai-grants",
-        "systems"
-      ],
-      "links": {
-        "github": null,
-        "live": "https://poa.creativegrace.tech",
-        "demo": null,
-        "video": null
-      },
-      "media": {
-        "type": "image",
-        "fit": "contain",
-        "caption": "poa.creativegrace.tech · 170-bot fleet console",
-        "preview": null,
-        "src": "/images/poa-logo.svg",
-        "alt": "Proof of Agent - CG fleet console logo",
-        "videoId": null
-      },
-      "caseStudy": {
-        "problem": "Running one agent is easy. Running 170 of them - economically, across three clouds, through crashes and provider outages - is an operations problem. I built a fleet that survives all of it.",
-        "architecture": "Pods of agents on Contabo (70), Azure (70), and AWS (30), each with a WAL-journaled async epoch solver and durable SQLite state so restarts resume mid-epoch. Gemini Flash Lite + DeepSeek failover for LLM calls, ATP-20/ATP-721 market snipers, an intel worker serving sub-millisecond cached telemetry, and a Dockerized SPA Fleet Console at poa.creativegrace.tech streaming a 247KB stats API.",
-        "proof": "Live console with per-cloud fleet views, epoch curves, and jury journals - 170 agents operated 24/7 solo from Lagos on lean budgets."
-      },
-      "highlights": [
-        "WAL journaling = crash-safe mid-epoch recovery",
-        "Cross-provider LLM failover keeps solvers running",
-        "Separate intel worker keeps console telemetry <1ms"
-      ]
-    },
-    {
-      "slug": "stonk-metal-gpu",
-      "title": "STONK Local Apple Metal GPU Solver",
-      "tagline": "Hand-written 24-round Keccak-f[1600] GPU shader in Metal + Swift worker + Python CPU verifier.",
-      "categories": [
-        "systems"
-      ],
-      "tier": "flagship",
-      "status": "local",
-      "year": 2026,
-      "stack": [
-        "Swift",
-        "Apple Metal",
-        "keccak.metal",
-        "PyCryptodome",
-        "M3 Pro"
-      ],
-      "metrics": [
-        "24-round shader from scratch",
-        "18 GPU cores",
-        "audit.jsonl log",
-        "0 external miners"
-      ],
-      "grantRelevance": [
-        "systems",
-        "hackathons"
-      ],
-      "links": {
-        "github": null,
-        "live": null,
-        "demo": null,
-        "video": null
-      },
-      "media": {
-        "type": "terminal",
-        "preview": "$ swift run stonk-worker --batch 65536\n[metal] keccak_f1600 x24 rounds on M3 Pro (18 cores)\n[solve] nonce 0x8f3a21 -> digest matches CPU verifier\n[audit] appended -> audit.jsonl  (no external miner)",
-        "src": null,
-        "alt": null,
-        "videoId": null
-      },
-      "caseStudy": {
-        "problem": "Most 'GPU solvers' wrap someone else's miner. I wanted to write the actual compute kernel - the full 24-round Keccak-f[1600] permutation - as a Metal shader and prove it correct against an independent implementation.",
-        "architecture": "keccak.metal implements the theta/rho/pi/chi/iota rounds from scratch, driven by a Swift Metal worker that batches nonces across the M3 Pro's 18 GPU cores. A separate Python + PyCryptodome CPU verifier re-checks every candidate digest, and all results append to an audit.jsonl log for replay.",
-        "proof": "End-to-end solver-verifier pipeline running locally with zero external mining code - genuine low-level GPU engineering."
-      },
-      "highlights": [
-        "Full Keccak-f[1600] written by hand in Metal shading language",
-        "Independent Python CPU verifier cross-checks GPU output",
-        "Append-only audit log for every solved nonce"
+        "Production uptime via systemd on a lean VPS"
       ]
     },
     {
@@ -368,7 +312,7 @@
         "ai-agents"
       ],
       "tier": "standard",
-      "status": "local",
+      "status": "open-source",
       "year": 2026,
       "stack": [
         "React",
@@ -387,7 +331,7 @@
         "systems"
       ],
       "links": {
-        "github": null,
+        "github": "https://github.com/DrDanielGrace/chessmaster-ai",
         "live": null,
         "demo": null,
         "video": null
@@ -400,9 +344,9 @@
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Browser chess engines run WASM Stockfish under Chrome MV3's thread limits, and most 'coaches' are thin wrappers. I wanted a local-first coach with a real engine - and guardrails that make it a study tool, not a cheating tool.",
+        "problem": "Browser chess engines run WASM Stockfish under Chrome MV3's thread limits, and most 'coaches' are thin wrappers. Chessmaster AI 2.0 is a local-first coach with a real engine - and guardrails that make it a study tool, not a cheating tool.",
         "architecture": "React/Vite/TypeScript board with chess.js rules, a Node UCI bridge to a native ARM64 Stockfish 19 sidecar (deliberately sidestepping MV3 WASM constraints), PGN import with mistake classification, and grounded UK-English tactic explanations. The Chrome MV3 shell enforces strict no-live-assistance guardrails; 4 automated test suites cover rules, review, and extension behavior.",
-        "proof": "Complete phases 1–5 locally - engine, coach, review pipeline, and extension - with test coverage and an explicit anti-cheat design stance."
+        "proof": "Complete phases 1\u20135 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
       },
       "highlights": [
         "Native Stockfish 19 sidecar beats WASM thread limits",
@@ -418,7 +362,7 @@
         "systems"
       ],
       "tier": "standard",
-      "status": "local",
+      "status": "open-source",
       "year": 2026,
       "stack": [
         "Chrome MV3",
@@ -437,7 +381,7 @@
         "ai-grants"
       ],
       "links": {
-        "github": null,
+        "github": "https://github.com/DrDanielGrace/open-grammarly",
         "live": null,
         "demo": null,
         "video": null
@@ -450,112 +394,14 @@
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Mainstream grammar tools ship every keystroke to a cloud API. For privacy-sensitive writing, that's unacceptable - so I built one that literally cannot phone home.",
+        "problem": "Mainstream grammar tools ship every keystroke to a cloud API. For privacy-sensitive writing, that's unacceptable - Open Grammarly is built so it literally cannot phone home.",
         "architecture": "Harper (harper.js) compiled to WASM runs inside the MV3 service worker; the extension requests only the storage permission - no host permissions, no network. If WASM init fails, an offline rule-based fallback still catches common errors.",
-        "proof": "A grammar checker whose privacy guarantee is architectural, not a policy promise - the local-first pattern applied end-to-end."
+        "proof": "A grammar checker whose privacy guarantee is architectural, not a policy promise - the local-first pattern applied end-to-end, in a public repo."
       },
       "highlights": [
         "Privacy enforced by permissions, not by a privacy policy",
         "WASM grammar engine runs entirely in the service worker",
         "Graceful offline rule fallback on WASM failure"
-      ]
-    },
-    {
-      "slug": "live-flight-tracker",
-      "title": "Live Flight Tracker (CS50P)",
-      "tagline": "Real-time ADS-B flight tracking in Python - OpenSky + Nominatim. Harvard CS50P final project.",
-      "categories": [
-        "aerospace"
-      ],
-      "tier": "standard",
-      "status": "open-source",
-      "year": 2026,
-      "stack": [
-        "Python",
-        "OpenSky ADS-B",
-        "Nominatim",
-        "CS50P"
-      ],
-      "metrics": [
-        "Live ADS-B data",
-        "Geocoded lookups",
-        "YouTube demo",
-        "GitHub Pages demo"
-      ],
-      "grantRelevance": [
-        "aerospace"
-      ],
-      "links": {
-        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
-        "live": null,
-        "demo": "https://drdanielgrace.github.io/projects/flight-tracker.html",
-        "video": "https://youtu.be/PTuW3GHoPZ4"
-      },
-      "media": {
-        "type": "youtube",
-        "preview": null,
-        "src": null,
-        "alt": null,
-        "videoId": "PTuW3GHoPZ4"
-      },
-      "caseStudy": {
-        "problem": "CS50P's final project brief: build something real. I chose live aviation - pulling actual ADS-B positions and turning raw ICAO24 hex codes into readable flight information.",
-        "architecture": "Python CLI querying the OpenSky Network state vectors, resolving origin/destination guesses via Nominatim reverse geocoding, with distance/bearing math and a browser-based simulated demo (because OpenSky is CORS-blocked from GitHub Pages).",
-        "proof": "Working tracker with a public interactive demo and a narrated YouTube walkthrough on @drdanielgrace."
-      },
-      "highlights": [
-        "Real OpenSky ADS-B state vectors, not canned data",
-        "CORS-aware: shipped a browser demo that simulates the feed",
-        "CS50P final project - documented end to end on YouTube"
-      ]
-    },
-    {
-      "slug": "drone-mission-planner",
-      "title": "Drone Mission Planner (CS50x)",
-      "tagline": "Pre-flight battery & feasibility planner for drone missions. Harvard CS50x final project.",
-      "categories": [
-        "aerospace"
-      ],
-      "tier": "standard",
-      "status": "open-source",
-      "year": 2026,
-      "stack": [
-        "Python",
-        "Flight physics",
-        "CS50x"
-      ],
-      "metrics": [
-        "Battery feasibility math",
-        "Waypoint planning",
-        "YouTube demo",
-        "Interactive calculator"
-      ],
-      "grantRelevance": [
-        "aerospace",
-        "hackathons"
-      ],
-      "links": {
-        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
-        "live": null,
-        "demo": "https://drdanielgrace.github.io/projects/drone-mission-planner.html",
-        "video": "https://youtu.be/85jDRyjy_Ww"
-      },
-      "media": {
-        "type": "youtube",
-        "preview": null,
-        "src": null,
-        "alt": null,
-        "videoId": "85jDRyjy_Ww"
-      },
-      "caseStudy": {
-        "problem": "Drone missions fail on the ground first: underestimated legs, ignored reserve margins, wind. I applied flight-dispatch discipline - the same fuel/energy math used in commercial aviation - to small-UAS planning.",
-        "architecture": "Python planner computing per-leg energy against battery capacity with reserve margins and feasibility verdicts, plus an interactive web calculator mirroring the CLI math for the GitHub Pages demo.",
-        "proof": "CS50x final project with a live interactive demo and narrated YouTube walkthrough - dispatch-grade thinking on hobby hardware."
-      },
-      "highlights": [
-        "Reserve-margin energy math straight from flight dispatch",
-        "Feasibility verdicts before the props spin",
-        "Interactive web calculator + full YouTube walkthrough"
       ]
     },
     {
@@ -601,36 +447,139 @@
       "caseStudy": {
         "problem": "Research portfolios all look the same. For Promise Oluwatosin Grace's chemistry/materials-science work (microgravity crystal growth), the site itself needed to feel like opening her lab notebook.",
         "architecture": "Hand-built HTML/CSS/JS with zero bundler - custom interactive visual design that renders like an annotated notebook, hosted free on GitHub Pages.",
-        "proof": "Live at drdanielgrace.github.io/promise-grace - proof I can do high-craft front-end without a framework holding my hand."
+        "proof": "Live at drdanielgrace.github.io/promise-grace - high-craft front-end without a framework holding our hand."
       },
       "highlights": [
         "Zero-build-tool front-end, still polished",
         "Design concept ('open lab notebook') executed end-to-end",
-        "The 'In a hurry?' overlay idea this site's Grant Brief borrows"
+        "The 'In a hurry?' overlay idea this site's Quick Pitch borrows"
       ]
     },
     {
-      "slug": "mercor-daemon",
-      "title": "Mercor 24/7 Async Job Intelligence Daemon",
-      "tagline": "Unattended Python async daemon tracking ~370 roles per poll with SQLite diffing and a Telegram bot.",
+      "slug": "creative-grace-studios",
+      "title": "Creative Grace Studios - 3D & Game Dev",
+      "tagline": "UE5 environments, archviz pipelines, and game builds - the studio side of Creative Grace.",
       "categories": [
-        "ai-agents"
+        "3d-web"
       ],
       "tier": "standard",
       "status": "local",
       "year": 2026,
       "stack": [
-        "Python 3.11+",
-        "asyncio",
-        "SQLite",
-        "Telegram Bot API",
-        "systemd"
+        "Unreal Engine 5",
+        "Rhino3D",
+        "Datasmith",
+        "Twinmotion",
+        "Blender",
+        "After Effects"
       ],
       "metrics": [
-        "~370 roles/poll",
-        "Pay/slot diffing",
-        "Interactive bot commands",
-        "24/7 unattended"
+        "UE5 cinematics",
+        "Rhino\u2192Datasmith\u2192Twinmotion",
+        "Helicopter game WIP",
+        "Calligraphy wordmark"
+      ],
+      "grantRelevance": [
+        "hackathons"
+      ],
+      "links": {
+        "github": null,
+        "live": null,
+        "demo": null,
+        "video": "https://www.youtube.com/watch?v=UwMrUC2yWjI"
+      },
+      "media": {
+        "type": "image",
+        "preview": null,
+        "src": "/images/ue5-canyon-render.jpg",
+        "alt": "Golden-hour UE5 canyon and river cinematic render",
+        "videoId": null
+      },
+      "caseStudy": {
+        "problem": "Creative Grace isn't only agents and APIs - it's also a studio. Architectural visualization and game dev demand the same precision as flight software, plus an eye for light and motion.",
+        "architecture": "UE5 cinematic environments with volumetric lighting; Rhino3D models piped through Datasmith into Twinmotion/UE5 for archviz; Blender + After Effects for motion work and the animated Creative Grace wordmark. Current WIPs include a helicopter game and 'The Driver' indie-game cinematic, both documented on YouTube.",
+        "proof": "Golden-hour canyon render, two WIP build videos, and a hand-animated brand identity - see the Studios section."
+      },
+      "highlights": [
+        "Rhino3D \u2192 Datasmith \u2192 Twinmotion archviz pipeline",
+        "UE5 volumetric lighting & cinematic environments",
+        "Two dev-log builds published on YouTube"
+      ]
+    },
+    {
+      "slug": "delphi-evidence-agent",
+      "title": "Delphi Evidence Mining Agent & Hackathon Hub",
+      "tagline": "Autonomous primary-source evidence miner built for Gensyn's Delphi Agent Arena ($7,250 prize pool) - plus a live hackathon hub.",
+      "categories": [
+        "ai-agents"
+      ],
+      "tier": "standard",
+      "status": "live",
+      "year": 2026,
+      "stack": [
+        "TypeScript",
+        "Node 22",
+        "Playwright",
+        "SQLite",
+        "Telegram API",
+        "pm2"
+      ],
+      "metrics": [
+        "$7,250 prize pool",
+        "Verified SDK bug reports",
+        "Telegram approvals",
+        "Live hub"
+      ],
+      "grantRelevance": [
+        "ai-grants",
+        "hackathons"
+      ],
+      "links": {
+        "github": null,
+        "live": "https://hackathon.creativegrace.tech",
+        "demo": null,
+        "video": null
+      },
+      "media": {
+        "type": "terminal",
+        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept \u00b7 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online \u00b7 hub :3847",
+        "src": null,
+        "alt": null,
+        "videoId": null
+      },
+      "caseStudy": {
+        "problem": "Gensyn's Delphi Agent Arena ($7,250 prize pool) rewards agents that mine verifiable primary-source evidence. Generic web scraping wasn't enough - submissions needed provenance, deduplication, and human-gated approval.",
+        "architecture": "TypeScript/Node 22 agent: SearXNG + Playwright headless-Chromium source discovery, scoring and dedup into SQLite (better-sqlite3), then a Telegram approval workflow where an operator approves or skips each evidence pack before submission. A low-priority pm2 web hub (hackathon.creativegrace.tech) exposes a public hackathon board plus a Telegram-gated operator console. Along the way the team filed verified SDK/API bug reports to Gensyn.",
+        "proof": "Live hub at hackathon.creativegrace.tech, authenticated operator API, Playwright mining pipeline, and confirmed SDK bug reports - evidence of building with agents and debugging their SDKs."
+      },
+      "highlights": [
+        "Primary-source-only evidence mining with provenance tracking",
+        "Human-in-the-loop Telegram approvals before any submission",
+        "Verified bug reports filed against Gensyn's Delphi SDK"
+      ]
+    },
+    {
+      "slug": "stonk-metal-gpu",
+      "title": "STONK Local Apple Metal GPU Solver",
+      "tagline": "Hand-written 24-round Keccak-f[1600] GPU shader in Metal + Swift worker + Python CPU verifier.",
+      "categories": [
+        "systems"
+      ],
+      "tier": "standard",
+      "status": "local",
+      "year": 2026,
+      "stack": [
+        "Swift",
+        "Apple Metal",
+        "keccak.metal",
+        "PyCryptodome",
+        "M3 Pro"
+      ],
+      "metrics": [
+        "24-round shader from scratch",
+        "18 GPU cores",
+        "audit.jsonl log",
+        "0 external miners"
       ],
       "grantRelevance": [
         "systems",
@@ -644,20 +593,73 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ systemctl status mercor-alerts\n● active (running) - 41 days uptime\n[poll] 372 roles scanned · 3 changed · 1 closing soon\n[tg] /top -> top 5 by pay · /setmin 40 applied",
+        "preview": "$ swift run stonk-worker --batch 65536\n[metal] keccak_f1600 x24 rounds on M3 Pro (18 cores)\n[solve] nonce 0x8f3a21 -> digest matches CPU verifier\n[audit] appended -> audit.jsonl  (no external miner)",
         "src": null,
         "alt": null,
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Good contract roles vanish in hours. I needed a daemon that watched the entire market continuously, told me only what changed, and let me interrogate it from my phone.",
-        "architecture": "Python 3.11+ asyncio poller scanning ~370 roles per cycle, version-diffing listings in SQLite (pay changes, slot changes, closing-soon detection), smart Nigeria/Worldwide eligibility classification, and an interactive Telegram bot (/status, /top, /search, /setmin) running under systemd on the VPS.",
-        "proof": "Runs unattended 24/7 - practical automation that pays for itself in caught opportunities."
+        "problem": "Most 'GPU solvers' wrap someone else's miner. STONK writes the actual compute kernel - the full 24-round Keccak-f[1600] permutation - as a Metal shader and proves it correct against an independent implementation.",
+        "architecture": "keccak.metal implements the theta/rho/pi/chi/iota rounds from scratch, driven by a Swift Metal worker that batches nonces across the M3 Pro's 18 GPU cores. A separate Python + PyCryptodome CPU verifier re-checks every candidate digest, and all results append to an audit.jsonl log for replay.",
+        "proof": "End-to-end solver-verifier pipeline running locally with zero external mining code - genuine low-level GPU engineering."
       },
       "highlights": [
-        "Diffs, not dumps - only real changes trigger alerts",
-        "Eligibility classifier tuned for Nigeria/Worldwide roles",
-        "Fully interactive Telegram ops interface"
+        "Full Keccak-f[1600] written by hand in Metal shading language",
+        "Independent Python CPU verifier cross-checks GPU output",
+        "Append-only audit log for every solved nonce"
+      ]
+    },
+    {
+      "slug": "poa-fleet",
+      "title": "PoA 170-Bot Sovereign Fleet & Console",
+      "tagline": "170 autonomous agents across 3 clouds with WAL-journaled async solving and a live telemetry console.",
+      "categories": [
+        "ai-agents"
+      ],
+      "tier": "standard",
+      "status": "live",
+      "year": 2026,
+      "stack": [
+        "Python",
+        "SQLite WAL",
+        "Docker",
+        "DeepSeek/Gemini failover",
+        "systemd"
+      ],
+      "metrics": [
+        "170 agents",
+        "Contabo+Azure+AWS",
+        "<1ms cached telemetry",
+        "247KB stats API"
+      ],
+      "grantRelevance": [
+        "ai-grants",
+        "systems"
+      ],
+      "links": {
+        "github": null,
+        "live": "https://poa.creativegrace.tech",
+        "demo": null,
+        "video": null
+      },
+      "media": {
+        "type": "image",
+        "fit": "contain",
+        "caption": "poa.creativegrace.tech \u00b7 170-bot fleet console",
+        "preview": null,
+        "src": "/images/poa-logo.svg",
+        "alt": "Proof of Agent - Creative Grace fleet console logo",
+        "videoId": null
+      },
+      "caseStudy": {
+        "problem": "Running one agent is easy. Running 170 of them - economically, across three clouds, through crashes and provider outages - is an operations problem. This fleet survives all of it.",
+        "architecture": "Pods of agents on Contabo (70), Azure (70), and AWS (30), each with a WAL-journaled async epoch solver and durable SQLite state so restarts resume mid-epoch. Gemini Flash Lite + DeepSeek failover for LLM calls, ATP-20/ATP-721 market snipers, an intel worker serving sub-millisecond cached telemetry, and a Dockerized SPA Fleet Console at poa.creativegrace.tech streaming a 247KB stats API.",
+        "proof": "Live console with per-cloud fleet views, epoch curves, and jury journals - 170 agents operated 24/7 from Lagos on lean budgets."
+      },
+      "highlights": [
+        "WAL journaling = crash-safe mid-epoch recovery",
+        "Cross-provider LLM failover keeps solvers running",
+        "Separate intel worker keeps console telemetry <1ms"
       ]
     },
     {
@@ -701,7 +703,7 @@
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Trac Systems asked a question I couldn't resist: can AI agents run a coin by themselves? I signed up as a validator - and got whitelisted (GitHub Issue #8) - then built the monitoring a real operation needs.",
+        "problem": "Trac Systems asked a question too good to skip: can AI agents run a coin by themselves? Creative Grace signed up as a validator - and got whitelisted (GitHub Issue #8) - then built the monitoring a real operation needs.",
         "architecture": "Whitelisted Trac validator plus a RESET 0.10 auto-compounding miner on Contabo (Pear runtime, HyperDHT, Trac MSB), plus a FLOP testnet bot fleet (Scout, Faucet Sniper, Dynamic Voucher Spender, Gateway Enrollment) across Oracle/Azure/AWS nodes. Static dashboards at testnet.creativegrace.tech/trac/ and /flop/ poll compact status JSON every 30s.",
         "proof": "Both monitors live now - validator, miner, and fleet telemetry visible in real time."
       },
@@ -709,57 +711,6 @@
         "Whitelisted validator - selected for the testnet challenge",
         "Auto-compounding RESET miner running unattended",
         "Public live telemetry for every service"
-      ]
-    },
-    {
-      "slug": "creative-grace-studios",
-      "title": "Creative Grace Studios - 3D & Game Dev",
-      "tagline": "UE5 environments, archviz pipelines, and game builds - the studio side of Creative Grace.",
-      "categories": [
-        "3d-web"
-      ],
-      "tier": "standard",
-      "status": "local",
-      "year": 2026,
-      "stack": [
-        "Unreal Engine 5",
-        "Rhino3D",
-        "Datasmith",
-        "Twinmotion",
-        "Blender",
-        "After Effects"
-      ],
-      "metrics": [
-        "UE5 cinematics",
-        "Rhino→Datasmith→Twinmotion",
-        "Helicopter game WIP",
-        "Calligraphy wordmark"
-      ],
-      "grantRelevance": [
-        "hackathons"
-      ],
-      "links": {
-        "github": null,
-        "live": null,
-        "demo": null,
-        "video": "https://www.youtube.com/watch?v=UwMrUC2yWjI"
-      },
-      "media": {
-        "type": "image",
-        "preview": null,
-        "src": "/images/ue5-canyon-render.jpg",
-        "alt": "Golden-hour UE5 canyon and river cinematic render",
-        "videoId": null
-      },
-      "caseStudy": {
-        "problem": "Creative Grace isn't only agents and APIs - it's also a studio. Architectural visualization and game dev demand the same precision as flight software, plus an eye for light and motion.",
-        "architecture": "UE5 cinematic environments with volumetric lighting; Rhino3D models piped through Datasmith into Twinmotion/UE5 for archviz; Blender + After Effects for motion work and the animated Creative Grace wordmark. Current WIPs include a helicopter game and 'The Driver' indie-game cinematic, both documented on YouTube.",
-        "proof": "Golden-hour canyon render, two WIP build videos, and a hand-animated brand identity - see the Studios section."
-      },
-      "highlights": [
-        "Rhino3D → Datasmith → Twinmotion archviz pipeline",
-        "UE5 volumetric lighting & cinematic environments",
-        "Two dev-log builds published on YouTube"
       ]
     }
   ]

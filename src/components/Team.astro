@@ -1,0 +1,32 @@
+---
+import { profile } from '../lib/data';
+---
+
+<div class="section-head">
+  <span class="eyebrow">The team</span>
+  <h2>Two people. Full coverage.</h2>
+  <p>
+    Creative Grace is a two-person company in Lagos: engineering and flight software on one side,
+    finance, operations, and scientific research on the other.
+  </p>
+</div>
+
+<div class="team-grid">
+  {profile.team.map((m) => (
+    <article class="team-card">
+      <div class="team-head">
+        <span class="team-avatar" aria-hidden="true">{m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+        <div>
+          <h3 class="team-name">{m.name}</h3>
+          <span class="chip team-role">{m.role}</span>
+        </div>
+      </div>
+      <p class="team-focus">{m.focus}</p>
+      <div class="team-links">
+        {m.links.map((l) => (
+          <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>
+        ))}
+      </div>
+    </article>
+  ))}
+</div>

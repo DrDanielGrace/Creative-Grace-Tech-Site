@@ -31,7 +31,7 @@ interface TelemetryResponse {
 }
 
 const SERVICE_ENTRIES = (servicesJson as { services: ServiceEntry[] }).services;
-const PROBE_TIMEOUT_MS = 3500;
+const PROBE_TIMEOUT_MS = 4500;
 
 async function probe(id: string, url: string): Promise<ServiceStatus> {
   const started = Date.now();
@@ -67,7 +67,7 @@ export async function onRequestGet(): Promise<Response> {
     } else {
       services[entry.id] = {
         status: 'static',
-        detail: 'Fleet console active — stats API not polled',
+        detail: 'Infrastructure active - static status',
       };
     }
   }
@@ -81,7 +81,7 @@ export async function onRequestGet(): Promise<Response> {
     status: 200,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=60, s-maxage=60',
+      'cache-control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300',
     },
   });
 }
