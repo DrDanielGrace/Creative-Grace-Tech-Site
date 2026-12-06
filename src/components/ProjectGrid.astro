@@ -1,0 +1,189 @@
+---
+import { CATEGORIES, projects, flagshipProjects } from '../lib/data';
+import ProjectCard from './ProjectCard.astro';
+
+const searchCorpus: Record<string, string> = Object.fromEntries(
+  projects.map((p) => [
+    p.slug,
+    [p.title, p.tagline, p.stack.join(' '), p.metrics.join(' '), p.categories.join(' ')]
+      .join(' ')
+      .toLowerCase(),
+  ]),
+);
+const flagshipCount = flagshipProjects.length;
+const rest = projects.length - flagshipCount;
+---
+
+<div class="section-head">
+  <span class="eyebrow">Engineering showcase</span>
+  <h2>{projects.length} shipped systems, five tracks.</h2>
+  <p>Flagship work first: every card opens a deep-dive case study. Filter by discipline; the URL stays in sync.</p>
+</div>
+
+<div class="grid-tools">
+  <div class="filter-pills" role="group" aria-label="Filter projects by track" id="project-filters" style="margin-bottom: 0;">
+    {CATEGORIES.map((c, i) => (
+      <button class="pill" type="button" data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+        {c.label}
+      </button>
+    ))}
+  </div>
+  <div class="search-wrap">
+    <input
+      class="search-input"
+      type="search"
+      id="project-search"
+      placeholder="Search systems, stack..."
+      aria-label="Search projects"
+      autocomplete="off"
+    />
+    <button class="search-clear" type="button" id="project-search-clear" aria-label="Clear search">✕</button>
+  </div>
+  <span class="grid-count num" id="project-count" aria-live="polite">
+    Showing {flagshipCount} flagships of {projects.length} systems
+  </span>
+</div>
+
+<div class="project-grid" id="project-grid">
+  {projects.map((p) => <ProjectCard project={p} />)}
+  <div class="empty-state" id="project-empty" hidden>
+    <h3>No systems match that scan.</h3>
+    <p>Try a broader term, or reset and browse the full fleet.</p>
+    <button class="btn btn-primary" type="button" id="project-reset">Reset filters</button>
+  </div>
+</div>
+
+<div class="grid-expand-wrap">
+  <button class="btn btn-ghost grid-expand" type="button" id="grid-expand" aria-expanded="false">
+    Show all {projects.length} systems (+{rest} more)
+  </button>
+</div>
+
+<script is:inline type="application/json" id="project-corpus" set:html={JSON.stringify(searchCorpus)} />
+
+<script>
+  let corpus: Record<string, string> = {};
+  try {
+    const el = document.getElementById('project-corpus');
+    if (el?.textContent) corpus = JSON.parse(el.textContent);
+  } catch (e) { corpus = {}; }
+
+  let expanded = false;
+
+  function currentQuery(): string {
+    return (document.getElementById('project-search') as HTMLInputElement | null)?.value.trim().toLowerCase() ?? '';
+  }
+
+  function applyFilter(syncUrl = true) {
+    const wrap = document.getElementById('project-filters');
+    const cat = wrap?.querySelector<HTMLElement>('[data-filter][aria-pressed="true"]')?.dataset.filter ?? 'all';
+    const q = currentQuery();
+    const cards = document.querySelectorAll<HTMLElement>('#project-grid .project-card');
+    const empty = document.getElementById('project-empty');
+    const count = document.getElementById('project-count');
+    const clear = document.getElementById('project-search-clear');
+    const expandBtn = document.getElementById('grid-expand');
+    const browsingAll = cat === 'all' && q === '';
+    const flagshipOnly = browsingAll && !expanded;
+    let visible = 0;
+    cards.forEach((card) => {
+      const cats = (card.dataset.cats ?? '').split(' ');
+      const slug = (card.getAttribute('href') ?? '').replace('/work/', '');
+      const catOk = cat === 'all' || cats.includes(cat);
+      const qOk = q === '' || (corpus[slug] ?? card.textContent?.toLowerCase() ?? '').includes(q);
+      const tierOk = !flagshipOnly || card.classList.contains('flagship');
+      card.hidden = !(catOk && qOk && tierOk);
+      if (!card.hidden) visible++;
+    });
+    if (empty) empty.hidden = visible > 0;
+    const totalN = cards.length;
+    if (count) {
+      count.textContent = flagshipOnly
+        ? `Showing ${visible} flagships of ${totalN} systems`
+        : `Showing ${visible} of ${totalN} systems`;
+    }
+    if (clear) clear.classList.toggle('visible', q !== '');
+    if (expandBtn) {
+      expandBtn.hidden = !browsingAll;
+      expandBtn.setAttribute('aria-expanded', String(expanded));
+      const flagN = document.querySelectorAll('#project-grid .project-card.flagship').length;
+      expandBtn.textContent = expanded ? `Show flagship ${flagN}` : `Show all ${totalN} systems (+${totalN - visible} more)`;
+    }
+    if (syncUrl) {
+      const url = new URL(location.href);
+      if (cat === 'all') url.searchParams.delete('cat');
+      else url.searchParams.set('cat', cat);
+      if (q === '') url.searchParams.delete('q');
+      else url.searchParams.set('q', q);
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function setFilter(cat: string) {
+    document.querySelectorAll<HTMLElement>('#project-filters [data-filter]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.filter === cat)),
+    );
+    applyFilter();
+  }
+
+  function initProjectFilters() {
+    const wrap = document.getElementById('project-filters');
+    const input = document.getElementById('project-search') as HTMLInputElement | null;
+    const clear = document.getElementById('project-search-clear');
+    const reset = document.getElementById('project-reset');
+    const expandBtn = document.getElementById('grid-expand');
+    if (!wrap || !input) return;
+
+    if (!(wrap as HTMLElement).dataset.bound) {
+      (wrap as HTMLElement).dataset.bound = '1';
+      wrap.querySelectorAll<HTMLElement>('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          wrap.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn)),
+          );
+          applyFilter();
+        });
+      });
+    }
+    if (!input.dataset.bound) {
+      input.dataset.bound = '1';
+      input.addEventListener('input', () => applyFilter());
+    }
+    if (clear && !(clear as HTMLElement).dataset.bound) {
+      (clear as HTMLElement).dataset.bound = '1';
+      clear.addEventListener('click', () => {
+        input.value = '';
+        applyFilter();
+        input.focus();
+      });
+    }
+    if (reset && !(reset as HTMLElement).dataset.bound) {
+      (reset as HTMLElement).dataset.bound = '1';
+      reset.addEventListener('click', () => {
+        input.value = '';
+        expanded = false;
+        setFilter('all');
+      });
+    }
+    if (expandBtn && !(expandBtn as HTMLElement).dataset.bound) {
+      (expandBtn as HTMLElement).dataset.bound = '1';
+      expandBtn.addEventListener('click', () => {
+        expanded = !expanded;
+        applyFilter();
+        if (!expanded) document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    // restore ?cat= and ?q= from URL
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('cat');
+    const validCat = cat && wrap.querySelector(`[data-filter="${cat}"]`) ? cat : 'all';
+    wrap.querySelectorAll<HTMLElement>('[data-filter]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.filter === validCat)),
+    );
+    const q = params.get('q');
+    if (q) input.value = q;
+    applyFilter(false);
+  }
+  document.addEventListener('astro:page-load', initProjectFilters);
+</script>

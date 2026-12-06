@@ -1,0 +1,55 @@
+---
+import { categoryLabel, statusChip, type Project } from '../lib/data';
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const chip = statusChip(p.status);
+---
+
+<a
+  class={p.tier === 'flagship' ? 'project-card flagship' : 'project-card'}
+  href={`/work/${p.slug}`}
+  data-cats={p.categories.join(' ')}
+  transition:name={`project-${p.slug}`}
+>
+  {p.media.type === 'image' && p.media.src && p.media.fit === 'contain' && (
+    <span class="card-media badge">
+      <img class="badge-icon" src={p.media.src} alt={p.media.alt ?? ''} width="84" height="84" loading="lazy" />
+      {p.media.caption && <span class="badge-cap">{p.media.caption}</span>}
+    </span>
+  )}
+  {p.media.type === 'image' && p.media.src && p.media.fit !== 'contain' && (
+    <span class="card-media">
+      <img src={p.media.src} alt={p.media.alt ?? ''} width="640" height="360" loading="lazy" />
+    </span>
+  )}
+  {p.media.type === 'terminal' && p.media.preview && (
+    <span class="terminal" aria-hidden="true">{p.media.preview}</span>
+  )}
+  {p.media.type === 'youtube' && p.media.videoId && (
+    <span class="card-media">
+      <img
+        src={`https://i.ytimg.com/vi/${p.media.videoId}/hqdefault.jpg`}
+        alt={`${p.title} demo video poster`}
+        width="480"
+        height="360"
+        loading="lazy"
+      />
+    </span>
+  )}
+  <span class="card-top">
+    <h3 class="card-title">{p.title}</h3>
+    <span class:list={['chip', chip.cls]}>{chip.label}</span>
+  </span>
+  <p class="card-tagline">{p.tagline}</p>
+  <ul class="card-metrics">
+    {p.metrics.slice(0, 4).map((m) => <li class="num">{m}</li>)}
+  </ul>
+  <span class="card-footer">
+    <span class="chip cat">{categoryLabel(p.categories[0])}</span>
+    <span class="card-cta">Case study →</span>
+  </span>
+</a>

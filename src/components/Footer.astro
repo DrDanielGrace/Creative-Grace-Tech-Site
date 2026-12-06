@@ -1,0 +1,32 @@
+---
+import { profile } from '../lib/data';
+const s = profile.socials;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <img class="wordmark-img" src="/images/cg-studios-wordmark.png" alt="Creative Grace Studios · calligraphy wordmark" width="200" height="67" loading="lazy" />
+        <p style="max-width: 38ch; color: var(--text-secondary); font-size: 0.9rem; margin: var(--space-3) 0 0;">
+          {profile.name} · flight software & autonomous AI systems, {profile.location}.
+        </p>
+      </div>
+      <nav class="footer-links" aria-label="Social links">
+        <a href={s.github} rel="me">GitHub</a>
+        <a href={s.linkedin} rel="me">LinkedIn</a>
+        <a href={s.xPrimary} rel="me">X · @DrDanielGrace</a>
+        <a href={s.xSecondary} rel="me">X · @aytosin2</a>
+        <a href={s.youtube} rel="me">YouTube</a>
+        <a href={s.medium} rel="me">Medium</a>
+        <a href={`mailto:${profile.email}`}>Email</a>
+        <a href="/contact">Contact</a>
+        <a href="/systems">Systems</a>
+        <a href="/llms.txt" type="text/plain">llms.txt</a>
+      </nav>
+    </div>
+    <p class="footer-note">
+      CG · CREATIVE GRACE · {profile.coordinates} · BUILT WITH ASTRO · NO TRACKERS
+    </p>
+  </div>
+</footer>

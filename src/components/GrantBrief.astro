@@ -1,0 +1,178 @@
+---
+import GrantPanels from './GrantPanels.astro';
+---
+
+<dialog class="grant-dialog" id="grant-brief" aria-labelledby="grant-brief-title">
+  <div class="grant-inner">
+    <div class="grant-head">
+      <div>
+        <span class="eyebrow">60-second scan</span>
+        <h2 id="grant-brief-title">Quick Pitch</h2>
+      </div>
+      <button class="grant-close" type="button" data-close-grant aria-label="Close quick pitch">✕</button>
+    </div>
+    <GrantPanels idPrefix="dlg" showGrantsLink={true} />
+  </div>
+</dialog>
+
+<script>
+  const LEGACY_TRACKS: Record<string, string> = {
+    cognition: 'ai-grants',
+    anthropic: 'ai-grants',
+    openai: 'ai-grants',
+  };
+  function resolveTrack(id: string): string {
+    return LEGACY_TRACKS[id] ?? id;
+  }
+
+  function activeTrackId(container: Element): string {
+    const active = container.querySelector<HTMLElement>('[data-grant-panel]:not([hidden])');
+    return active?.dataset.grantPanel ?? 'ai-grants';
+  }
+
+  function activateGrantTab(container: Element, id: string, focus = false) {
+    container.querySelectorAll<HTMLElement>('[data-grant-tab]').forEach((tab) => {
+      const isActive = tab.dataset.grantTab === id;
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.tabIndex = isActive ? 0 : -1;
+      if (isActive && focus) tab.focus();
+    });
+    container.querySelectorAll<HTMLElement>('[data-grant-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.grantPanel !== id;
+    });
+    (container as HTMLElement).dataset.activeTrack = id;
+  }
+
+  function initGrantTabs() {
+    document.querySelectorAll('[data-grant-tabs]').forEach((container) => {
+      if ((container as HTMLElement).dataset.bound) return;
+      (container as HTMLElement).dataset.bound = '1';
+      const tabs = Array.from(container.querySelectorAll<HTMLElement>('[data-grant-tab]'));
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateGrantTab(container, tab.dataset.grantTab ?? ''));
+        tab.addEventListener('keydown', (e) => {
+          const idx = tabs.indexOf(tab);
+          let next = -1;
+          if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          if (next >= 0) {
+            e.preventDefault();
+            activateGrantTab(container, tabs[next].dataset.grantTab ?? '', true);
+          }
+        });
+      });
+      const trackParam = new URLSearchParams(location.search).get('track');
+      const track = trackParam ? resolveTrack(trackParam) : null;
+      if (track && container.querySelector(`[data-grant-panel="${track}"]`)) {
+        activateGrantTab(container, track);
+      } else {
+        (container as HTMLElement).dataset.activeTrack = activeTrackId(container);
+      }
+    });
+  }
+
+  function initGrantDialog() {
+    const dlg = document.getElementById('grant-brief') as HTMLDialogElement | null;
+    if (!dlg) return;
+    document.querySelectorAll<HTMLElement>('[data-open-grant]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => dlg.showModal());
+    });
+    dlg.querySelectorAll<HTMLElement>('[data-close-grant]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => dlg.close());
+    });
+    if (!dlg.dataset.bound) {
+      dlg.dataset.bound = '1';
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+      const doc = document.documentElement;
+      if (!doc.dataset.dlgGlobalBound) {
+        doc.dataset.dlgGlobalBound = '1';
+        document.addEventListener('astro:before-swap', () => {
+          const d = document.getElementById('grant-brief') as HTMLDialogElement | null;
+          if (d?.open) d.close();
+        });
+      }
+    }
+  }
+
+  function copyText(text: string) {
+    return navigator.clipboard
+      ? navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+        })
+      : Promise.resolve().then(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+        });
+  }
+
+  function initCopyBio() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-bio]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const label = btn.textContent ?? 'Copy Bio';
+      btn.addEventListener('click', async () => {
+        await copyText(btn.dataset.bio ?? '');
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = label; }, 1600);
+      });
+    });
+  }
+
+  function initCopyIntro() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-intro]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const label = btn.textContent ?? 'Copy Custom Intro';
+      btn.addEventListener('click', async () => {
+        const container = btn.closest('[data-grant-tabs]') as HTMLElement | null;
+        const active = container?.querySelector<HTMLElement>('[data-grant-panel]:not([hidden])');
+        const intro = active?.dataset.intro ?? '';
+        await copyText(intro);
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = label; }, 1600);
+      });
+    });
+  }
+
+  function initCopyShareLink() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-share-link]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const label = btn.textContent ?? 'Copy share link';
+      btn.addEventListener('click', async () => {
+        const container = btn.closest('[data-grant-tabs]') as HTMLElement | null;
+        const track = container?.dataset.activeTrack ?? 'ai-grants';
+        const url = `${location.origin}/grants?track=${track}`;
+        await copyText(url);
+        btn.textContent = 'Link copied ✓';
+        setTimeout(() => { btn.textContent = label; }, 1600);
+      });
+    });
+  }
+
+  function initGrant() {
+    initGrantTabs();
+    initGrantDialog();
+    initCopyBio();
+    initCopyIntro();
+    initCopyShareLink();
+  }
+  document.addEventListener('astro:page-load', initGrant);
+</script>

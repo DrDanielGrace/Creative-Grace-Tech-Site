@@ -1,0 +1,59 @@
+---
+import { profile } from '../lib/data';
+import YouTubeFacade from './YouTubeFacade.astro';
+
+const igCards = profile.socials.instagram;
+---
+
+<div class="section-head">
+  <span class="eyebrow">Creative Grace Studios</span>
+  <h2>The studio side: UE5 cinematics, archviz &amp; game dev.</h2>
+  <p>
+    Beyond agents and APIs: Unreal Engine 5 environments, Rhino3D→Datasmith→Twinmotion
+    architectural pipelines, and original game builds.
+  </p>
+</div>
+
+<span class="wordmark-wrap">
+  <img
+    class="wordmark-img"
+    src="/images/cg-studios-wordmark.png"
+    alt="Creative Grace Studios · calligraphy wordmark"
+    width="200"
+    height="67"
+    loading="lazy"
+  />
+</span>
+
+<figure class="studios-hero" style="margin: 0 0 var(--space-5);">
+  <img
+    src="/images/ue5-canyon-render.jpg"
+    alt="Golden-hour Unreal Engine 5 canyon and river cinematic environment render"
+    width="1120"
+    height="630"
+    loading="lazy"
+  />
+  <figcaption class="studios-caption">
+    Golden-hour canyon &amp; river environment, rendered in Unreal Engine 5 with volumetric lighting.
+    Archviz work flows Rhino3D → Datasmith → Twinmotion/UE5.
+  </figcaption>
+</figure>
+
+<div class="studios-videos">
+  <div class="video-card">
+    <YouTubeFacade videoId="VOZ_hef9Q2E" title="WIP: My Helicopter Game in Unreal Engine" />
+  </div>
+  <div class="video-card">
+    <YouTubeFacade videoId="UwMrUC2yWjI" title="The Driver | My Indie Game WIP Cinematic" />
+  </div>
+</div>
+
+<div class="ig-cards">
+  {igCards.map((c) => (
+    <a class="ig-card" href={c.url} target="_blank" rel="noopener">
+      <span class="ig-label">{c.label}</span>
+      <span class="ig-title">{c.title}</span>
+      <span class="ig-link">instagram.com ↗</span>
+    </a>
+  ))}
+</div>

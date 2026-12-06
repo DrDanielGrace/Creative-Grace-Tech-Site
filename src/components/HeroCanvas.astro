@@ -1,0 +1,298 @@
+---
+// 60fps interactive instrument viewport: Lagos ground-station orbital
+// reticle + satellite beacons + autonomous agent mesh, cursor-reactive.
+---
+
+<div class="hero-canvas-wrap" id="hero-canvas-wrap">
+  <canvas id="hero-canvas" role="img" aria-label="Live orbital and agent-mesh visualization over Lagos ground station"></canvas>
+  <span class="hc-corner hc-tl mono" aria-hidden="true">6.52°N, 3.38°E</span>
+  <span class="hc-corner hc-tr mono" aria-hidden="true">LAGOS GROUND STATION</span>
+  <span class="hc-corner hc-bl mono" aria-hidden="true">LIVE ORBIT + AGENT MESH</span>
+  <span class="hc-corner hc-br mono" aria-hidden="true">WAT · UTC+1</span>
+</div>
+
+<script>
+  function initHeroCanvas() {
+    const canvasMaybe = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+    const wrapMaybe = document.getElementById('hero-canvas-wrap');
+    if (!canvasMaybe || !wrapMaybe || canvasMaybe.dataset.bound) return;
+    const canvas = canvasMaybe;
+    const wrap = wrapMaybe;
+    canvas.dataset.bound = '1';
+    const ctxRaw = canvas.getContext('2d');
+    if (!ctxRaw) return;
+    const ctx = ctxRaw;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = matchMedia('(pointer: fine)').matches;
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    let W = 0, H = 0, raf = 0, running = false, t = Math.random() * 100;
+    let lastTheme = '';
+    let C = { accent: '#4168D6', gold: '#FFD466', ok: '#4ADE80', dim: '#8B94A7', bg: '#11151D', light: false };
+
+    function readTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const pick = (n: string, fb: string) => cs.getPropertyValue(n).trim() || fb;
+      C = {
+        accent: pick('--accent', '#4168D6'),
+        gold: pick('--gold', '#FFD466'),
+        ok: pick('--ok', '#4ADE80'),
+        dim: pick('--text-muted', '#8B94A7'),
+        bg: pick('--bg', '#11151D'),
+        light: document.documentElement.dataset.theme === 'light',
+      };
+    }
+    readTheme();
+    lastTheme = document.documentElement.dataset.theme ?? '';
+
+    function resize() {
+      const r = wrap.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width));
+      H = Math.max(1, Math.round(r.height));
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (reduced) draw(0.42);
+    }
+
+    // ---------- scene state ----------
+    // Agent mesh nodes: home positions (unit space), each orbits a small ellipse.
+    const NODES = Array.from({ length: 13 }, (_, i) => ({
+      hx: 0.16 + ((i * 0.618033) % 0.72),
+      hy: 0.14 + ((i * 0.419293) % 0.72),
+      r: 6 + (i % 4) * 3,
+      sp: 0.25 + (i % 5) * 0.07,
+      ph: i * 0.83,
+    }));
+    const movers = [
+      { name: 'ISS-ZARYA', orbit: 0.34, tilt: -0.35, speed: 0.16, size: 3.4, color: 'gold' as const, trail: 46 },
+      { name: 'STARLINK', orbit: 0.46, tilt: 0.5, speed: -0.11, size: 2.8, color: 'accent' as const, trail: 38 },
+      { name: 'FL380', orbit: 0.24, tilt: 0.12, speed: 0.07, size: 3.0, color: 'ok' as const, trail: 34 },
+    ];
+    const trails: { name: string; pts: { x: number; y: number }[] }[] = movers.map((m) => ({ name: m.name, pts: [] }));
+
+    const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, inside: false };
+
+    function nodePos(n: (typeof NODES)[number], time: number) {
+      return {
+        x: (n.hx + Math.cos(time * n.sp + n.ph) * (n.r / Math.max(W, 1) / 14)) * W,
+        y: (n.hy + Math.sin(time * n.sp * 1.3 + n.ph) * (n.r / Math.max(H, 1) / 10)) * H,
+      };
+    }
+
+    function draw(dt: number) {
+      if (document.documentElement.dataset.theme !== lastTheme) {
+        lastTheme = document.documentElement.dataset.theme ?? '';
+        readTheme();
+      }
+      t += dt * 0.001;
+      // spring-lerp cursor toward target for silky response
+      mouse.x += (mouse.tx - mouse.x) * 0.08;
+      mouse.y += (mouse.ty - mouse.y) * 0.08;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W * 0.5 + (mouse.x - 0.5) * 10;
+      const cy = H * 0.52 + (mouse.y - 0.5) * 8;
+      const R = Math.min(W, H);
+      const gridA = C.light ? 0.05 : 0.07;
+      const faint = C.light ? 0.14 : 0.22;
+
+      // subtle orbital grid
+      ctx.strokeStyle = C.accent;
+      ctx.globalAlpha = gridA;
+      ctx.lineWidth = 0.5;
+      const gs = 44;
+      for (let x = gs; x < W; x += gs) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = gs; y < H; y += gs) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+
+      // lat/long reticle through Lagos
+      ctx.strokeStyle = C.dim;
+      ctx.globalAlpha = faint;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+      // reticle tick marks
+      ctx.globalAlpha = faint * 0.8;
+      for (let i = -4; i <= 4; i++) {
+        if (i === 0) continue;
+        ctx.beginPath(); ctx.moveTo(cx + i * 26, cy - 4); ctx.lineTo(cx + i * 26, cy + 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - 4, cy + i * 26); ctx.lineTo(cx + 4, cy + i * 26); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // concentric orbital arcs centered on Lagos beacon
+      for (const [rr, dash] of [[0.18, [2, 6]], [0.3, []], [0.44, [4, 8]]] as const) {
+        ctx.strokeStyle = C.accent;
+        ctx.globalAlpha = rr === 0.3 ? 0.3 : 0.2;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([...dash]);
+        ctx.beginPath(); ctx.arc(cx, cy, R * rr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      // agent mesh nodes
+      const pts = NODES.map((n) => nodePos(n, t));
+      const mxp = mouse.x * W, myp = mouse.y * H;
+      ctx.lineWidth = 0.6;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const d = Math.hypot(dx, dy);
+          const lim = R * 0.24;
+          if (d < lim) {
+            ctx.strokeStyle = C.accent;
+            ctx.globalAlpha = (1 - d / lim) * (C.light ? 0.3 : 0.42);
+            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      pts.forEach((p, i) => {
+        const pulse = 1 + Math.sin(t * 2.4 + i * 1.7) * 0.35;
+        const near = mouse.inside && Math.hypot(p.x - mxp, p.y - myp) < 110;
+        ctx.fillStyle = near ? C.gold : C.accent;
+        ctx.globalAlpha = near ? 0.95 : 0.55 + Math.sin(t * 2.4 + i * 1.7) * 0.18;
+        ctx.beginPath(); ctx.arc(p.x, p.y, (near ? 3.4 : 2.2) * pulse, 0, Math.PI * 2); ctx.fill();
+        // cursor proximity link
+        if (near) {
+          ctx.strokeStyle = C.gold;
+          ctx.globalAlpha = 0.5;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(mxp, myp); ctx.lineTo(p.x, p.y); ctx.stroke();
+          ctx.lineWidth = 0.6;
+        }
+      });
+      ctx.globalAlpha = 1;
+
+      // satellite / aircraft beacons with fading trails
+      ctx.font = '600 8.5px "JetBrains Mono", monospace';
+      movers.forEach((m, mi) => {
+        const a = t * m.speed * Math.PI * 2 + mi * 2.1;
+        const ex = R * m.orbit, ey = R * m.orbit * 0.62;
+        const x = cx + Math.cos(a) * ex * Math.cos(m.tilt) - Math.sin(a) * ey * Math.sin(m.tilt);
+        const y = cy + Math.cos(a) * ex * Math.sin(m.tilt) + Math.sin(a) * ey * Math.cos(m.tilt);
+        const tr = trails[mi].pts;
+        tr.push({ x, y });
+        if (tr.length > m.trail) tr.shift();
+        const col = m.color === 'gold' ? C.gold : m.color === 'ok' ? C.ok : C.accent;
+        // fading trail
+        for (let k = 1; k < tr.length; k++) {
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = (k / tr.length) * 0.4;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(tr[k - 1].x, tr[k - 1].y); ctx.lineTo(tr[k].x, tr[k].y); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        // glow halo + core
+        const nearM = mouse.inside && Math.hypot(x - mxp, y - myp) < 120;
+        ctx.fillStyle = col;
+        ctx.globalAlpha = nearM ? 0.35 : 0.18;
+        ctx.beginPath(); ctx.arc(x, y, m.size * 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(x, y, m.size, 0, Math.PI * 2); ctx.fill();
+        if (nearM) {
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(mxp, myp); ctx.lineTo(x, y); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // mono label
+        ctx.fillStyle = C.dim;
+        ctx.globalAlpha = nearM ? 0.95 : 0.62;
+        ctx.fillText(m.name, x + 8, y - 7);
+        ctx.globalAlpha = 1;
+      });
+
+      // Lagos beacon: pulsing core + ring
+      const pulse = (t * 0.9) % 1;
+      ctx.strokeStyle = C.gold;
+      ctx.globalAlpha = (1 - pulse) * 0.5;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, 8 + pulse * 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.gold;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.bg;
+      ctx.beginPath(); ctx.arc(cx, cy, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.gold;
+      ctx.font = '600 8.5px "JetBrains Mono", monospace';
+      ctx.fillText('LOS', cx + 8, cy + 14);
+
+      // cursor glow reticle
+      if (mouse.inside && !reduced) {
+        ctx.strokeStyle = C.gold;
+        ctx.globalAlpha = 0.4;
+        ctx.lineWidth = 0.8;
+        const r = 9 + Math.sin(t * 5) * 2;
+        ctx.beginPath(); ctx.arc(mxp, myp, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    let prev = 0;
+    function frame(now: number) {
+      if (!running) return;
+      const dt = Math.min(now - prev, 64);
+      prev = now;
+      draw(dt);
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running || reduced) return;
+      running = true;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    const onVis = () => { document.hidden ? stop() : start(); };
+    const onMove = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.tx = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+      mouse.ty = Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1);
+      mouse.inside = true;
+    };
+    const onLeave = () => { mouse.inside = false; };
+
+    const ro = new ResizeObserver(() => { resize(); if (reduced) draw(0); });
+    ro.observe(wrap);
+    resize();
+
+    if (reduced) {
+      draw(0.42); // one clean static frame, zero loop
+    } else {
+      document.addEventListener('visibilitychange', onVis);
+      if (finePointer) {
+        canvas.addEventListener('pointermove', onMove);
+        canvas.addEventListener('pointerenter', onMove);
+        canvas.addEventListener('pointerleave', onLeave);
+      }
+      start();
+    }
+
+    // cleanup on View Transition swap (document persists; once-flag prevents buildup)
+    const cleanup = () => {
+      stop();
+      ro.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerenter', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
+      canvas.dataset.bound = '';
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
+  }
+  // Module scripts execute after DOM parse, so the canvas already exists;
+  // run directly (astro:page-load can race the module) and re-run after swaps.
+  initHeroCanvas();
+  document.addEventListener('astro:page-load', initHeroCanvas);
+</script>

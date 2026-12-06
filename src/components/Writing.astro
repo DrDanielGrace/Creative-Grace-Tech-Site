@@ -1,0 +1,37 @@
+---
+import { profile, talks } from '../lib/data';
+import YouTubeFacade from './YouTubeFacade.astro';
+---
+
+<div class="section-head">
+  <span class="eyebrow">Writing &amp; demos</span>
+  <h2>Essays and narrated build walkthroughs.</h2>
+</div>
+
+<div class="writing-grid">
+  <a class="essay-card" href={profile.socials.mediumEssay} target="_blank" rel="noopener">
+    <span class="eyebrow">Medium · Feb 2026</span>
+    <p class="essay-quote">"A car can pull over when the tank is empty; a Boeing 767 cannot."</p>
+    <p class="essay-title">The Mathematics of Flight: Why Precision Fuel Calculation is the Lifeline of Commercial Aviation</p>
+    <p class="essay-meta">Read on Medium · @DrDanielGrace ↗</p>
+  </a>
+  <div class="video-card">
+    <YouTubeFacade videoId="PTuW3GHoPZ4" title="I Built a Live Flight Tracker in Python || CS50P Final Project" />
+    <span class="video-title">Live Flight Tracker · CS50P final project demo</span>
+  </div>
+  <div class="video-card">
+    <YouTubeFacade videoId="85jDRyjy_Ww" title="Drone Mission Planner - My CS50x 2026 Final Project" />
+    <span class="video-title">Drone Mission Planner · CS50x final project demo</span>
+  </div>
+</div>
+
+{talks.length > 0 && (
+  <div class="talks" style="margin-top: var(--space-8);">
+    <h3>Talks &amp; meetups</h3>
+    <ul>
+      {talks.map((t) => (
+        <li>{t.url ? <a href={t.url}>{t.title}</a> : t.title} · {t.event}, {t.date}</li>
+      ))}
+    </ul>
+  </div>
+)}

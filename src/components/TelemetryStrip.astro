@@ -1,0 +1,176 @@
+---
+import { stripServices } from '../lib/data';
+
+interface Props {
+  heading?: boolean;
+}
+
+const { heading = true } = Astro.props;
+---
+
+{heading && (
+  <div class="section-head">
+    <span class="eyebrow">Live telemetry</span>
+    <h2>Five subdomains. All real. All reachable.</h2>
+    <p>
+      Every service below is running in production on the CG fleet. Status badges refresh from the edge
+      (stale-while-revalidate); static facts are prerendered so nothing jumps.
+    </p>
+  </div>
+)}
+
+<div class="telemetry-toolbar">
+  <span class="telemetry-stamp num" id="telemetry-stamp">Live edge telemetry</span>
+  <button class="telemetry-refresh" type="button" id="telemetry-refresh">
+    <span class="refresh-glyph" aria-hidden="true">⟳</span> Refresh status
+  </button>
+</div>
+
+<div class="telemetry-strip" id="telemetry" role="list">
+  {stripServices.map((s) => (
+    <a
+      class="svc-card"
+      role="listitem"
+      href={s.url}
+      target="_blank"
+      rel="noopener"
+      data-service-id={s.id}
+      data-probed={s.healthUrl ? 'true' : 'false'}
+    >
+      <span class="svc-name">{s.name}</span>
+      <span class="svc-host" title={s.subdomain}>{s.subdomain}</span>
+      <span class={s.healthUrl ? 'svc-status is-checking' : 'svc-status is-static'} data-status={s.healthUrl ? 'checking' : 'static'}>
+        {s.healthUrl ? (
+          <><span class="glyph" aria-hidden="true">◌</span><span class="svc-status-text">Checking</span></>
+        ) : (
+          <><span class="glyph" aria-hidden="true">◇</span><span class="svc-status-text">Active · Edge</span></>
+        )}
+      </span>
+      <span class="svc-metric">{s.fallbackMetric}</span>
+    </a>
+  ))}
+</div>
+
+<script>
+  type TelemetryStatus = 'live' | 'degraded' | 'static';
+  interface TelemetryService { status: TelemetryStatus; latencyMs?: number; detail?: string }
+  interface TelemetryResponse { checkedAt: string; services: Record<string, TelemetryService> }
+
+  const GLYPHS: Record<TelemetryStatus | 'checking', string> = {
+    live: '●',
+    checking: '◌',
+    static: '◇',
+    degraded: '▲',
+  };
+  const CACHE_KEY = 'cg-telemetry-v1';
+  const CACHE_TTL_MS = 60_000;
+
+  function setStatus(card: Element, status: TelemetryStatus | 'checking', text: string) {
+    const badge = card.querySelector<HTMLElement>('.svc-status');
+    const glyph = badge?.querySelector<HTMLElement>('.glyph');
+    const label = badge?.querySelector<HTMLElement>('.svc-status-text');
+    if (!badge || !glyph || !label) return;
+    badge.dataset.status = status;
+    badge.classList.remove('is-live', 'is-checking', 'is-static', 'is-degraded');
+    badge.classList.add(`is-${status}`);
+    glyph.textContent = GLYPHS[status];
+    label.textContent = text;
+  }
+
+  function readCache(): TelemetryResponse | null {
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const { savedAt, data } = JSON.parse(raw) as { savedAt: number; data: TelemetryResponse };
+      if (!data || Date.now() - savedAt > CACHE_TTL_MS) return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCache(data: TelemetryResponse) {
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
+    } catch {}
+  }
+
+  function stamp(): HTMLElement | null {
+    return document.getElementById('telemetry-stamp');
+  }
+
+  function applyData(cards: HTMLElement[], data: TelemetryResponse) {
+    cards.forEach((card) => {
+      const svc = data.services?.[card.dataset.serviceId ?? ''];
+      if (!svc) {
+        setStatus(card, 'static', 'Active · Edge');
+        return;
+      }
+      if (svc.status === 'live') {
+        setStatus(card, 'live', `Live · ${svc.latencyMs ?? '-'}ms`);
+      } else if (svc.status === 'degraded') {
+        setStatus(card, 'degraded', svc.detail ? `Degraded · ${svc.detail}` : 'Degraded');
+      } else {
+        setStatus(card, 'static', 'Active · Edge');
+      }
+    });
+    const el = stamp();
+    if (el) {
+      const t = new Date(data.checkedAt);
+      el.textContent = Number.isNaN(t.getTime())
+        ? 'Checked just now'
+        : `Checked ${t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+  }
+
+  function applyStaticFallback(cards: HTMLElement[], note: string) {
+    cards.forEach((c) => setStatus(c, 'static', 'Active · Edge'));
+    const el = stamp();
+    if (el) el.textContent = note;
+  }
+
+  async function refreshTelemetry(bypassCache: boolean) {
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>('#telemetry .svc-card[data-probed="true"]'),
+    );
+    if (cards.length === 0) return;
+    const btn = document.getElementById('telemetry-refresh') as HTMLButtonElement | null;
+
+    const cached = bypassCache ? null : readCache();
+    if (cached) {
+      // Stale-while-revalidate: render cache instantly, refresh silently.
+      applyData(cards, cached);
+    } else {
+      cards.forEach((c) => setStatus(c, 'checking', 'Checking'));
+    }
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/telemetry', { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as TelemetryResponse;
+      applyData(cards, data);
+      writeCache(data);
+    } catch {
+      // /api/telemetry unavailable (static preview, offline edge): graceful static state.
+      if (cached) {
+        applyData(cards, cached); // keep last-known-good; don't downgrade to static
+      } else {
+        applyStaticFallback(cards, 'Static fallback · local preview');
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function initTelemetry() {
+    if (!document.getElementById('telemetry')) return;
+    const btn = document.getElementById('telemetry-refresh');
+    if (btn && !(btn as HTMLElement).dataset.bound) {
+      (btn as HTMLElement).dataset.bound = '1';
+      btn.addEventListener('click', () => void refreshTelemetry(true));
+    }
+    void refreshTelemetry(false);
+  }
+  document.addEventListener('astro:page-load', initTelemetry);
+</script>

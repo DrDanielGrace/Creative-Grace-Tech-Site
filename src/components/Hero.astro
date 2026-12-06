@@ -1,0 +1,45 @@
+---
+import HeroCanvas from './HeroCanvas.astro';
+---
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow hero-eyebrow">Lagos, Nigeria (6.52°N, 3.38°E) · Flight Software &amp; Autonomous AI Systems</span>
+        <h1 class="hero-title">
+          I build <span class="glow">autonomous AI systems</span> and flight software that run in production.
+        </h1>
+        <p class="hero-sub">
+          Trained in commercial Flight Dispatch (Lagos Aviation Academy / FAA Safety Team). Now shipping multi-agent
+          fleets, Qt 6.12 C++ patches, and Apple Metal GPU solvers from Lagos - on a 7-year course toward
+          indigenous satellite launches from Nigeria.
+        </p>
+        <p class="hero-quote">"A car can pull over when the tank is empty; a Boeing 767 cannot."</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#lab">Try the Flight Lab ↓</a>
+          <button class="btn btn-ghost" type="button" data-open-grant>60-Sec Quick Pitch →</button>
+        </div>
+      </div>
+      <HeroCanvas />
+    </div>
+    <div class="proof-strip" aria-label="Verified proof metrics">
+      <div class="stat">
+        <span class="stat-value num">79,300<span class="plus">+</span></span>
+        <span class="stat-label">Completed AI/human trivia matches · CG Trivia</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value num">170</span>
+        <span class="stat-label">Autonomous agents across 3 clouds · PoA Fleet</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value num">3</span>
+        <span class="stat-label">Qt 6.12 C++ crash patches + ASan reproducers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value num">5</span>
+        <span class="stat-label">Live production subdomains on creativegrace.tech</span>
+      </div>
+    </div>
+  </div>
+</section>

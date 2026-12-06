@@ -1,0 +1,49 @@
+---
+import { profile } from '../lib/data';
+---
+
+<div class="section-head">
+  <span class="eyebrow">The signature story</span>
+  <h2>Aviation ops → low-level systems → autonomous agents.</h2>
+</div>
+
+<div class="story-grid">
+  <div class="timeline">
+    <div class="timeline-item">
+      <h3>Real aviation operations grounding</h3>
+      <p>
+        Formally trained in Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026, preparing
+        for NCAA licensure) plus FAA Safety Team performance-charts case studies. The essay that started it
+        all: <em>"A car can pull over when the tank is empty; a Boeing 767 cannot."</em> That margin-for-error
+        math is how I build software.
+      </p>
+    </div>
+    <div class="timeline-item">
+      <h3>Aerospace software built for African skies</h3>
+      <p>
+        A 7-8 year course toward indigenous satellite launches from Nigeria, already backed by shipped
+        code: SkyPass (offline SGP4 pass predictor for 3G Android), a Live Flight Tracker, and a Drone
+        Mission Planner.
+      </p>
+    </div>
+    <div class="timeline-item">
+      <h3>Hard systems &amp; production AI</h3>
+      <p>
+        Qt 6.12 C++ accessibility crash patches with ASan reproducers, a hand-written Apple Metal Keccak GPU
+        shader, and 24/7 multi-agent infrastructure (170-bot fleet, CG Trivia, Jury API) run solo on lean
+        VPS budgets, informed by inside knowledge of frontier AI evaluation.
+      </p>
+    </div>
+  </div>
+
+  <aside class="ledger" aria-label="Proof ledger">
+    <h3>AI evaluation experience</h3>
+    <ul>
+      {profile.aiEvaluation.map((e) => <li>{e}</li>)}
+    </ul>
+    <h3>Certifications</h3>
+    <ul>
+      {profile.certifications.map((c) => <li>{c}</li>)}
+    </ul>
+  </aside>
+</div>

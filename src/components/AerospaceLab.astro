@@ -1,0 +1,317 @@
+---
+import { profile } from '../lib/data';
+---
+
+<div class="aero-lab">
+  <div class="lab-head">
+    <span class="eyebrow">Engineering mini-lab</span>
+    <h3>Aviation math, live. Move the sliders.</h3>
+  </div>
+
+  <div class="lab-tabs" role="tablist" aria-label="Aerospace mini-lab">
+    <button class="pill lab-tab" type="button" role="tab" id="lab-tab-fuel" aria-selected="true" aria-controls="lab-panel-fuel" tabindex="0" data-lab-tab="fuel">Flight Fuel Reserve</button>
+    <button class="pill lab-tab" type="button" role="tab" id="lab-tab-sky" aria-selected="false" aria-controls="lab-panel-sky" tabindex="-1" data-lab-tab="sky">SkyPass Visibility Window</button>
+  </div>
+
+  <!-- ================= TAB 1: Fuel ================= -->
+  <div class="lab-panel" role="tabpanel" id="lab-panel-fuel" aria-labelledby="lab-tab-fuel">
+    <div class="lab-presets" role="group" aria-label="Route presets">
+      <button class="pill" type="button" data-fuel-preset="los-abv" aria-pressed="true">Lagos → Abuja</button>
+      <button class="pill" type="button" data-fuel-preset="los-lhr" aria-pressed="false">Lagos → London</button>
+      <button class="pill" type="button" data-fuel-preset="los-acc" aria-pressed="false">Lagos → Accra</button>
+    </div>
+    <p class="lab-preset-note mono" id="fuel-preset-note"></p>
+
+    <div class="lab-controls">
+      <div class="lab-slider">
+        <label for="fuel-wind">Headwind / Tailwind</label>
+        <input type="range" id="fuel-wind" min="-60" max="80" step="5" value="15" />
+        <span class="lab-val num" id="fuel-wind-val">+15 kt headwind</span>
+      </div>
+      <div class="lab-slider">
+        <label for="fuel-alt">Alternate distance</label>
+        <input type="range" id="fuel-alt" min="50" max="250" step="10" value="120" />
+        <span class="lab-val num" id="fuel-alt-val">120 nm</span>
+      </div>
+      <div class="lab-slider">
+        <label for="fuel-cont">Contingency margin</label>
+        <input type="range" id="fuel-cont" min="0" max="2" step="1" value="1" />
+        <span class="lab-val num" id="fuel-cont-val">5% (ICAO)</span>
+      </div>
+    </div>
+
+    <div class="lab-readouts" aria-live="polite">
+      <div class="lab-metric"><span>Ground speed</span><span class="num" id="fuel-gs">-</span></div>
+      <div class="lab-metric"><span>Flight time</span><span class="num" id="fuel-time">-</span></div>
+      <div class="lab-metric"><span>Trip fuel</span><span class="num" id="fuel-trip">-</span></div>
+      <div class="lab-metric"><span>Contingency</span><span class="num" id="fuel-contingency">-</span></div>
+      <div class="lab-metric"><span>Alternate</span><span class="num" id="fuel-alternate">-</span></div>
+      <div class="lab-metric"><span>Final reserve (30 min)</span><span class="num" id="fuel-reserve">-</span></div>
+      <div class="lab-metric lab-total"><span>Total dispatch fuel</span><span class="num" id="fuel-total">-</span></div>
+      <div class="lab-metric"><span>Usable tank</span><span class="num" id="fuel-tank">-</span></div>
+    </div>
+
+    <div class="fuel-bar" role="img" aria-label="Stacked fuel breakdown bar">
+      <span class="seg seg-trip" id="bar-trip"></span>
+      <span class="seg seg-cont" id="bar-cont"></span>
+      <span class="seg seg-alt" id="bar-alt"></span>
+      <span class="seg seg-res" id="bar-res"></span>
+    </div>
+    <div class="fuel-legend mono">
+      <span><i class="seg-trip"></i>Trip</span>
+      <span><i class="seg-cont"></i>Contingency</span>
+      <span><i class="seg-alt"></i>Alternate</span>
+      <span><i class="seg-res"></i>Reserve</span>
+    </div>
+
+    <p class="lab-status" id="fuel-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
+    <p class="lab-caveat">
+      Simplified ICAO-style dispatch estimate; real planning adds taxi fuel, ETOPS, drift-down and weather deviations.
+      Full derivation in <a href={profile.socials.mediumEssay} target="_blank" rel="noopener">"The Mathematics of Flight" ↗</a>.
+    </p>
+  </div>
+
+  <!-- ================= TAB 2: SkyPass ================= -->
+  <div class="lab-panel" role="tabpanel" id="lab-panel-sky" aria-labelledby="lab-tab-sky" hidden>
+    <div class="lab-presets" role="group" aria-label="Ground station presets">
+      <button class="pill" type="button" data-sky-station="lagos" aria-pressed="true">Lagos</button>
+      <button class="pill" type="button" data-sky-station="abuja" aria-pressed="false">Abuja</button>
+      <button class="pill" type="button" data-sky-station="ph" aria-pressed="false">Port Harcourt</button>
+      <button class="pill" type="button" data-sky-station="kano" aria-pressed="false">Kano</button>
+    </div>
+    <p class="lab-preset-note mono" id="sky-preset-note"></p>
+
+    <div class="lab-sky-grid">
+      <div>
+        <div class="lab-controls">
+          <div class="lab-slider">
+            <label for="sky-el">Max pass elevation</label>
+            <input type="range" id="sky-el" min="10" max="90" step="1" value="37" />
+            <span class="lab-val num" id="sky-el-val">37°</span>
+          </div>
+          <div class="lab-slider">
+            <label for="sky-sun">Sun elevation (twilight)</label>
+            <input type="range" id="sky-sun" min="-24" max="15" step="1" value="-9" />
+            <span class="lab-val num" id="sky-sun-val">−9° nautical</span>
+          </div>
+          <div class="lab-slider">
+            <label for="sky-alt">Orbit altitude</label>
+            <input type="range" id="sky-alt" min="420" max="550" step="10" value="420" />
+            <span class="lab-val num" id="sky-alt-val">420 km (ISS)</span>
+          </div>
+        </div>
+        <div class="lab-readouts" aria-live="polite">
+          <div class="lab-metric"><span>Slant range</span><span class="num" id="sky-range">-</span></div>
+          <div class="lab-metric"><span>Shadow threshold</span><span class="num" id="sky-shadow">-</span></div>
+          <div class="lab-metric"><span>Orbital period</span><span class="num" id="sky-period">-</span></div>
+          <div class="lab-metric"><span>Est. pass duration</span><span class="num" id="sky-duration">-</span></div>
+        </div>
+        <p class="lab-status" id="sky-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
+      </div>
+
+      <svg class="sky-svg" viewBox="0 0 240 154" role="img" aria-label="Sky dome showing satellite elevation, observer horizon and Earth-shadow threshold">
+        <!-- ground + shadow band -->
+        <rect x="10" y="112" width="200" height="18" rx="4" class="sky-ground" />
+        <text x="14" y="124" class="sky-label">EARTH SHADOW</text>
+        <!-- sky dome arc -->
+        <path d="M 30 110 A 90 90 0 0 1 210 110" class="sky-arc" />
+        <line x1="10" y1="110" x2="230" y2="110" class="sky-horizon" />
+        <text x="14" y="106" class="sky-label">HORIZON</text>
+        <!-- observer -->
+        <circle cx="120" cy="110" r="3" class="sky-observer" />
+        <text x="128" y="114" class="sky-label">OBSERVER</text>
+        <!-- satellite dot (JS-positioned on the arc) -->
+        <circle id="sky-sat" cx="192" cy="56" r="4.5" class="sky-sat" />
+        <text id="sky-sat-label" x="180" y="44" class="sky-label sky-sat-label">SAT</text>
+        <!-- sun elevation gauge on right edge: +15 top, -24 bottom -->
+        <line x1="222" y1="20" x2="222" y2="104" class="sky-gauge" />
+        <circle id="sky-sun-dot" cx="222" cy="72" r="3.5" class="sky-sun" />
+        <line id="sky-shadow-tick" x1="216" y1="88" x2="228" y2="88" class="sky-shadow-tick" />
+        <text x="214" y="14" class="sky-label">SUN</text>
+        <text id="sky-shadow-label" x="214" y="136" class="sky-label">SHDW</text>
+      </svg>
+    </div>
+
+    <p class="lab-caveat">
+      Spherical-Earth model with the exact SkyPass visibility gate (sun &gt; −6° glare / below shadow cone / naked-eye).
+      Real predictions use full SGP4 propagation: <a href="/work/skypass">SkyPass case study</a> ·
+      <a href="https://github.com/DrDanielGrace/skypass" target="_blank" rel="noopener">github.com/DrDanielGrace/skypass ↗</a>.
+    </p>
+  </div>
+</div>
+
+<script>
+  interface FuelPreset { label: string; meta: string; nm: number; cruise: number; burn: number; maxFuel: number }
+  const FUEL_PRESETS: Record<string, FuelPreset> = {
+    'los-abv': { label: 'Lagos → Abuja', meta: 'B737-800 · 515 km / 278 nm · cruise 450 kt · burn 2,500 kg/hr', nm: 278, cruise: 450, burn: 2500, maxFuel: 20800 },
+    'los-lhr': { label: 'Lagos → London', meta: 'B767-300ER · 5,005 km / 2,703 nm · cruise 470 kt · burn 4,900 kg/hr', nm: 2703, cruise: 470, burn: 4900, maxFuel: 73000 },
+    'los-acc': { label: 'Lagos → Accra', meta: 'Dash 8 Q400 · 402 km / 217 nm · cruise 350 kt · burn 950 kg/hr', nm: 217, cruise: 350, burn: 950, maxFuel: 5300 },
+  };
+  const CONTINGENCY = [3, 5, 10];
+  const STATIONS: Record<string, string> = {
+    lagos: 'Lagos (6.52°N, 3.38°E)',
+    abuja: 'Abuja (9.08°N, 7.40°E)',
+    ph: 'Port Harcourt (4.82°N, 7.05°E)',
+    kano: 'Kano (12.00°N, 8.52°E)',
+  };
+
+  const fmt = (n: number, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const el = (id: string) => document.getElementById(id);
+  const setText = (id: string, v: string) => { const n = el(id); if (n) n.textContent = v; };
+
+  /* ---------- fuel tab ---------- */
+  let fuelPreset = 'los-abv';
+  function computeFuel() {
+    const p = FUEL_PRESETS[fuelPreset];
+    const wind = Number((el('fuel-wind') as HTMLInputElement)?.value ?? 15);
+    const altNm = Number((el('fuel-alt') as HTMLInputElement)?.value ?? 120);
+    const contPct = CONTINGENCY[Number((el('fuel-cont') as HTMLInputElement)?.value ?? 1)];
+
+    setText('fuel-preset-note', p.meta);
+    setText('fuel-wind-val', wind >= 0 ? `+${wind} kt headwind` : `${-wind} kt tailwind`);
+    setText('fuel-alt-val', `${altNm} nm`);
+    setText('fuel-cont-val', contPct === 5 ? '5% (ICAO)' : `${contPct}%`);
+
+    const gs = Math.max(50, p.cruise - wind);
+    const timeHr = p.nm / gs;
+    const trip = timeHr * p.burn;
+    const cont = trip * contPct / 100;
+    const alt = (altNm / gs) * p.burn;
+    const res = 0.5 * p.burn;
+    const total = trip + cont + alt + res;
+
+    setText('fuel-gs', `${fmt(gs)} kt`);
+    const hh = Math.floor(timeHr), mm = Math.round((timeHr - hh) * 60);
+    setText('fuel-time', `${hh}h ${String(mm).padStart(2, '0')}m`);
+    setText('fuel-trip', `${fmt(trip)} kg`);
+    setText('fuel-contingency', `${fmt(cont)} kg`);
+    setText('fuel-alternate', `${fmt(alt)} kg`);
+    setText('fuel-reserve', `${fmt(res)} kg`);
+    setText('fuel-total', `${fmt(total)} kg`);
+    setText('fuel-tank', `${fmt(p.maxFuel)} kg`);
+
+    const b = (v: number) => `${(v / total * 100).toFixed(2)}%`;
+    const bw = (id: string, v: string) => { const n = el(id) as HTMLElement | null; if (n) n.style.width = v; };
+    bw('bar-trip', b(trip)); bw('bar-cont', b(cont)); bw('bar-alt', b(alt)); bw('bar-res', b(res));
+
+    const tight = total > 0.88 * p.maxFuel;
+    const st = el('fuel-status');
+    if (st) {
+      st.dataset.state = tight ? 'bad' : 'ok';
+      st.querySelector('.glyph')!.textContent = tight ? '▲' : '●';
+      st.querySelector('.txt')!.textContent = tight
+        ? `Tight Tank Margin · Fuel Stop Review (${fmt(total / p.maxFuel * 100, 1)}% of usable)`
+        : `Legal Dispatch Margin (${fmt(total / p.maxFuel * 100, 1)}% of usable)`;
+    }
+  }
+
+  /* ---------- sky tab ---------- */
+  function computeSky() {
+    const elDeg = Number((el('sky-el') as HTMLInputElement)?.value ?? 37);
+    const sunEl = Number((el('sky-sun') as HTMLInputElement)?.value ?? -9);
+    const h = Number((el('sky-alt') as HTMLInputElement)?.value ?? 420);
+    const R = 6371, MU = 398600.4;
+    const elRad = elDeg * Math.PI / 180;
+
+    const slant = Math.sqrt(Math.pow(R * Math.sin(elRad), 2) + 2 * R * h + h * h) - R * Math.sin(elRad);
+    const alphaShadow = -Math.acos(R / (R + h)) * 180 / Math.PI;
+    const period = 2 * Math.PI * Math.sqrt(Math.pow(R + h, 3) / MU) / 60;
+    const durMin = ((elDeg / 90) * 6 + 1.2) * (period / 92.8);
+
+    const sunName = sunEl >= 0 ? 'daytime' : sunEl >= -6 ? 'civil twilight' : sunEl >= -12 ? 'nautical' : sunEl >= -18 ? 'astronomical' : 'deep night';
+    setText('sky-el-val', `${elDeg}°`);
+    setText('sky-sun-val', `${sunEl}° ${sunName}`);
+    setText('sky-alt-val', h === 420 ? '420 km (ISS)' : h === 550 ? '550 km (Starlink)' : `${h} km`);
+    setText('sky-range', `${fmt(slant)} km`);
+    setText('sky-shadow', `${alphaShadow.toFixed(1)}°`);
+    setText('sky-period', `${fmt(period, 1)} min`);
+    setText('sky-duration', `≈ ${Math.floor(durMin)}m ${String(Math.round((durMin % 1) * 60)).padStart(2, '0')}s`);
+
+    let state: string, glyph: string, label: string;
+    if (sunEl > -6) { state = 'warn'; glyph = '◇'; label = 'Daytime / Glare (Sun above −6°)'; }
+    else if (sunEl < alphaShadow) { state = 'bad'; glyph = '▲'; label = `Eclipsed in Earth's Shadow (sun below ${alphaShadow.toFixed(1)}°)`; }
+    else { state = 'ok'; glyph = '●'; label = 'Visible Naked-Eye'; }
+    const st = el('sky-status');
+    if (st) {
+      st.dataset.state = state;
+      st.querySelector('.glyph')!.textContent = glyph;
+      st.querySelector('.txt')!.textContent = label;
+    }
+
+    // SVG: satellite dot on dome arc at angle = elevation above the east horizon
+    const cx = 120, cy = 110, r = 90;
+    const satX = cx + r * Math.cos(elRad), satY = cy - r * Math.sin(elRad);
+    const sat = el('sky-sat');
+    if (sat) { sat.setAttribute('cx', satX.toFixed(1)); sat.setAttribute('cy', satY.toFixed(1)); }
+    const satLbl = el('sky-sat-label');
+    if (satLbl) { satLbl.setAttribute('x', (satX - 12).toFixed(1)); satLbl.setAttribute('y', (satY - 10).toFixed(1)); }
+    // sun gauge: +15° -> y=20, -24° -> y=104
+    const g = (v: number) => 20 + (15 - v) / 39 * 84;
+    const sunDot = el('sky-sun-dot');
+    if (sunDot) sunDot.setAttribute('cy', g(sunEl).toFixed(1));
+    const tick = el('sky-shadow-tick');
+    if (tick) { const y = g(alphaShadow).toFixed(1); tick.setAttribute('y1', y); tick.setAttribute('y2', y); }
+  }
+
+  function initAeroLab() {
+    const lab = document.querySelector('.aero-lab');
+    if (!lab) return;
+    const tabs = Array.from(lab.querySelectorAll<HTMLElement>('[data-lab-tab]'));
+    const activate = (id: string, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.labTab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      lab.querySelectorAll<HTMLElement>('.lab-panel').forEach((p) => {
+        p.hidden = p.id !== `lab-panel-${id}`;
+      });
+    };
+    tabs.forEach((tab) => {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = '1';
+      tab.addEventListener('click', () => activate(tab.dataset.labTab ?? 'fuel'));
+      tab.addEventListener('keydown', (e) => {
+        const idx = tabs.indexOf(tab);
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next >= 0) { e.preventDefault(); activate(tabs[next].dataset.labTab ?? 'fuel', true); }
+      });
+    });
+    lab.querySelectorAll<HTMLElement>('[data-fuel-preset]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        fuelPreset = btn.dataset.fuelPreset ?? 'los-abv';
+        lab.querySelectorAll('[data-fuel-preset]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn)));
+        computeFuel();
+      });
+    });
+    lab.querySelectorAll<HTMLElement>('[data-sky-station]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        lab.querySelectorAll('[data-sky-station]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn)));
+        setText('sky-preset-note', `Ground station: ${STATIONS[btn.dataset.skyStation ?? 'lagos']}`);
+      });
+    });
+    ['fuel-wind', 'fuel-alt', 'fuel-cont'].forEach((id) => {
+      const s = el(id);
+      if (s && !(s as HTMLElement).dataset.bound) { (s as HTMLElement).dataset.bound = '1'; s.addEventListener('input', computeFuel); }
+    });
+    ['sky-el', 'sky-sun', 'sky-alt'].forEach((id) => {
+      const s = el(id);
+      if (s && !(s as HTMLElement).dataset.bound) { (s as HTMLElement).dataset.bound = '1'; s.addEventListener('input', computeSky); }
+    });
+    setText('sky-preset-note', `Ground station: ${STATIONS.lagos}`);
+    computeFuel();
+    computeSky();
+  }
+  document.addEventListener('astro:page-load', initAeroLab);
+</script>

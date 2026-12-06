@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · Off Course | creativegrace.tech"
+  description="This waypoint isn't on the flight plan. Head back to creativegrace.tech or the systems directory."
+>
+  <section class="section offcourse">
+    <div class="container">
+      <p class="mono">FPL · WAYPOINT NOT FOUND</p>
+      <h1>404</h1>
+      <p style="color: var(--text-secondary); max-width: 44ch; margin-inline: auto;">
+        This route isn't on the flight plan. Let's vector you back to a known fix.
+      </p>
+      <div class="hero-ctas" style="justify-content: center;">
+        <a class="btn btn-primary" href="/">Return to base →</a>
+        <a class="btn btn-ghost" href="/systems">Systems directory</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,133 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import GrantBrief from '../components/GrantBrief.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://creativegrace.tech').href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        document.documentElement.classList.add('js');
+        const apply = () => {
+          let t = 'dark';
+          try {
+            t = localStorage.getItem('cg-theme') ||
+              (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          } catch (e) {}
+          document.documentElement.dataset.theme = t;
+        };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <GrantBrief />
+    <CommandPalette />
+    <script>
+      function initReveal() {
+        const els = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)'));
+        if (els.length === 0) return;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || !('IntersectionObserver' in window)) {
+          els.forEach((e) => e.classList.add('is-revealed'));
+          return;
+        }
+        // Reveal anything already in (or just below) the viewport synchronously
+        // so content is never stuck at opacity:0 after a View Transition.
+        const inView = (el: HTMLElement) =>
+          el.getBoundingClientRect().top < innerHeight + 140 && el.getBoundingClientRect().bottom > -140;
+        els.forEach((e) => { if (inView(e)) e.classList.add('is-revealed'); });
+        const pending = els.filter((e) => !e.classList.contains('is-revealed'));
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add('is-revealed');
+                io.unobserve(en.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px 140px 0px', threshold: 0.01 },
+        );
+        pending.forEach((e) => io.observe(e));
+        // 600ms safety net: nothing visible stays hidden.
+        setTimeout(() => {
+          document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)').forEach((e) => {
+            if (inView(e)) e.classList.add('is-revealed');
+          });
+        }, 600);
+      }
+      initReveal();
+      document.addEventListener('astro:page-load', initReveal);
+
+      // Spotlight glow: delegated pointermove updates --mx/--my on cards (fine pointers only).
+      function initSpotlight() {
+        const doc = document.documentElement;
+        if (doc.dataset.spotlightBound) return;
+        doc.dataset.spotlightBound = '1';
+        if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.addEventListener('pointermove', (e) => {
+          const card = (e.target as Element | null)?.closest?.('.project-card, .svc-card') as HTMLElement | null;
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+          card.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+        }, { passive: true });
+      }
+      initSpotlight();
+      document.addEventListener('astro:page-load', initSpotlight);
+
+      function initThemeToggle() {
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => {
+            const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem('cg-theme', next); } catch (e) {}
+          });
+        });
+      }
+      initThemeToggle();
+      document.addEventListener('astro:page-load', initThemeToggle);
+    </script>
+  </body>
+</html>

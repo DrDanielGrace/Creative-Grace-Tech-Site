@@ -1,0 +1,47 @@
+---
+interface Props {
+  videoId: string;
+  title: string;
+}
+
+const { videoId, title } = Astro.props;
+---
+
+<button
+  class="yt-facade"
+  type="button"
+  data-yt-id={videoId}
+  data-yt-title={title}
+  aria-label={`Play video: ${title}`}
+>
+  <img
+    src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+    alt=""
+    width="480"
+    height="360"
+    loading="lazy"
+  />
+  <span class="yt-play" aria-hidden="true"></span>
+  <span class="yt-title">{title}</span>
+</button>
+
+<script>
+  function initYouTubeFacades() {
+    document.querySelectorAll<HTMLElement>('.yt-facade[data-yt-id]').forEach((el) => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', () => {
+        const id = el.dataset.ytId;
+        if (!id) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+        iframe.title = el.dataset.ytTitle ?? 'YouTube video';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        el.replaceChildren(iframe);
+        el.style.cursor = 'default';
+      }, { once: true });
+    });
+  }
+  document.addEventListener('astro:page-load', initYouTubeFacades);
+</script>

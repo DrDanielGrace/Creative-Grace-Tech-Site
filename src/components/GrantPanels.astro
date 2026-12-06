@@ -1,0 +1,61 @@
+---
+import { profile } from '../lib/data';
+
+interface Props {
+  idPrefix: string;
+  showGrantsLink?: boolean;
+}
+
+const { idPrefix, showGrantsLink = false } = Astro.props;
+const tracks = Object.entries(profile.grantTracks);
+---
+
+<div data-grant-tabs>
+  <div class="grant-tabs" role="tablist" aria-label="Grant tracks">
+    {tracks.map(([id, t], i) => (
+      <button
+        class="pill"
+        type="button"
+        role="tab"
+        id={`${idPrefix}-tab-${id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        aria-controls={`${idPrefix}-panel-${id}`}
+        tabindex={i === 0 ? 0 : -1}
+        data-grant-tab={id}
+      >
+        {t.label}
+      </button>
+    ))}
+  </div>
+  {tracks.map(([id, t], i) => (
+    <div
+      class="grant-panel"
+      role="tabpanel"
+      id={`${idPrefix}-panel-${id}`}
+      aria-labelledby={`${idPrefix}-tab-${id}`}
+      data-grant-panel={id}
+      data-intro={t.customIntro}
+      hidden={i !== 0}
+    >
+      <h3>{t.angle}</h3>
+      <ul>
+        {t.points.map((p) => <li set:html={p} />)}
+      </ul>
+    </div>
+  ))}
+  <div class="grant-foot">
+    <button class="btn btn-ghost" type="button" data-copy-bio data-bio={profile.bio}>
+      Copy Bio
+    </button>
+    <button class="btn btn-ghost" type="button" data-copy-intro>
+      Copy Custom Intro
+    </button>
+    <button class="btn btn-ghost" type="button" data-copy-share-link>
+      Copy share link
+    </button>
+    {showGrantsLink && <a class="btn btn-ghost" href="/grants">Open /grants ↗</a>}
+    <a class="btn btn-ghost" href="/contact">Contact →</a>
+    <span class="mono" style="font-size:0.78rem;">{profile.email}</span>
+    <a href="https://github.com/DrDanielGrace">github.com/DrDanielGrace</a>
+  </div>
+</div>

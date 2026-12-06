@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GrantPanels from '../components/GrantPanels.astro';
+import { profile } from '../lib/data';
+---
+
+<BaseLayout
+  title="60-Second Quick Pitch - Daniel Ayobamidele Grace"
+  description="A 60-second scannable pitch for Daniel Ayobamidele Grace (Creative Grace): four tracks covering AI & agent grants, aerospace, hackathons, and systems work, with live URLs and verified metrics."
+>
+  <!-- Print-only compact dossier: shown only in @media print -->
+  <div class="print-only print-dossier" aria-hidden="true">
+    <h1>{profile.name} - Creative Grace / CG Research</h1>
+    <p>
+      {profile.location} · WAT / UTC+1 · <strong>{profile.email}</strong> ·
+      creativegrace.tech · github.com/DrDanielGrace · linkedin.com/in/danielayobamidelegrace
+    </p>
+    <p class="print-metrics">
+      <strong>Proof:</strong> 79,300+ CG Trivia matches · 170-bot multi-cloud production fleet ·
+      3 Qt 6.12 C++ crash fixes (ASan reproducers) · 5 live production subdomains ·
+      Apple Metal GPU Keccak solver · SkyPass SGP4 pass predictor
+    </p>
+    <p class="print-creds">
+      <strong>Credentials:</strong> Lagos Aviation Academy Flight Dispatch (Basic 2025, Advanced 2026) ·
+      FAA Safety Team / NAFI · Harvard CS50x & CS50P
+      <br />
+      <strong>AI evaluation:</strong> Anthropic AI Fluency · Fleet AI · Outlier · Stellar AI
+    </p>
+    <hr />
+  </div>
+
+  <section class="section">
+    <div class="container" style="max-width: 720px;">
+      <span class="eyebrow">Quick pitch</span>
+      <h1 class="page-title no-print">In a hurry? Here's the 60-second pitch.</h1>
+      <p class="no-print" style="color: var(--text-secondary);">
+        Pick your track: each panel leads with the three proof points most relevant to that program.
+        Everything links back to live systems or public code. Append
+        <code class="mono">?track=ai-grants|aerospace|hackathons|systems</code> to preselect
+        (legacy <code class="mono">cognition|anthropic|openai</code> still work).
+      </p>
+      <div class="no-print" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-ghost" type="button" data-print-pdf>Export 1-Page PDF ↓</button>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-6);">
+        <GrantPanels idPrefix="page" />
+      </div>
+      <p class="no-print" style="margin-top: var(--space-6); color: var(--text-muted); font-size: 0.85rem;">
+        Contact: <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+        <a href={profile.socials.xPrimary}>@DrDanielGrace</a> ·
+        <a href={profile.socials.linkedin}>LinkedIn</a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    function initPrintBtn() {
+      document.querySelectorAll<HTMLElement>('[data-print-pdf]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => window.print());
+      });
+    }
+    document.addEventListener('astro:page-load', initPrintBtn);
+  </script>
+</BaseLayout>

@@ -1,0 +1,330 @@
+---
+import { projects, services, profile } from '../lib/data';
+
+interface Cmd {
+  id: string;
+  group: 'Projects' | 'Live Systems' | 'Pages & Grants' | 'Actions';
+  label: string;
+  hint: string;
+  keywords: string;
+  href?: string;
+  external?: boolean;
+  action?: 'theme' | 'copy-email' | 'grant-brief';
+}
+
+const commands: Cmd[] = [
+  ...projects.map((p) => ({
+    id: `proj-${p.slug}`,
+    group: 'Projects' as const,
+    label: p.title,
+    hint: 'Case study ↗',
+    keywords: [p.tagline, p.stack.join(' '), p.categories.join(' '), p.metrics.join(' '), p.slug].join(' '),
+    href: `/work/${p.slug}`,
+  })),
+  ...services.map((s) => ({
+    id: `sys-${s.id}`,
+    group: 'Live Systems' as const,
+    label: s.name,
+    hint: 'Opens in new tab ↗',
+    keywords: [s.subdomain, s.summary, s.backend, s.endpoints.join(' '), s.fallbackMetric].join(' '),
+    href: s.url,
+    external: true,
+  })),
+  {
+    id: 'page-systems',
+    group: 'Pages & Grants',
+    label: 'Systems Directory',
+    hint: 'Page ↗',
+    keywords: 'live subdomain telemetry backend endpoints status edge',
+    href: '/systems',
+  },
+  ...Object.entries(profile.grantTracks).map(([id, t]) => ({
+    id: `page-grant-${id}`,
+    group: 'Pages & Grants' as const,
+    label: `Quick Pitch · ${t.label}`,
+    hint: 'Page ↗',
+    keywords: `quick pitch grant reviewer track ${t.label} ${t.angle}`,
+    href: `/grants?track=${id}`,
+  })),
+  {
+    id: 'page-contact',
+    group: 'Pages & Grants',
+    label: 'Contact & Inquiry Builder',
+    hint: 'Page ↗',
+    keywords: 'email contact socials inquiry mail ayobamidele',
+    href: '/contact',
+  },
+  {
+    id: 'page-llms',
+    group: 'Pages & Grants',
+    label: 'AI-Readable Summary (llms.txt)',
+    hint: 'Plain text ↗',
+    keywords: 'llms.txt ai readable summary agents llm context markdown',
+    href: '/llms.txt',
+    external: true,
+  },
+  {
+    id: 'act-theme',
+    group: 'Actions',
+    label: 'Toggle Dark / Light Theme',
+    hint: 'Action',
+    keywords: 'theme dark light mode color switch toggle appearance',
+    action: 'theme' as const,
+  },
+  {
+    id: 'act-email',
+    group: 'Actions',
+    label: `Copy Email (${profile.email})`,
+    hint: 'Action',
+    keywords: `copy email clipboard contact ${profile.email}`,
+    action: 'copy-email' as const,
+  },
+  {
+    id: 'act-grant',
+    group: 'Actions',
+    label: 'Open 60-Second Quick Pitch',
+    hint: 'Action',
+    keywords: 'quick pitch grant dialog modal reviewer 60 second',
+    action: 'grant-brief' as const,
+  },
+];
+---
+
+<dialog class="cmd-palette" id="cmd-palette" aria-label="Command palette">
+  <div class="cp-inner">
+    <div class="cp-head">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="cmd-input"
+        type="text"
+        placeholder="Search projects, systems, actions…"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmd-results"
+        aria-activedescendant=""
+        aria-label="Search commands"
+      />
+      <kbd class="cp-esc">esc</kbd>
+    </div>
+    <div class="cp-status mono" id="cmd-status" aria-live="polite"></div>
+    <div class="cp-results" id="cmd-results" role="listbox" aria-label="Commands"></div>
+  </div>
+</dialog>
+
+<script is:inline type="application/json" id="cmd-index" set:html={JSON.stringify(commands)} />
+
+<script>
+  interface CmdItem {
+    id: string; group: string; label: string; hint: string; keywords: string;
+    href?: string; external?: boolean; action?: string;
+  }
+  let CMDS: CmdItem[] = [];
+  try {
+    const el = document.getElementById('cmd-index');
+    if (el?.textContent) CMDS = JSON.parse(el.textContent);
+  } catch (e) { CMDS = []; }
+
+  const EMAIL = 'ayobamideledanielojo@gmail.com';
+
+  function lev1(a: string, b: string): boolean {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    if (la === lb) {
+      const d: number[] = [];
+      for (let i = 0; i < la; i++) if (a[i] !== b[i]) d.push(i);
+      if (d.length <= 1) return true;
+      return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]];
+    }
+    const [s, l] = la < lb ? [a, b] : [b, a];
+    let i = 0, j = 0, skips = 0;
+    while (i < s.length && j < l.length) {
+      if (s[i] === l[j]) { i++; j++; }
+      else { j++; if (++skips > 1) return false; }
+    }
+    return true;
+  }
+
+  function subseq(t: string, hay: string): boolean {
+    let i = 0;
+    for (const ch of hay) if (ch === t[i] && ++i === t.length) return true;
+    return i === t.length;
+  }
+
+  function cmdScore(item: CmdItem, q: string): number {
+    const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return 1;
+    const label = item.label.toLowerCase();
+    const hay = `${item.label} ${item.keywords}`.toLowerCase();
+    const words = hay.split(/[^a-z0-9.]+/).filter(Boolean);
+    let total = 0;
+    for (const t of tokens) {
+      if (label === t) total += 200;
+      else if (label.startsWith(t)) total += 100;
+      else if (words.some((w) => w.startsWith(t))) total += 60;
+      else if (hay.includes(t)) total += 40;
+      else if (t.length >= 4 && words.some((w) => lev1(w, t))) total += 30;
+      else if (subseq(t, hay)) total += 15;
+      else return 0;
+    }
+    return total;
+  }
+
+  function runCommand(item: CmdItem) {
+    const dlg = document.getElementById('cmd-palette') as HTMLDialogElement | null;
+    const status = document.getElementById('cmd-status');
+    if (item.action === 'theme') {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('cg-theme', next); } catch (e) {}
+      document.documentElement.dataset.theme = next;
+      if (status) status.textContent = `Switched to ${next} mode`;
+      return;
+    }
+    if (item.action === 'copy-email') {
+      const done = () => { if (status) status.textContent = 'Email copied ✓'; };
+      const fb = () => {
+        const ta = document.createElement('textarea');
+        ta.value = EMAIL; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove(); done();
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(EMAIL).then(done).catch(fb);
+      else fb();
+      return;
+    }
+    if (item.action === 'grant-brief') {
+      dlg?.close();
+      const gb = document.getElementById('grant-brief') as HTMLDialogElement | null;
+      gb?.showModal();
+      return;
+    }
+    if (item.href) {
+      if (item.external) window.open(item.href, '_blank', 'noopener');
+      else {
+        dlg?.close();
+        location.href = item.href;
+      }
+    }
+  }
+
+  function initCmdPalette() {
+    const dlg = document.getElementById('cmd-palette') as HTMLDialogElement | null;
+    const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+    const results = document.getElementById('cmd-results');
+    const status = document.getElementById('cmd-status');
+    if (!dlg || !input || !results || !status) return;
+
+    let active = 0;
+    let matches: CmdItem[] = [];
+
+    function render() {
+      const q = input!.value;
+      const hasQuery = q.trim().length > 0;
+      const scored = CMDS
+        .map((c) => ({ c, s: cmdScore(c, q) }))
+        .filter((m) => m.s > 0);
+      if (hasQuery) scored.sort((a, b) => b.s - a.s || a.c.label.localeCompare(b.c.label));
+      const GROUP_ORDER = ['Projects', 'Live Systems', 'Pages & Grants', 'Actions'];
+      const byGroup = new Map<string, { items: CmdItem[]; best: number }>();
+      for (const m of scored) {
+        const g = byGroup.get(m.c.group) ?? { items: [], best: 0 };
+        g.items.push(m.c);
+        g.best = Math.max(g.best, m.s);
+        byGroup.set(m.c.group, g);
+      }
+      const groupKeys = Array.from(byGroup.keys()).sort((a, b) =>
+        hasQuery
+          ? (byGroup.get(b)!.best - byGroup.get(a)!.best) || GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)
+          : GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b),
+      );
+      matches = groupKeys.flatMap((g) => byGroup.get(g)!.items);
+      if (active >= matches.length) active = Math.max(0, matches.length - 1);
+      let html = '';
+      let lastGroup = '';
+      matches.forEach((m, i) => {
+        if (m.group !== lastGroup) {
+          lastGroup = m.group;
+          html += `<div class="cp-group">${m.group}</div>`;
+        }
+        html += `<div class="cp-item${i === active ? ' is-active' : ''}" role="option" id="cmd-opt-${i}" aria-selected="${i === active}" data-idx="${i}"><span class="cp-label">${m.label}</span><span class="cp-hint">${m.hint}</span></div>`;
+      });
+      results!.innerHTML = html;
+      input!.setAttribute('aria-activedescendant', matches.length ? `cmd-opt-${active}` : '');
+      const qq = q.trim();
+      status!.textContent = qq === ''
+        ? `Showing ${matches.length} commands`
+        : matches.length === 0
+          ? `No matches for "${qq}"`
+          : `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+    }
+
+    function setActive(i: number) {
+      active = i;
+      results!.querySelectorAll('.cp-item').forEach((el, idx) => {
+        el.classList.toggle('is-active', idx === active);
+        el.setAttribute('aria-selected', String(idx === active));
+      });
+      input!.setAttribute('aria-activedescendant', matches.length ? `cmd-opt-${active}` : '');
+      const el = results!.children ? results!.querySelector(`#cmd-opt-${active}`) : null;
+      el?.scrollIntoView({ block: 'nearest' });
+    }
+
+    if (!dlg.dataset.bound) {
+      dlg.dataset.bound = '1';
+      input.addEventListener('input', () => { active = 0; render(); });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (matches.length) setActive((active + 1) % matches.length); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (matches.length) setActive((active - 1 + matches.length) % matches.length); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (matches[active]) runCommand(matches[active]); }
+        else if (e.key === 'Home') { e.preventDefault(); if (matches.length) setActive(0); }
+        else if (e.key === 'End') { e.preventDefault(); if (matches.length) setActive(matches.length - 1); }
+      });
+      results.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement).closest('.cp-item') as HTMLElement | null;
+        if (el) { const i = Number(el.dataset.idx); if (matches[i]) runCommand(matches[i]); }
+      });
+      results.addEventListener('mousemove', (e) => {
+        const el = (e.target as HTMLElement).closest('.cp-item') as HTMLElement | null;
+        if (el) { const i = Number(el.dataset.idx); if (i !== active) setActive(i); }
+      });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    }
+    render();
+  }
+
+  function openPalette() {
+    const gb = document.getElementById('grant-brief') as HTMLDialogElement | null;
+    if (gb?.open) gb.close();
+    const dlg = document.getElementById('cmd-palette') as HTMLDialogElement | null;
+    const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+    if (!dlg || !input) return;
+    if (dlg.open) { dlg.close(); return; }
+    dlg.showModal();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  }
+
+  const docEl = document.documentElement;
+  if (!docEl.dataset.cmdGlobalBound) {
+    docEl.dataset.cmdGlobalBound = '1';
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openPalette();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest('[data-open-palette]');
+      if (t) openPalette();
+    });
+    document.addEventListener('astro:before-swap', () => {
+      const d = document.getElementById('cmd-palette') as HTMLDialogElement | null;
+      if (d?.open) d.close();
+    });
+  }
+  document.addEventListener('astro:page-load', initCmdPalette);
+</script>

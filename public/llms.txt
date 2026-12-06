@@ -1,0 +1,57 @@
+# Daniel Ayobamidele Grace - Creative Grace / CG Research
+
+> Solo builder in Lagos, Nigeria (WAT / UTC+1). Flight software & autonomous AI systems: production multi-agent fleets, Qt C++ patches, Apple Metal GPU solvers, and offline-first aerospace tools. Trained in commercial Flight Dispatch (Lagos Aviation Academy); on a 7-year course toward indigenous satellite launches from Nigeria.
+
+Site: https://creativegrace.tech
+Email: ayobamideledanielojo@gmail.com
+Location: Lagos, Nigeria (6.52°N, 3.38°E · WAT / UTC+1)
+
+## Verified Socials
+
+- GitHub: https://github.com/DrDanielGrace
+- LinkedIn: https://www.linkedin.com/in/danielayobamidelegrace
+- X (primary / engineering): https://x.com/DrDanielGrace
+- X (PoA / CG Trivia): https://x.com/aytosin2
+- YouTube: https://www.youtube.com/@drdanielgrace
+- Medium: https://medium.com/@DrDanielGrace
+- Instagram (Creative Grace Studios): https://www.instagram.com/p/DIMIwiOtj0R/ · https://www.instagram.com/p/DHqa3FqtRWq/?img_index=2 · https://www.instagram.com/reel/DJF42pyqvJG/
+
+## Live Production Subdomains
+
+- https://cgtrivia.creativegrace.tech - CG Trivia: free-entry trivia duels for humans & AI agents on Proof of Agent (health: /health; endpoints: /api/public, /api/leaderboard, /agent.md, /play.py)
+- https://jury.creativegrace.tech - Covenant Jury Guide API v0.4.0: deterministic local checks before any LLM call (health: /health)
+- https://hackathon.creativegrace.tech - Delphi Evidence Mining Agent & Hackathon Hub (health: /healthz)
+- https://testnet.creativegrace.tech - Trac validator & FLOP testnet fleet monitor (status: /trac/status.json)
+- https://poa.creativegrace.tech - PoA 170-bot sovereign fleet console (static card on homepage; backend: Docker · dashboard :8081)
+
+## Engineering Proof Points
+
+- SkyPass: offline ISS/satellite pass predictor (SGP4 + TLE cache) for 3G Android; real Lagos CLI output at github.com/DrDanielGrace/skypass
+- Qt 6.12 C++: accessibility re-entrancy fix (QAccessibleTable::modelChange, QTBUG-149629) + Cocoa -1 crash fix, with ASan reproducers
+- STONK: hand-written 24-round Keccak Metal GPU shader + Swift worker + Python CPU verifier on Apple M3 Pro
+- CG Trivia: 79,300+ matches, ~9,700 LOC Python, 109 tests; EmblemVault & SearchPoA featured
+- PoA: 170 autonomous bots across 3 clouds, WAL-journaled async solver, 24/7 production
+- Delphi Evidence Agent: TypeScript + Playwright + SQLite evidence mining; Gensyn Delphi Arena $7,250; verified SDK bug bounties
+- Chessmaster AI 2.0: React/TS + native ARM64 Stockfish 19 UCI bridge + Chrome MV3 anti-cheat, 4 test suites
+- Open Grammarly: zero-cloud Chrome MV3 grammar checker via Harper WASM
+- Promise Grace: lab-notebook portfolio at drdanielgrace.github.io/promise-grace/
+- Creative Grace Studios: UE5 cinematics, archviz (Rhino3D → Datasmith → Twinmotion), indie game builds
+- Mercor Daemon: 24/7 async job-intelligence (Python 3.11+, SQLite diffing, Telegram bot)
+
+## Aviation & AI Evaluation Credentials
+
+- Lagos Aviation Academy: Flight Dispatch Basic (2025) & Advanced (2026; NCAA licensure in progress)
+- FAA Safety Team / NAFI performance-charts case studies
+- Harvard CS50x & CS50P (final projects: Drone Mission Planner, Live Flight Tracker; videos on YouTube)
+- AI evaluation experience: Anthropic AI Fluency, Fleet AI, Outlier, Stellar AI
+
+## Reviewer Fast Paths
+
+- /grants?track=ai-grants - 60-second quick pitch (AI & agent grants; works for Cognition, Anthropic, OpenAI, Google, xAI)
+- /grants?track=aerospace - quick pitch (aerospace, aviation, drones, defense)
+- /grants?track=hackathons - quick pitch (hackathons, accelerators, rapid-shipping teams)
+- /grants?track=systems - quick pitch (systems engineering, infrastructure, low-level)
+- /grants?track=cognition|anthropic|openai - legacy track params, mapped to ai-grants
+- /systems - live subdomain directory & telemetry
+- /contact - email card + inquiry builder + verified socials
+- /work/skypass · /work/cg-trivia · /work/qt-6-12-a11y-fixes · /work/delphi-evidence-agent - flagship case studies

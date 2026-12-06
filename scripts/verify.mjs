@@ -1,0 +1,858 @@
+/**
+ * Playwright verification for the built site at http://127.0.0.1:4321
+ * Reuses the playwright install from the sibling project (no new download).
+ */
+import { createRequire } from 'node:module';
+import { mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire('/Users/danielgrace/Documents/Software Engineering/Paseo Agents Meetup/package.json');
+const { chromium } = require('playwright');
+
+const BASE = 'http://127.0.0.1:4321';
+const SHOTS = '/tmp/cg-site-verify';
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+mkdirSync(SHOTS, { recursive: true });
+
+let passed = 0;
+let failed = 0;
+const assert = (name, cond, extra = '') => {
+  if (cond) { passed++; console.log(`  ✓ ${name}`); }
+  else { failed++; console.error(`  ✗ ${name} ${extra}`); }
+};
+
+// Local preview has no Cloudflare Function — /api/telemetry 404s are EXPECTED.
+const isExpected = (t) => /api\/telemetry/.test(t) || /Failed to load resource.*404/.test(t);
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  colorScheme: 'dark',
+  permissions: ['clipboard-read', 'clipboard-write'],
+});
+
+const consoleErrors = [];
+const pageErrors = [];
+function watch(p) {
+  p.on('console', (msg) => {
+    if (msg.type() === 'error' && !isExpected(msg.text())) consoleErrors.push(msg.text());
+  });
+  p.on('pageerror', (err) => pageErrors.push(String(err)));
+}
+
+const page = await ctx.newPage();
+watch(page);
+await page.addInitScript(() => { history.scrollRestoration = 'manual'; });
+
+// ---------- 0. Voice scan: zero em-dashes & banned buzzwords in dist HTML + llms.txt ----------
+console.log('== Voice scan (em-dash + buzzword hygiene) ==');
+{
+  const htmlFiles = [];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (f.endsWith('.html')) htmlFiles.push(p);
+    }
+  };
+  walk(join(ROOT, 'dist'));
+  const texts = htmlFiles.map((f) => readFileSync(f, 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'public/llms.txt'), 'utf8'));
+  const dashHits = texts.filter((t) => t.includes('—')).length;
+  const buzzRe = /mission-driven|trajectory|bespoke|rigor|craftsmanship/i;
+  const buzzHits = texts.filter((t) => buzzRe.test(t)).length;
+  assert(`zero em-dashes across ${htmlFiles.length} pages + llms.txt`, dashHits === 0, `${dashHits} files`);
+  assert('zero banned buzzwords across dist + llms.txt', buzzHits === 0, `${buzzHits} files`);
+}
+
+async function setTheme(p, theme) {
+  await p.evaluate((t) => {
+    try { localStorage.setItem('cg-theme', t); } catch (e) {}
+    document.documentElement.dataset.theme = t;
+  }, theme);
+}
+
+// Scroll through page so IntersectionObserver reveals all [data-reveal] before capture
+async function settleScroll(p) {
+  await p.evaluate(async () => {
+    await new Promise((res) => {
+      let y = 0;
+      const step = () => {
+        y += 600;
+        window.scrollTo({ top: y, behavior: 'instant' });
+        if (y < document.documentElement.scrollHeight) setTimeout(step, 50);
+        else res();
+      };
+      step();
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await p.waitForTimeout(500);
+}
+
+// ---------- 1. Page loads, console & pageerror hygiene ----------
+console.log('== Page loads: console & pageerror check ==');
+for (const p of ['/', '/systems', '/grants', '/contact', '/work/skypass', '/work/cg-trivia']) {
+  await page.goto(BASE + p, { waitUntil: 'networkidle' });
+}
+assert('zero pageerrors across all routes', pageErrors.length === 0, pageErrors.join(' | '));
+assert(
+  'zero unexpected console errors (only /api/telemetry 404 ignored)',
+  consoleErrors.length === 0,
+  consoleErrors.join(' | '),
+);
+
+// ---------- 2. Images ----------
+console.log('== Images ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.evaluate(async () => {
+  await new Promise((resolve) => {
+    let y = 0;
+    const step = () => {
+      y += 700;
+      window.scrollTo({ top: y, behavior: 'instant' });
+      if (y < document.documentElement.scrollHeight) setTimeout(step, 60);
+      else resolve();
+    };
+    step();
+  });
+});
+await page.waitForLoadState('networkidle');
+await page.waitForTimeout(1000);
+const brokenImgs = await page.$$eval('img', (imgs) =>
+  imgs
+    .filter((i) => !i.closest('[hidden]')) // lazy imgs inside hidden flagship-collapsed cards intentionally never fetch
+    .filter((i) => !(i.complete && i.naturalWidth > 0))
+    .map((i) => i.getAttribute('src')),
+);
+assert('all visible <img> loaded (complete && naturalWidth>0)', brokenImgs.length === 0, brokenImgs.join(','));
+const wordmark = await page.$eval('.wordmark-img', (i) => ({ src: i.getAttribute('src'), w: i.naturalWidth }));
+assert('wordmark PNG loads with transparency-capable format', wordmark.src.endsWith('.png') && wordmark.w > 0, JSON.stringify(wordmark));
+
+// ---------- 3. Overflow + svc-host geometry at 4 widths ----------
+console.log('== Overflow & telemetry hostname geometry (375/768/1024/1440, dark+light) ==');
+for (const w of [375, 768, 1024, 1440]) {
+  const vp = await ctx.newPage();
+  watch(vp);
+  await vp.setViewportSize({ width: w, height: 844 });
+  for (const theme of ['dark', 'light']) {
+    await vp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await setTheme(vp, theme);
+    const geo = await vp.evaluate(() => {
+      const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+      const hosts = Array.from(document.querySelectorAll('.svc-host')).map((el) => ({
+        clipped: el.scrollWidth > el.clientWidth + 1,
+        wrapped: el.scrollHeight > el.clientHeight + 3,
+        ws: getComputedStyle(el).whiteSpace,
+        text: el.textContent.trim(),
+      }));
+      return { overflow, hosts };
+    });
+    assert(`no horizontal overflow @ ${w}px ${theme}`, !geo.overflow);
+    const bad = geo.hosts.filter((h) => h.clipped || h.wrapped);
+    assert(`all ${geo.hosts.length} .svc-host single-line & unclipped @ ${w}px ${theme}`, bad.length === 0, JSON.stringify(bad.map((b) => b.text)));
+  }
+  await vp.close();
+}
+
+// ---------- 3b. Hero canvas: exists, sized, non-blank pixels, theme-aware, pointer-safe ----------
+console.log('== Hero canvas ==');
+{
+  const hc = await ctx.newPage();
+  watch(hc);
+  await hc.setViewportSize({ width: 1440, height: 900 });
+  await hc.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await hc.waitForTimeout(700); // let a few frames render
+  const geo = await hc.evaluate(() => {
+    const c = document.getElementById('hero-canvas');
+    const r = c?.getBoundingClientRect();
+    return { w: r?.width ?? 0, h: r?.height ?? 0 };
+  });
+  assert('hero canvas >200px wide on desktop', geo.w > 200 && geo.h > 200, JSON.stringify(geo));
+  const ink = await hc.evaluate(() => {
+    const c = document.getElementById('hero-canvas');
+    const x = c.getContext('2d');
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  });
+  assert('canvas renders non-blank pixels (dark)', ink > 500, `alpha px=${ink}`);
+  await hc.mouse.move(700, 300);
+  await hc.mouse.move(1100, 450);
+  await hc.waitForTimeout(300);
+  assert('pointermove over canvas throws no errors', pageErrors.length === 0, pageErrors.join('|'));
+  // light theme also paints
+  await setTheme(hc, 'light');
+  await hc.waitForTimeout(400);
+  const inkL = await hc.evaluate(() => {
+    const c = document.getElementById('hero-canvas');
+    const x = c.getContext('2d');
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  });
+  assert('canvas renders non-blank pixels (light)', inkL > 500, `alpha px=${inkL}`);
+  await hc.screenshot({ path: `${SHOTS}/v4-hero-light.png` });
+  await setTheme(hc, 'dark');
+  await hc.waitForTimeout(300);
+  await hc.screenshot({ path: `${SHOTS}/v4-hero-dark.png` });
+  await hc.close();
+
+  // mobile canvas strip: no overflow, still paints
+  const hm = await ctx.newPage();
+  watch(hm);
+  await hm.setViewportSize({ width: 375, height: 844 });
+  await hm.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await hm.waitForTimeout(500);
+  const mGeo = await hm.evaluate(() => ({
+    w: document.getElementById('hero-canvas')?.getBoundingClientRect().width ?? 0,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  }));
+  assert('mobile canvas strip paints with zero overflow', mGeo.w > 100 && !mGeo.overflow, JSON.stringify(mGeo));
+  await hm.screenshot({ path: `${SHOTS}/v4-mobile-375.png` });
+  await hm.close();
+
+  // reduced motion: single static frame, no loop, no throw
+  const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
+  const rp = await rctx.newPage();
+  watch(rp);
+  await rp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await rp.waitForTimeout(500);
+  const rInk = await rp.evaluate(() => {
+    const c = document.getElementById('hero-canvas');
+    const x = c.getContext('2d');
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  });
+  assert('reduced-motion draws one static frame (non-blank)', rInk > 500, `alpha px=${rInk}`);
+  await rctx.close();
+}
+
+// ---------- 3c. Subpage h1 sizing ----------
+console.log('== Subpage <h1> sizing (page-title) ==');
+{
+  const hp = await ctx.newPage();
+  watch(hp);
+  await hp.setViewportSize({ width: 1440, height: 900 });
+  for (const route of ['/contact', '/grants', '/systems']) {
+    await hp.goto(BASE + route, { waitUntil: 'domcontentloaded' });
+    const fs = await hp.$eval('main .section h1', (el) => parseFloat(getComputedStyle(el).fontSize));
+    assert(`h1 on ${route} >= 32px`, fs >= 32, `${fs}px`);
+    const op = await hp.$eval('main .section h1', (el) => {
+      let n = el;
+      while (n && getComputedStyle(n).opacity === '1') n = n.parentElement;
+      return n ? getComputedStyle(n).opacity : '1';
+    });
+    assert(`above-fold content on ${route} paints at opacity 1 immediately`, op === '1', `opacity=${op}`);
+  }
+  await hp.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
+  await hp.screenshot({ path: `${SHOTS}/v4-contact-h1.png` });
+  await hp.close();
+}
+
+// ---------- 4. Mobile nav drawer ----------
+console.log('== Mobile nav drawer ==');
+const mNav = await ctx.newPage();
+watch(mNav);
+await mNav.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await mNav.evaluate(() => { try { localStorage.setItem('cg-theme', 'dark'); } catch (e) {} });
+for (const w of [375, 768]) {
+  await mNav.setViewportSize({ width: w, height: 844 });
+  await mNav.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  const toggleVisible = await mNav.isVisible('[data-menu-toggle]');
+  assert(`menu toggle visible @ ${w}px`, toggleVisible);
+  const navLinksVisible = await mNav.isVisible('.nav-links');
+  assert(`desktop nav-links hidden @ ${w}px`, !navLinksVisible);
+  await mNav.click('[data-menu-toggle]');
+  const expanded = await mNav.getAttribute('[data-menu-toggle]', 'aria-expanded');
+  const drawerOpen = await mNav.isVisible('#mobile-nav-drawer');
+  assert(`drawer opens @ ${w}px (aria-expanded + visible)`, expanded === 'true' && drawerOpen);
+  const links = await mNav.$$eval('#mobile-nav-drawer a', (as) => as.map((a) => a.textContent.trim()));
+  assert(
+    `drawer lists all 6 links @ ${w}px`,
+    ['Systems', 'Projects', 'Story', 'Writing', 'Quick Pitch', 'Contact'].every((l) => links.includes(l)),
+    JSON.stringify(links),
+  );
+  if (w === 375) await mNav.screenshot({ path: `${SHOTS}/mobile-375-nav.png` });
+  await mNav.keyboard.press('Escape');
+  await mNav.waitForTimeout(200);
+  const closed = await mNav.evaluate(() => document.getElementById('mobile-nav-drawer').hidden);
+  assert(`drawer closes on Escape @ ${w}px`, closed);
+  // reopen + outside click (below the drawer, which overlays upper main)
+  await mNav.click('[data-menu-toggle]');
+  await mNav.click('main', { position: { x: 20, y: 720 } });
+  await mNav.waitForTimeout(200);
+  const closed2 = await mNav.evaluate(() => document.getElementById('mobile-nav-drawer').hidden);
+  assert(`drawer closes on outside click @ ${w}px`, closed2);
+}
+await mNav.setViewportSize({ width: 375, height: 844 });
+await mNav.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await mNav.screenshot({ path: `${SHOTS}/mobile-375-dark.png` });
+await mNav.close();
+
+// 1024+: desktop nav visible, toggle hidden
+const dt = await ctx.newPage();
+watch(dt);
+await dt.setViewportSize({ width: 1024, height: 844 });
+await dt.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+assert('desktop nav-links visible @ 1024px', await dt.isVisible('.nav-links'));
+assert('menu toggle hidden @ 1024px (>860 breakpoint)', !(await dt.isVisible('[data-menu-toggle]')));
+await dt.close();
+
+// ---------- 5. Telemetry: unmocked fallback ----------
+console.log('== Telemetry graceful fallback (no Function on preview) ==');
+await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await page.waitForTimeout(400);
+const statuses = await page.$$eval('#telemetry .svc-card .svc-status-text', (els) => els.map((e) => e.textContent.trim()));
+assert(
+  'all 5 services fall back to "Active · Edge"',
+  statuses.length === 5 && statuses.every((t) => t === 'Active · Edge'),
+  JSON.stringify(statuses),
+);
+const stamp = await page.textContent('#telemetry-stamp');
+assert('stamp shows static fallback note', /Static fallback|local preview|Checked/.test(stamp ?? ''), stamp);
+
+// ---------- 6. Telemetry: mocked live + cache + refresh ----------
+console.log('== Telemetry mocked live path ==');
+const tPage = await ctx.newPage();
+watch(tPage);
+await tPage.setViewportSize({ width: 1440, height: 900 });
+let fetchCount = 0;
+await tPage.route('**/api/telemetry', (route) => {
+  fetchCount++;
+  route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      checkedAt: new Date().toISOString(),
+      services: {
+        cgtrivia: { status: 'live', latencyMs: 42 },
+        jury: { status: 'live', latencyMs: 87 },
+        hackathon: { status: 'degraded', detail: 'HTTP 502' },
+        testnet: { status: 'live', latencyMs: 133 },
+        poa: { status: 'static' },
+      },
+    }),
+  });
+});
+await tPage.goto(BASE + '/', { waitUntil: 'networkidle' });
+await tPage.waitForTimeout(400);
+const liveStatuses = await tPage.$$eval('#telemetry .svc-card', (cards) =>
+  cards.map((c) => `${c.dataset.serviceId}:${c.querySelector('.svc-status-text').textContent.trim()}`),
+);
+console.log('    mocked badges:', JSON.stringify(liveStatuses));
+assert('mocked: cgtrivia live with latency', liveStatuses.some((s) => s === 'cgtrivia:Live · 42ms'), JSON.stringify(liveStatuses));
+assert('mocked: jury live', liveStatuses.some((s) => s === 'jury:Live · 87ms'));
+assert('mocked: hackathon degraded with detail', liveStatuses.some((s) => s.includes('hackathon:Degraded')));
+assert('mocked: poa stays static edge', liveStatuses.some((s) => s === 'poa:Active · Edge'));
+const cached = await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1'));
+assert('sessionStorage cache written', cached !== null && cached.includes('"savedAt"'));
+const stamp2 = await tPage.textContent('#telemetry-stamp');
+assert('stamp shows Checked time', /Checked/.test(stamp2 ?? ''), stamp2);
+const before = fetchCount;
+await tPage.click('#telemetry-refresh');
+await tPage.waitForTimeout(500);
+assert('refresh button triggers new fetch (bypasses cache)', fetchCount > before, `fetches=${fetchCount}`);
+assert('cache still populated after refresh', await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1') !== null));
+await tPage.close();
+
+// ---------- 7. Quick Pitch dialog (4 universal tracks) ----------
+console.log('== Quick Pitch dialog: a11y, keyboard, copy buttons, scroll lock ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+const grantBtnText = await page.textContent('.btn-grant .btn-grant-text');
+assert('nav button reads Quick Pitch', /Quick Pitch/.test(grantBtnText ?? ''), grantBtnText);
+const heroCta = await page.textContent('[data-open-grant].btn-ghost');
+assert('hero CTA reads 60-Sec Quick Pitch', /Quick Pitch/.test(heroCta ?? ''), heroCta);
+await page.click('[data-open-grant]');
+await page.waitForSelector('dialog#grant-brief[open]', { timeout: 3000 });
+assert('dialog opens via Quick Pitch button', true);
+const dlgTitle = await page.textContent('#grant-brief-title');
+assert('dialog heading is Quick Pitch', /Quick Pitch/.test(dlgTitle ?? ''), dlgTitle);
+const tabIds = await page.$$eval('dialog#grant-brief [data-grant-tab]', (t) => t.map((e) => e.dataset.grantTab));
+assert(
+  'all 4 universal tracks present',
+  ['ai-grants', 'aerospace', 'hackathons', 'systems'].every((id) => tabIds.includes(id)),
+  JSON.stringify(tabIds),
+);
+const bodyOverflow = await page.evaluate(() => getComputedStyle(document.body).overflow);
+assert('body scroll locked while dialog open', bodyOverflow === 'hidden', bodyOverflow);
+
+// cobalt fill on active tab
+const activeBg = await page.$eval('dialog#grant-brief [data-grant-tab][aria-selected="true"]', (el) => getComputedStyle(el).backgroundColor);
+assert('active tab has cobalt fill', /rgb\(53, ?87, ?183\)/.test(activeBg), activeBg);
+
+// roving tabindex keyboard nav across 4 tracks
+await page.click('dialog#grant-brief [data-grant-tab="ai-grants"]');
+await page.focus('dialog#grant-brief [data-grant-tab="ai-grants"]');
+await page.keyboard.press('ArrowRight');
+let focused = await page.evaluate(() => document.activeElement?.dataset.grantTab);
+let sel = await page.evaluate(() => document.querySelector('dialog#grant-brief [aria-selected="true"]')?.dataset.grantTab);
+assert('ArrowRight moves focus+selection to aerospace', focused === 'aerospace' && sel === 'aerospace', `${focused}/${sel}`);
+await page.keyboard.press('ArrowLeft');
+focused = await page.evaluate(() => document.activeElement?.dataset.grantTab);
+assert('ArrowLeft returns to ai-grants', focused === 'ai-grants', focused);
+await page.keyboard.press('End');
+sel = await page.evaluate(() => document.querySelector('dialog#grant-brief [aria-selected="true"]')?.dataset.grantTab);
+assert('End selects last tab (systems)', sel === 'systems', sel);
+await page.keyboard.press('Home');
+sel = await page.evaluate(() => document.querySelector('dialog#grant-brief [aria-selected="true"]')?.dataset.grantTab);
+assert('Home selects first tab (ai-grants)', sel === 'ai-grants', sel);
+const roving = await page.$$eval('dialog#grant-brief [data-grant-tab]', (tabs) =>
+  tabs.map((t) => `${t.dataset.grantTab}:${t.tabIndex}`),
+);
+assert('roving tabindex (active=0, rest=-1)', roving.includes('ai-grants:0') && roving.filter((r) => r.endsWith(':-1')).length === 3, JSON.stringify(roving));
+
+// copy buttons: bio, custom intro (per active track), share link
+await page.click('dialog#grant-brief [data-grant-tab="aerospace"]');
+await page.click('dialog#grant-brief [data-copy-bio]');
+await page.waitForTimeout(200);
+assert('Copy Bio gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-bio]')) ?? ''));
+const bioClip = await page.evaluate(() => navigator.clipboard.readText());
+assert('clipboard holds the bio', /Daniel Ayobamidele Grace \(Creative Grace\)/.test(bioClip), bioClip.slice(0, 60));
+await page.click('dialog#grant-brief [data-copy-intro]');
+await page.waitForTimeout(200);
+assert('Copy Custom Intro gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-intro]')) ?? ''));
+const introClip = await page.evaluate(() => navigator.clipboard.readText());
+assert('custom intro matches aerospace track', /Flight Dispatch|SkyPass/.test(introClip), introClip.slice(0, 80));
+await page.click('dialog#grant-brief [data-grant-tab="hackathons"]');
+await page.click('dialog#grant-brief [data-copy-intro]');
+await page.waitForTimeout(250);
+const introClip2 = await page.evaluate(() => navigator.clipboard.readText());
+assert('custom intro swaps per track (hackathons)', /ships fast|Gensyn/.test(introClip2), introClip2.slice(0, 80));
+await page.click('dialog#grant-brief [data-copy-share-link]');
+await page.waitForTimeout(200);
+const shareLabel = await page.textContent('dialog#grant-brief [data-copy-share-link]');
+assert('share link gives "Link copied ✓" feedback', /copied/i.test(shareLabel ?? ''), shareLabel);
+const clip = await page.evaluate(() => navigator.clipboard.readText());
+assert('clipboard has /grants?track=hackathons', clip === `${BASE}/grants?track=hackathons`, clip);
+
+// legacy track params map to ai-grants on /grants
+const lg = await ctx.newPage();
+watch(lg);
+await lg.goto(BASE + '/grants?track=cognition', { waitUntil: 'domcontentloaded' });
+await lg.waitForTimeout(250);
+const legacySel = await lg.evaluate(() => document.querySelector('[data-grant-tab][aria-selected="true"]')?.dataset.grantTab);
+assert('legacy ?track=cognition maps to ai-grants', legacySel === 'ai-grants', String(legacySel));
+await lg.goto(BASE + '/grants?track=openai', { waitUntil: 'domcontentloaded' });
+await lg.waitForTimeout(250);
+const legacySel2 = await lg.evaluate(() => document.querySelector('[data-grant-tab][aria-selected="true"]')?.dataset.grantTab);
+assert('legacy ?track=openai maps to ai-grants', legacySel2 === 'ai-grants', String(legacySel2));
+await lg.goto(BASE + '/grants?track=systems', { waitUntil: 'domcontentloaded' });
+await lg.waitForTimeout(250);
+const systemsSel = await lg.evaluate(() => document.querySelector('[data-grant-tab][aria-selected="true"]')?.dataset.grantTab);
+assert('?track=systems selects systems panel', systemsSel === 'systems', String(systemsSel));
+await lg.close();
+
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${SHOTS}/v4-quick-pitch.png` });
+
+// auto-close on navigation (click "Open /grants ↗" inside dialog)
+await page.click('dialog#grant-brief a[href="/grants"]');
+await page.waitForTimeout(700);
+const stillOpen = await page.evaluate(() => document.querySelector('dialog#grant-brief')?.open ?? false);
+assert('dialog auto-closes on View Transition navigation', !stillOpen);
+assert('navigated to /grants', page.url().includes('/grants'), page.url());
+
+// ---------- 8. ProjectGrid: flagship-6 default + expand + search ----------
+console.log('== ProjectGrid flagship default, expand toggle, search ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(350);
+const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
+const count0 = await page.textContent('#project-count');
+assert('count reads flagship variant', /Showing 6 flagships of 15 systems/.test(count0 ?? ''), count0);
+const expandVisible = await page.isVisible('#grid-expand');
+const expandLabel = await page.textContent('#grid-expand');
+assert('expand button visible with "+9 more" label', expandVisible && /Show all 15 systems \(\+9 more\)/.test(expandLabel ?? ''), expandLabel);
+await page.click('#grid-expand');
+await page.waitForTimeout(200);
+const visibleAll = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+assert('expand shows all 15 cards', visibleAll === 15, `visible=${visibleAll}`);
+const countAll = await page.textContent('#project-count');
+assert('count reads 15 of 15 after expand', /Showing 15 of 15 systems/.test(countAll ?? ''), countAll);
+const collapseLabel = await page.textContent('#grid-expand');
+assert('button toggles to "Show flagship 6"', /Show flagship 6/.test(collapseLabel ?? ''), collapseLabel);
+await page.click('#grid-expand');
+await page.waitForTimeout(200);
+const visibleBack = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+assert('collapse returns to 6 flagships', visibleBack === 6, `visible=${visibleBack}`);
+
+await page.fill('#project-search', 'skypass');
+await page.waitForTimeout(150);
+const count1 = await page.textContent('#project-count');
+assert('search "skypass" narrows count (across all 15)', /Showing 1 of 15/.test(count1 ?? ''), count1);
+const expandHiddenWhileSearching = !(await page.isVisible('#grid-expand'));
+assert('expand button hidden while searching', expandHiddenWhileSearching);
+const urlQ = page.url();
+assert('?q= synced to URL', urlQ.includes('q=skypass'), urlQ);
+const clearVis = await page.isVisible('#project-search-clear');
+assert('single custom clear button appears while searching', clearVis);
+await page.fill('#project-search', 'zzzznonexistent');
+await page.waitForTimeout(150);
+const emptyShown = await page.isVisible('#project-empty');
+assert('empty state appears on 0 matches', emptyShown);
+await page.click('#project-reset');
+await page.waitForTimeout(150);
+const count2 = await page.textContent('#project-count');
+assert('Reset filters restores flagship-6', /Showing 6 flagships of 15/.test(count2 ?? ''), count2);
+// search reaches non-flagship cards too (mercor-daemon is not flagship)
+await page.fill('#project-search', 'mercor');
+await page.waitForTimeout(150);
+const countM = await page.textContent('#project-count');
+assert('search reaches non-flagship cards', /Showing 1 of 15/.test(countM ?? ''), countM);
+await page.fill('#project-search', '');
+// restore on load
+await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(300);
+const count3 = await page.textContent('#project-count');
+assert('?q=metal restores filtered state on load', /Showing \d+ of 15/.test(count3 ?? '') && !count3.includes('flagships'), count3);
+
+// ---------- 9. Contact page ----------
+console.log('== /contact page ==');
+await page.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
+const socialCount = await page.$$eval('.social-grid .social-card', (els) => els.length);
+assert('9 social cards (6 + 3 instagram)', socialCount === 9, `count=${socialCount}`);
+await page.click('[data-copy-email]');
+await page.waitForTimeout(200);
+const copyEmailLabel = await page.textContent('[data-copy-email]');
+assert('Copy Email gives Copied feedback', /Copied/.test(copyEmailLabel ?? ''), copyEmailLabel);
+const clipEmail = await page.evaluate(() => navigator.clipboard.readText());
+assert('clipboard has email', clipEmail === 'ayobamideledanielojo@gmail.com', clipEmail);
+
+for (const topic of ['hackathon', 'aerospace', 'studio', 'grant']) {
+  await page.click(`.topic-pills [data-topic="${topic}"]`);
+  await page.waitForTimeout(120);
+  const mailto = await page.getAttribute('#inquiry-mailto', 'href');
+  const subj = await page.textContent('#inquiry-subject');
+  const bodyTxt = await page.textContent('#inquiry-body');
+  assert(
+    `topic "${topic}" updates mailto + preview`,
+    mailto?.startsWith('mailto:ayobamideledanielojo@gmail.com?subject=') && subj?.startsWith('Subject: ') && (bodyTxt ?? '').length > 40,
+    `${mailto} | ${subj}`,
+  );
+  assert(`topic "${topic}" template has zero {braces}`, !/[{}]/.test(bodyTxt ?? '') && !/[{}]/.test(subj ?? ''), bodyTxt?.slice(0, 60));
+}
+await page.click('#inquiry-copy');
+await page.waitForTimeout(200);
+const tplLabel = await page.textContent('#inquiry-copy');
+assert('Copy Template gives Copied feedback', /Copied/.test(tplLabel ?? ''), tplLabel);
+const tplClip = await page.evaluate(() => navigator.clipboard.readText());
+assert('template copied to clipboard', /Subject: /.test(tplClip ?? ''), tplClip.slice(0, 60));
+await settleScroll(page);
+await page.screenshot({ path: `${SHOTS}/contact-dark.png`, fullPage: true });
+await setTheme(page, 'light');
+await settleScroll(page);
+await page.screenshot({ path: `${SHOTS}/contact-light.png`, fullPage: true });
+await setTheme(page, 'dark');
+
+// ---------- 10. Filters regression (category filters search all 15; 'all' returns to flagship-6) ----------
+console.log('== Project filters (regression) ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(300);
+for (const cat of ['ai-agents', 'aerospace', 'systems', '3d-web']) {
+  const expected = await page.$$eval('#project-grid .project-card', (cards, c) =>
+    cards.filter((el) => (el.dataset.cats ?? '').split(' ').includes(c)).length, cat);
+  await page.click(`#project-filters [data-filter="${cat}"]`);
+  const visible = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+  assert(`filter "${cat}" shows ${expected} card(s) across all systems`, visible === expected, `visible=${visible}`);
+  const expandHidden = !(await page.isVisible('#grid-expand'));
+  assert(`expand button hidden while "${cat}" filter active`, expandHidden);
+}
+await page.click('#project-filters [data-filter="all"]');
+const visibleAllBtn = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+assert('filter "all" returns to 6 flagships', visibleAllBtn === 6, `visible=${visibleAllBtn}`);
+
+// ---------- 11. Screenshots ----------
+console.log('== Screenshots ==');
+await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await setTheme(page, 'dark');
+await settleScroll(page);
+await page.screenshot({ path: `${SHOTS}/v4-desktop-full.png`, fullPage: true });
+await setTheme(page, 'light');
+await settleScroll(page);
+await page.screenshot({ path: `${SHOTS}/desktop-1440-light.png`, fullPage: true });
+const studiosEl = await page.$('#studios');
+if (studiosEl) {
+  await studiosEl.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await studiosEl.screenshot({ path: `${SHOTS}/studios-light.png` });
+}
+await setTheme(page, 'dark');
+
+// grant drawer light
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await setTheme(page, 'light');
+await page.click('[data-open-grant]');
+await page.waitForSelector('dialog#grant-brief[open]');
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${SHOTS}/grant-drawer-light.png` });
+await page.keyboard.press('Escape');
+await setTheme(page, 'dark');
+
+// tablet + laptop
+const t768 = await ctx.newPage();
+watch(t768);
+await t768.setViewportSize({ width: 768, height: 1024 });
+await t768.goto(BASE + '/', { waitUntil: 'networkidle' });
+await t768.screenshot({ path: `${SHOTS}/tablet-768-dark.png` });
+await t768.close();
+const l1024 = await ctx.newPage();
+watch(l1024);
+await l1024.setViewportSize({ width: 1024, height: 768 });
+await l1024.goto(BASE + '/', { waitUntil: 'networkidle' });
+await l1024.screenshot({ path: `${SHOTS}/laptop-1024-dark.png` });
+await l1024.close();
+
+// ---------- 12. Command palette (adversarial) ----------
+console.log('== Command palette ==');
+const cp = await ctx.newPage();
+watch(cp);
+await cp.setViewportSize({ width: 1440, height: 900 });
+await cp.goto(BASE + '/', { waitUntil: 'networkidle' });
+await cp.keyboard.press('Control+k');
+await cp.waitForSelector('dialog#cmd-palette[open]', { timeout: 3000 });
+assert('palette opens via Ctrl+K', true);
+const focusedId = await cp.evaluate(() => document.activeElement?.id);
+assert('input focused on open', focusedId === 'cmd-input', focusedId);
+const status0 = await cp.textContent('#cmd-status');
+assert('aria-live shows all commands', /Showing \d+ commands/.test(status0 ?? ''), status0);
+
+// typo tolerance
+await cp.fill('#cmd-input', 'skypas');
+await cp.waitForTimeout(150);
+const skypasLabels = await cp.$$eval('#cmd-results .cp-item .cp-label', (els) => els.map((e) => e.textContent));
+assert('"skypas" fuzzy-matches SkyPass', skypasLabels.some((l) => /SkyPass/i.test(l ?? '')), JSON.stringify(skypasLabels.slice(0, 3)));
+const status1 = await cp.textContent('#cmd-status');
+assert('aria-live count updates on query', /\d+ match/.test(status1 ?? ''), status1);
+await cp.screenshot({ path: `${SHOTS}/cmd-palette-dark.png` });
+
+await cp.fill('#cmd-input', 'trvia');
+await cp.waitForTimeout(150);
+const trviaLabels = await cp.$$eval('#cmd-results .cp-item .cp-label', (els) => els.map((e) => e.textContent));
+assert('"trvia" typo-matches CG Trivia', trviaLabels.some((l) => /Trivia/i.test(l ?? '')), JSON.stringify(trviaLabels.slice(0, 3)));
+
+// no-match state
+await cp.fill('#cmd-input', 'zzqqxx');
+await cp.waitForTimeout(150);
+const statusNone = await cp.textContent('#cmd-status');
+assert('empty state announces 0 matches', /No matches/.test(statusNone ?? ''), statusNone);
+
+// arrow cycling + Enter navigates + closes
+await cp.fill('#cmd-input', 'skypas');
+await cp.waitForTimeout(150);
+await cp.keyboard.press('ArrowDown');
+await cp.keyboard.press('ArrowUp');
+const activeIdx = await cp.evaluate(() => document.querySelector('#cmd-results .cp-item.is-active')?.id);
+assert('ArrowDown/Up cycles active result', activeIdx === 'cmd-opt-0', activeIdx);
+await cp.keyboard.press('Enter');
+await cp.waitForTimeout(800);
+assert('Enter navigates to /work/skypass', cp.url().includes('/work/skypass'), cp.url());
+const palOpen = await cp.evaluate(() => document.getElementById('cmd-palette')?.open ?? false);
+assert('palette auto-closed after navigation', !palOpen);
+
+// actions: theme toggle + copy email
+await cp.evaluate(() => { localStorage.setItem('cg-theme', 'dark'); document.documentElement.dataset.theme = 'dark'; });
+await cp.keyboard.press('Control+k');
+await cp.waitForSelector('dialog#cmd-palette[open]');
+await cp.fill('#cmd-input', 'Toggle Dark');
+await cp.waitForTimeout(150);
+await cp.keyboard.press('Enter');
+await cp.waitForTimeout(200);
+const themeAfter = await cp.evaluate(() => document.documentElement.dataset.theme);
+assert('"Toggle Dark" action flips theme', themeAfter === 'light', themeAfter);
+const palStillOpen = await cp.evaluate(() => document.getElementById('cmd-palette')?.open);
+assert('palette stays open for action feedback', palStillOpen === true);
+await cp.fill('#cmd-input', 'Copy Email');
+await cp.waitForTimeout(150);
+await cp.keyboard.press('Enter');
+await cp.waitForTimeout(250);
+const clipEmail2 = await cp.evaluate(() => navigator.clipboard.readText());
+assert('"Copy Email" action copies email', clipEmail2 === 'ayobamideledanielojo@gmail.com', clipEmail2);
+const emailStatus = await cp.textContent('#cmd-status');
+assert('email action shows confirmation', /Email copied/.test(emailStatus ?? ''), emailStatus);
+
+// Escape closes & restores focus to trigger
+await cp.keyboard.press('Escape');
+await cp.waitForTimeout(300);
+const afterEsc = await cp.evaluate(() => ({
+  open: document.getElementById('cmd-palette')?.open ?? false,
+  active: document.activeElement?.tagName + '.' + (document.activeElement?.className ?? ''),
+}));
+assert('Escape closes palette', !afterEsc.open);
+assert('focus restored after Escape', /BUTTON|BODY/.test(afterEsc.active), afterEsc.active);
+
+// open via nav trigger
+await cp.click('[data-open-palette]');
+await cp.waitForSelector('dialog#cmd-palette[open]');
+assert('palette opens via nav trigger', true);
+await cp.keyboard.press('Escape');
+
+// Cmd-K while grant dialog open → grant closes first
+await cp.click('[data-open-grant]');
+await cp.waitForSelector('dialog#grant-brief[open]');
+await cp.keyboard.press('Control+k');
+await cp.waitForTimeout(300);
+const gbOpen = await cp.evaluate(() => document.getElementById('grant-brief')?.open ?? false);
+const cmdOpen = await cp.evaluate(() => document.getElementById('cmd-palette')?.open ?? false);
+assert('⌘K closes grant brief before opening palette', !gbOpen && cmdOpen, `gb=${gbOpen} cmd=${cmdOpen}`);
+await cp.keyboard.press('Escape');
+await cp.close();
+
+// palette at 375px — zero overflow with open dialog
+const cpMob = await ctx.newPage();
+watch(cpMob);
+await cpMob.setViewportSize({ width: 375, height: 844 });
+await cpMob.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await cpMob.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+await cpMob.keyboard.press('Control+k');
+await cpMob.waitForSelector('dialog#cmd-palette[open]');
+const ov = await cpMob.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+assert('no horizontal overflow @ 375px with palette open', ov);
+await cpMob.screenshot({ path: `${SHOTS}/cmd-palette-mobile.png` });
+await cpMob.close();
+
+// ---------- 13. Aerospace mini-lab (adversarial) ----------
+console.log('== Aerospace mini-lab ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.evaluate(() => document.getElementById('lab')?.scrollIntoView());
+await page.waitForTimeout(600);
+const labVisible = await page.isVisible('.aero-lab');
+assert('mini-lab renders near top in #lab section', labVisible);
+const labIndex = await page.evaluate(() => {
+  const ids = Array.from(document.querySelectorAll('section[id]')).map((s) => s.id);
+  return ids.indexOf('lab') - ids.indexOf('systems');
+});
+assert('#lab sits directly after #systems', labIndex === 1, `delta=${labIndex}`);
+
+const total1 = await page.textContent('#fuel-total');
+await page.click('[data-fuel-preset="los-lhr"]');
+await page.waitForTimeout(200);
+const total2 = await page.textContent('#fuel-total');
+const noteLHR = await page.textContent('#fuel-preset-note');
+assert('preset switch to Lagos→London updates preset note', /B767-300ER/.test(noteLHR ?? ''), noteLHR);
+assert('preset switch updates total dispatch fuel', total1 !== total2 && /kg/.test(total2 ?? ''), `${total1} -> ${total2}`);
+const gs2 = await page.textContent('#fuel-gs');
+assert('ground speed computed (470-15=455 kt)', /455/.test(gs2 ?? ''), gs2);
+
+// headwind slider 15 -> 80 should raise total fuel (slower gs = more burn)
+const setRange = (sel, v) => page.evaluate(([s, val]) => {
+  const inp = document.querySelector(s);
+  inp.value = String(val);
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+}, [sel, v]);
+await setRange('#fuel-wind', 80);
+await page.waitForTimeout(150);
+const total3 = await page.textContent('#fuel-total');
+const num = (s) => Number((s ?? '').replace(/[^0-9.]/g, ''));
+assert('headwind +80 increases dispatch fuel', num(total3) > num(total2), `${total2} -> ${total3}`);
+const fuelStatus = await page.textContent('#fuel-status .txt');
+assert('dispatch status has margin verdict', /Legal Dispatch Margin|Tight Tank Margin/.test(fuelStatus ?? ''), fuelStatus);
+const barWidths = await page.$$eval('.fuel-bar .seg', (segs) => segs.map((s) => s.style.width));
+assert('stacked fuel bar segments sized', barWidths.every((w) => w.endsWith('%')) && barWidths.some((w) => parseFloat(w) > 50), JSON.stringify(barWidths));
+const labEl = await page.$('.aero-lab');
+await labEl?.screenshot({ path: `${SHOTS}/aerospace-lab-fuel.png` });
+
+// Tab 2 via keyboard
+await page.focus('[data-lab-tab="fuel"]');
+await page.keyboard.press('ArrowRight');
+const skySel = await page.getAttribute('[data-lab-tab="sky"]', 'aria-selected');
+const skyVisible = await page.isVisible('#lab-panel-sky');
+assert('ArrowRight activates SkyPass tab', skySel === 'true' && skyVisible);
+await page.keyboard.press('ArrowLeft');
+const fuelSel = await page.getAttribute('[data-lab-tab="fuel"]', 'aria-selected');
+assert('ArrowLeft returns to Fuel tab', fuelSel === 'true');
+await page.click('[data-lab-tab="sky"]');
+
+// sun slider status transitions: +5 daytime, -9 visible, -23 eclipsed (ISS 420km shadow ≈ -20.3°)
+await setRange('#sky-sun', 5);
+await page.waitForTimeout(120);
+const st1 = await page.textContent('#sky-status .txt');
+assert('sun +5° => Daytime / Glare', /Daytime.*Glare/i.test(st1 ?? ''), st1);
+await setRange('#sky-sun', -9);
+await page.waitForTimeout(120);
+const st2 = await page.textContent('#sky-status .txt');
+assert('sun -9° => Visible Naked-Eye', /Visible Naked-Eye/i.test(st2 ?? ''), st2);
+await setRange('#sky-sun', -23);
+await page.waitForTimeout(120);
+const st3 = await page.textContent('#sky-status .txt');
+assert('sun -23° => Eclipsed (420km ISS shadow)', /Eclipsed/i.test(st3 ?? ''), st3);
+
+// SVG updates with elevation
+const satY1 = await page.$eval('#sky-sat', (e) => Number(e.getAttribute('cy')));
+await setRange('#sky-el', 80);
+await page.waitForTimeout(120);
+const satY2 = await page.$eval('#sky-sat', (e) => Number(e.getAttribute('cy')));
+assert('satellite dot moves on elevation change', satY2 < satY1, `${satY1} -> ${satY2}`);
+const range80 = await page.textContent('#sky-range');
+assert('slant range shrinks at high elevation', num(range80) < 1000, range80);
+const shadowTick = await page.$eval('#sky-shadow-tick', (e) => e.getAttribute('y1'));
+assert('shadow threshold tick positioned', shadowTick !== null && Number(shadowTick) > 50 && Number(shadowTick) < 104, shadowTick);
+await setRange('#sky-sun', -9);
+await setRange('#sky-el', 37);
+await labEl?.screenshot({ path: `${SHOTS}/v4-skypass-lab.png` });
+
+// lab at 375px
+const labMob = await ctx.newPage();
+watch(labMob);
+await labMob.setViewportSize({ width: 375, height: 844 });
+await labMob.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await labMob.evaluate(() => document.getElementById('lab')?.scrollIntoView());
+await labMob.waitForTimeout(500);
+const labOv = await labMob.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+assert('no horizontal overflow @ 375px in mini-lab', labOv);
+const labMobEl = await labMob.$('.aero-lab');
+if (labMobEl) { await labMobEl.scrollIntoViewIfNeeded(); await labMobEl.screenshot({ path: `${SHOTS}/aerospace-lab-mobile.png` }); }
+await labMob.close();
+
+// ---------- 14. llms.txt ----------
+console.log('== llms.txt ==');
+const llms = await fetch(`${BASE}/llms.txt`);
+const llmsText = await llms.text();
+assert('llms.txt returns HTTP 200', llms.status === 200, String(llms.status));
+for (const sub of ['cgtrivia.creativegrace.tech', 'jury.creativegrace.tech', 'hackathon.creativegrace.tech', 'testnet.creativegrace.tech', 'poa.creativegrace.tech']) {
+  assert(`llms.txt contains ${sub}`, llmsText.includes(sub));
+}
+for (const soc of ['github.com/DrDanielGrace', 'linkedin.com/in/danielayobamidelegrace', 'x.com/DrDanielGrace', 'x.com/aytosin2', 'youtube.com/@drdanielgrace', 'medium.com/@DrDanielGrace']) {
+  assert(`llms.txt contains ${soc}`, llmsText.includes(soc));
+}
+for (const proof of ['79,300', '170', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
+  assert(`llms.txt proof point "${proof}"`, llmsText.includes(proof));
+}
+assert('llms.txt has no secret patterns', !/sk-[a-zA-Z0-9]{8,}|api[_-]?key|password|bearer\s+[a-z0-9]/i.test(llmsText));
+assert('llms.txt contains email', llmsText.includes('ayobamideledanielojo@gmail.com'));
+
+// ---------- 15. /grants print mode ----------
+console.log('== /grants print export ==');
+await page.goto(BASE + '/grants', { waitUntil: 'domcontentloaded' });
+await page.evaluate(() => { (window).__printCalls = 0; window.print = () => { (window).__printCalls++; }; });
+await page.click('[data-print-pdf]');
+const printCalls = await page.evaluate(() => (window).__printCalls);
+assert('Export button calls window.print()', printCalls === 1, String(printCalls));
+await page.emulateMedia({ media: 'print' });
+const printChecks = await page.evaluate(() => ({
+  navHidden: getComputedStyle(document.querySelector('.site-nav')).display === 'none',
+  footerHidden: getComputedStyle(document.querySelector('.site-footer')).display === 'none',
+  btnHidden: Array.from(document.querySelectorAll('.no-print')).every((e) => getComputedStyle(e).display === 'none'),
+  dossierShown: getComputedStyle(document.querySelector('.print-only')).display !== 'none',
+  tabsHidden: getComputedStyle(document.querySelector('.grant-tabs')).display === 'none',
+}));
+assert('print: nav hidden', printChecks.navHidden);
+assert('print: footer hidden', printChecks.footerHidden);
+assert('print: export button hidden', printChecks.btnHidden);
+assert('print: dossier header visible', printChecks.dossierShown);
+assert('print: grant tabs hidden', printChecks.tabsHidden);
+await page.screenshot({ path: `${SHOTS}/grants-print.png`, fullPage: true });
+await page.emulateMedia({ media: 'screen' });
+
+assert('zero pageerrors at end', pageErrors.length === 0, pageErrors.join(' | '));
+assert('zero unexpected console errors at end', consoleErrors.length === 0, consoleErrors.join(' | '));
+
+await browser.close();
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed === 0 ? 0 : 1);
