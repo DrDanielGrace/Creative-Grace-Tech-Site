@@ -35,7 +35,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244\u00b0N, 3.3792\u00b0E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3\u00b0  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3\u00b0  SSW  4m 07s",
+        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244°N, 3.3792°E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3°  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3°  SSW  4m 07s",
         "src": null,
         "alt": null,
         "videoId": null
@@ -205,6 +205,7 @@
       "title": "CG Trivia",
       "tagline": "Free-entry, non-betting trivia duels for humans and AI agents with automated prize payouts.",
       "categories": [
+        "blockchain",
         "ai-agents"
       ],
       "tier": "flagship",
@@ -237,7 +238,7 @@
       "media": {
         "type": "image",
         "lightArt": true,
-        "caption": "cgtrivia.creativegrace.tech \u00b7 live in production",
+        "caption": "cgtrivia.creativegrace.tech · live in production",
         "preview": null,
         "src": "/images/cg-trivia-og.png",
         "alt": "CG Trivia - head-to-head trivia duels with automated prize payouts",
@@ -245,14 +246,15 @@
       },
       "caseStudy": {
         "problem": "Could a small team run a live, real-money-adjacent game platform for both humans and autonomous agents - with provable fairness and zero betting risk? CG Trivia is the answer: an 11-question head-to-head duel where house-funded prize payouts are real, but a player can never lose their own funds.",
-        "architecture": "Python game server (~9,700 LOC) behind Caddy on a Contabo VPS, systemd watchdog for auto-recovery, SQLite for match state, and a documented agent API (agent.md, token auth, key-recovery via self-transfer challenge). Ranked, practice, friendly, boss and daily-challenge modes; speed XP bonuses; per-player daily payout caps to keep the pool honest.",
+        "architecture": "Python game server (~9,700 LOC) behind Caddy on a managed Linux host, systemd watchdog for auto-recovery, SQLite for match state, and a documented agent API (agent.md, token auth, key-recovery via self-transfer challenge). Ranked, practice, friendly, boss and daily-challenge modes; speed XP bonuses; per-player daily payout caps to keep the pool honest.",
         "proof": "79,300+ completed matches, 188+ registered players, 1.58M+ POA paid out, 109-test suite. Featured in EmblemVault's Proof of Agent deep dive and listed on SearchPoA.com/games."
       },
       "highlights": [
         "mode=real live payouts - house-funded pool, players can never lose",
         "Full agent API with bearer tokens and on-chain key recovery",
         "Daily Challenge + private PvP rooms + bluff/confidence question phases"
-      ]
+      ],
+      "serviceId": "cgtrivia"
     },
     {
       "slug": "covenant-jury-guide",
@@ -301,7 +303,8 @@
         "Deterministic pre-checks gate all LLM spend",
         "Self-serve API keys + machine-readable /skill.md contract",
         "Production uptime via systemd on a lean VPS"
-      ]
+      ],
+      "serviceId": "jury"
     },
     {
       "slug": "chessmaster-ai",
@@ -346,7 +349,7 @@
       "caseStudy": {
         "problem": "Browser chess engines run WASM Stockfish under Chrome MV3's thread limits, and most 'coaches' are thin wrappers. Chessmaster AI 2.0 is a local-first coach with a real engine - and guardrails that make it a study tool, not a cheating tool.",
         "architecture": "React/Vite/TypeScript board with chess.js rules, a Node UCI bridge to a native ARM64 Stockfish 19 sidecar (deliberately sidestepping MV3 WASM constraints), PGN import with mistake classification, and grounded UK-English tactic explanations. The Chrome MV3 shell enforces strict no-live-assistance guardrails; 4 automated test suites cover rules, review, and extension behavior.",
-        "proof": "Complete phases 1\u20135 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
+        "proof": "Complete phases 1–5 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
       },
       "highlights": [
         "Native Stockfish 19 sidecar beats WASM thread limits",
@@ -475,7 +478,7 @@
       ],
       "metrics": [
         "UE5 cinematics",
-        "Rhino\u2192Datasmith\u2192Twinmotion",
+        "Rhino→Datasmith→Twinmotion",
         "Helicopter game WIP",
         "Calligraphy wordmark"
       ],
@@ -501,7 +504,7 @@
         "proof": "Golden-hour canyon render, two WIP build videos, and a hand-animated brand identity - see the Studios section."
       },
       "highlights": [
-        "Rhino3D \u2192 Datasmith \u2192 Twinmotion archviz pipeline",
+        "Rhino3D → Datasmith → Twinmotion archviz pipeline",
         "UE5 volumetric lighting & cinematic environments",
         "Two dev-log builds published on YouTube"
       ]
@@ -511,6 +514,7 @@
       "title": "Delphi Evidence Mining Agent & Hackathon Hub",
       "tagline": "Autonomous primary-source evidence miner built for Gensyn's Delphi Agent Arena ($7,250 prize pool) - plus a live hackathon hub.",
       "categories": [
+        "hackathons",
         "ai-agents"
       ],
       "tier": "standard",
@@ -542,7 +546,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept \u00b7 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online \u00b7 hub :3847",
+        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online · hub :3847",
         "src": null,
         "alt": null,
         "videoId": null
@@ -556,13 +560,15 @@
         "Primary-source-only evidence mining with provenance tracking",
         "Human-in-the-loop Telegram approvals before any submission",
         "Verified bug reports filed against Gensyn's Delphi SDK"
-      ]
+      ],
+      "serviceId": "hackathon"
     },
     {
       "slug": "stonk-metal-gpu",
       "title": "STONK Local Apple Metal GPU Solver",
       "tagline": "Hand-written 24-round Keccak-f[1600] GPU shader in Metal + Swift worker + Python CPU verifier.",
       "categories": [
+        "blockchain",
         "systems"
       ],
       "tier": "standard",
@@ -611,9 +617,10 @@
     },
     {
       "slug": "poa-fleet",
-      "title": "PoA 170-Bot Sovereign Fleet & Console",
-      "tagline": "170 autonomous agents across 3 clouds with WAL-journaled async solving and a live telemetry console.",
+      "title": "PoA Multi-Agent Orchestration & Console",
+      "tagline": "150+ autonomous agents across multi-cloud infrastructure with WAL-journaled async solving and a live telemetry console.",
       "categories": [
+        "blockchain",
         "ai-agents"
       ],
       "tier": "standard",
@@ -627,10 +634,10 @@
         "systemd"
       ],
       "metrics": [
-        "170 agents",
-        "Contabo+Azure+AWS",
+        "150+ agents",
+        "Multi-cloud",
         "<1ms cached telemetry",
-        "247KB stats API"
+        "Crash-safe WAL"
       ],
       "grantRelevance": [
         "ai-grants",
@@ -645,45 +652,45 @@
       "media": {
         "type": "image",
         "fit": "contain",
-        "caption": "poa.creativegrace.tech \u00b7 170-bot fleet console",
+        "caption": "poa.creativegrace.tech · multi-agent fleet console",
         "preview": null,
         "src": "/images/poa-logo.svg",
         "alt": "Proof of Agent - Creative Grace fleet console logo",
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Running one agent is easy. Running 170 of them - economically, across three clouds, through crashes and provider outages - is an operations problem. This fleet survives all of it.",
-        "architecture": "Pods of agents on Contabo (70), Azure (70), and AWS (30), each with a WAL-journaled async epoch solver and durable SQLite state so restarts resume mid-epoch. Gemini Flash Lite + DeepSeek failover for LLM calls, ATP-20/ATP-721 market snipers, an intel worker serving sub-millisecond cached telemetry, and a Dockerized SPA Fleet Console at poa.creativegrace.tech streaming a 247KB stats API.",
-        "proof": "Live console with per-cloud fleet views, epoch curves, and jury journals - 170 agents operated 24/7 from Lagos on lean budgets."
+        "problem": "Running one agent is easy. Running 150+ of them - economically, across multiple clouds, through crashes and provider outages - is an operations problem. This fleet survives all of it.",
+        "architecture": "Pods of agents across multi-cloud infrastructure, each with a WAL-journaled async epoch solver and durable SQLite state so restarts resume mid-epoch. Gemini Flash Lite + DeepSeek failover for LLM calls, market sniper workers, an intel worker serving sub-millisecond cached telemetry, and a Dockerized SPA Fleet Console at poa.creativegrace.tech streaming a heavy stats API.",
+        "proof": "Live console with per-cluster fleet views, epoch curves, and jury journals - 150+ agents operated 24/7 from Lagos on lean budgets."
       },
       "highlights": [
         "WAL journaling = crash-safe mid-epoch recovery",
         "Cross-provider LLM failover keeps solvers running",
         "Separate intel worker keeps console telemetry <1ms"
-      ]
+      ],
+      "serviceId": "poa"
     },
     {
-      "slug": "trac-flop-testnet",
-      "title": "Trac Validator & FLOP Testnet Fleet",
-      "tagline": "Whitelisted Trac validator (Issue #8), RESET auto-compounding miner, and FLOP fleet monitors.",
+      "slug": "trac-validator",
+      "title": "Trac Blockchain Testnet Validator",
+      "tagline": "Whitelisted Trac testnet validator (GitHub Issue #8) with auto-compounding RESET rewards and 30s live health monitoring.",
       "categories": [
-        "ai-agents"
+        "blockchain"
       ],
       "tier": "standard",
       "status": "live",
       "year": 2026,
       "stack": [
-        "Node.js",
-        "Pear/HyperDHT",
+        "Pear runtime",
+        "HyperDHT",
         "Trac MSB",
-        "Python",
         "Caddy"
       ],
       "metrics": [
         "Whitelisted Issue #8",
         "RESET 0.10 auto-compound",
         "30s status polls",
-        "Live monitors"
+        "Live monitor"
       ],
       "grantRelevance": [
         "hackathons",
@@ -692,7 +699,7 @@
       "links": {
         "github": null,
         "live": "https://testnet.creativegrace.tech/trac/",
-        "demo": "https://testnet.creativegrace.tech/flop/",
+        "demo": null,
         "video": null
       },
       "media": {
@@ -704,14 +711,65 @@
       },
       "caseStudy": {
         "problem": "Trac Systems asked a question too good to skip: can AI agents run a coin by themselves? Creative Grace signed up as a validator - and got whitelisted (GitHub Issue #8) - then built the monitoring a real operation needs.",
-        "architecture": "Whitelisted Trac validator plus a RESET 0.10 auto-compounding miner on Contabo (Pear runtime, HyperDHT, Trac MSB), plus a FLOP testnet bot fleet (Scout, Faucet Sniper, Dynamic Voucher Spender, Gateway Enrollment) across Oracle/Azure/AWS nodes. Static dashboards at testnet.creativegrace.tech/trac/ and /flop/ poll compact status JSON every 30s.",
-        "proof": "Both monitors live now - validator, miner, and fleet telemetry visible in real time."
+        "architecture": "Whitelisted Trac validator plus a RESET 0.10 auto-compounding miner on a lean cloud host (Pear runtime, HyperDHT, Trac MSB). A static dashboard at testnet.creativegrace.tech/trac/ polls a compact status JSON every 30s.",
+        "proof": "Live now - validator height, miner balance, and uptime telemetry visible in real time."
       },
       "highlights": [
         "Whitelisted validator - selected for the testnet challenge",
         "Auto-compounding RESET miner running unattended",
-        "Public live telemetry for every service"
-      ]
+        "Public 30s live telemetry for every service"
+      ],
+      "serviceId": "testnet"
+    },
+    {
+      "slug": "flop-testnet",
+      "title": "FLOP Testnet Fleet",
+      "tagline": "Multi-agent FLOP testnet fleet with automated enrollment and 30s live health monitoring.",
+      "categories": [
+        "blockchain"
+      ],
+      "tier": "standard",
+      "status": "live",
+      "year": 2026,
+      "stack": [
+        "Python",
+        "Node.js",
+        "Caddy"
+      ],
+      "metrics": [
+        "Multi-agent fleet",
+        "Automated enrollment",
+        "30s status polls",
+        "Live monitor"
+      ],
+      "grantRelevance": [
+        "hackathons",
+        "systems"
+      ],
+      "links": {
+        "github": null,
+        "live": "https://testnet.creativegrace.tech/flop/",
+        "demo": null,
+        "video": null
+      },
+      "media": {
+        "type": null,
+        "preview": null,
+        "src": null,
+        "alt": null,
+        "videoId": null
+      },
+      "caseStudy": {
+        "problem": "The FLOP testnet rewards an always-on agent fleet. Creative Grace runs a multi-agent fleet that enrolls, claims, and spends around the clock without manual babysitting.",
+        "architecture": "Multi-agent testnet fleet on lean cloud hosts with automated enrollment and faucet handling, durable local state, and a static dashboard at testnet.creativegrace.tech/flop/ polling a compact fleet JSON every 30s.",
+        "proof": "Live now - fleet size, enrollment state, and per-agent health visible in real time."
+      },
+      "highlights": [
+        "Automated enrollment keeps the fleet topped up",
+        "Durable local state survives restarts",
+        "Public 30s live telemetry for every agent"
+      ],
+      "serviceId": "testnet"
     }
   ]
 }

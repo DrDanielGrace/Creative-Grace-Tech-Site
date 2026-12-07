@@ -5,16 +5,55 @@ import profileJson from '../data/profile.json';
 import talksJson from '../data/talks.json';
 
 export const CATEGORIES = [
-  { id: 'all', label: 'All' },
-  { id: 'ai-agents', label: 'AI & Agents' },
-  { id: 'aerospace', label: 'Aerospace' },
-  { id: 'systems', label: 'Systems (C++/GPU)' },
-  { id: '3d-web', label: '3D & Web' },
+  { id: 'all', label: 'All', description: '' },
+  {
+    id: 'aerospace',
+    label: 'Aerospace',
+    description:
+      'Offline orbital predictors, live ADS-B flight tracking, and drone mission planning.',
+  },
+  {
+    id: 'systems',
+    label: 'Systems',
+    description:
+      'Upstream C++ crash fixes, local-first engines, and zero-cloud developer tools.',
+  },
+  {
+    id: 'ai-agents',
+    label: 'AI & Agents',
+    description:
+      'Deterministic review APIs, agent guardrails, and autonomous workflows.',
+  },
+  {
+    id: 'blockchain',
+    label: 'Blockchain',
+    description:
+      'Multi-agent orchestration, whitelisted testnet validators, GPU hashing, and live games.',
+  },
+  {
+    id: 'hackathons',
+    label: 'Hackathons',
+    description:
+      'Autonomous evidence mining, rapid competition builds, and live hackathon hubs.',
+  },
+  {
+    id: '3d-web',
+    label: '3D & Web',
+    description:
+      'Unreal Engine 5 cinematics, archviz pipelines, and handcrafted web portfolios.',
+  },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]['id'];
 
-const categoryId = z.enum(['ai-agents', 'aerospace', 'systems', '3d-web']);
+const categoryId = z.enum([
+  'aerospace',
+  'systems',
+  'ai-agents',
+  'blockchain',
+  'hackathons',
+  '3d-web',
+]);
 
 const serviceSchema = z.object({
   id: z.string().min(1),
@@ -66,6 +105,7 @@ const projectSchema = z.object({
     proof: z.string(),
   }),
   highlights: z.array(z.string()).optional(),
+  serviceId: z.string().min(1).optional(),
 });
 
 const profileSchema = z.object({
@@ -132,6 +172,13 @@ export const talks = talksSchema.parse(talksJson).talks;
 
 export type Service = (typeof services)[number];
 export type Project = (typeof projects)[number];
+
+export const serviceById = new Map(services.map((s) => [s.id, s]));
+
+export function isProbedService(id?: string): boolean {
+  const s = id ? serviceById.get(id) : undefined;
+  return Boolean(s && s.probeInEdge && s.healthUrl);
+}
 export type Profile = typeof profile;
 export type GrantTrackId = keyof Profile['grantTracks'];
 

@@ -13,8 +13,8 @@ import { services } from '../lib/data';
       <span class="eyebrow">Systems directory</span>
       <h1 class="page-title">Live subdomains &amp; architecture map.</h1>
       <p style="max-width: 68ch; color: var(--text-secondary);">
-        The root site is a static Cloudflare Pages deploy, zero shared failure domain with the VPS.
-        Everything below runs on the Contabo fleet host behind Caddy. Badges refresh from the edge cache.
+        The root site is a static Cloudflare Pages deploy, zero shared failure domain with the fleet.
+        Everything below runs on a managed cloud host behind Caddy. Badges refresh from the edge cache.
       </p>
       <div style="margin: var(--space-8) 0;">
         <TelemetryStrip heading={false} />
@@ -60,10 +60,10 @@ import { services } from '../lib/data';
           so visitors never hit the VPS directly and there are no CORS issues.
         </p>
         <p>
-          The five subdomains resolve to a Contabo VPS running Caddy as a modular reverse proxy:
+          The five subdomains resolve to a managed cloud host running Caddy as a modular reverse proxy:
           per-service <code class="mono">.caddy</code> snippets, a canonical localhost port registry, and
-          process managers matched to each workload (systemd, pm2, Docker). Heavy stats APIs like
-          PoA's 247KB <code class="mono">/api/stats</code> are deliberately never pulled into the homepage.
+          process managers matched to each workload (systemd, pm2, Docker). Heavy fleet stats APIs like
+          PoA's <code class="mono">/api/stats</code> are deliberately never pulled into the homepage.
         </p>
       </div>
     </div>

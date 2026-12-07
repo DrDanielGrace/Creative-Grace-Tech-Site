@@ -81,8 +81,49 @@ console.log('== Voice scan (em-dash + buzzword hygiene) ==');
     return document.body.innerHTML;
   });
   await gq.close();
-  const grantsInfraRe = /testnet\.creativegrace\.tech|poa\.creativegrace\.tech|170-bot|170 agents/i;
-  assert('/grants Quick Pitch has zero testnet/poa/170-fleet refs', !grantsInfraRe.test(grantsHtml));
+  const grantsInfraRe = /testnet\.creativegrace\.tech|poa\.creativegrace\.tech|170-bot|170 agents|150\+ agents/i;
+  assert('/grants Quick Pitch has zero testnet/poa/fleet refs', !grantsInfraRe.test(grantsHtml));
+}
+
+// ---------- 0c. Zero-leak scan: no internal infra terms anywhere in dist/ or llms.txt ----------
+console.log('== Zero-leak scan (infra terms banned from build output) ==');
+{
+  const textExts = new Set(['.html', '.css', '.js', '.mjs', '.txt', '.svg', '.json', '.xml', '.md']);
+  const files = [];
+  const walkAll = (dir) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) walkAll(p);
+      else if (textExts.has(f.slice(f.lastIndexOf('.'))) || f === '_redirects') files.push(p);
+    }
+  };
+  walkAll(join(ROOT, 'dist'));
+  files.push(join(ROOT, 'public/llms.txt'));
+  const forbidden = [
+    { name: '170', re: /(?<![\d,.])170(?!\d)/ },
+    { name: '70/70/30', re: /70\/70\/30/ },
+    { name: '3 clouds', re: /3 clouds/i },
+    { name: 'Contabo', re: /Contabo/i },
+    { name: 'Oracle', re: /Oracle/i },
+    { name: 'Azure', re: /Azure/i },
+    { name: 'AWS', re: /\bAWS\b/ },
+    { name: '77.216.164.85', re: /77\.216\.164\.85/ },
+    { name: '92.5.113.25', re: /92\.5\.113\.25/ },
+    { name: '247KB', re: /247\s?KB/i },
+    { name: 'Faucet Sniper', re: /Faucet Sniper/i },
+    { name: 'Voucher Spender', re: /Voucher Spender/i },
+    { name: 'Gateway Enrollment', re: /Gateway Enrollment/i },
+    { name: 'Scout', re: /\bScout\b/ },
+    { name: 'em dash', re: /—/ },
+  ];
+  const leaks = [];
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8');
+    for (const { name, re } of forbidden) {
+      if (re.test(text)) leaks.push(`${f.replace(ROOT, '')}: ${name}`);
+    }
+  }
+  assert(`zero infra leaks across ${files.length} built files + llms.txt`, leaks.length === 0, leaks.join(' | '));
 }
 
 // ---------- 0b. OG meta + og image dimensions ----------
@@ -185,7 +226,7 @@ for (const w of [375, 768, 1024, 1440]) {
   watch(vp);
   await vp.setViewportSize({ width: w, height: 844 });
   for (const theme of ['dark', 'light']) {
-    await vp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await vp.goto(BASE + '/systems', { waitUntil: 'domcontentloaded' });
     await setTheme(vp, theme);
     const geo = await vp.evaluate(() => {
       const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
@@ -352,13 +393,31 @@ assert('desktop nav-links visible @ 1024px', await dt.isVisible('.nav-links'));
 assert('menu toggle hidden @ 1024px (>860 breakpoint)', !(await dt.isVisible('[data-menu-toggle]')));
 await dt.close();
 
-// ---------- 5. Telemetry: unmocked fallback ----------
-console.log('== Telemetry graceful fallback (no Function on preview) ==');
+// ---------- 5. Card telemetry: unmocked fallback ----------
+console.log('== Card telemetry graceful fallback (no Function on preview) ==');
 await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await page.waitForTimeout(400);
+const cardChips = await page.$$eval('.project-card .chip[data-telemetry-service]', (els) =>
+  els.map((e) => `${e.dataset.telemetryService}:${e.dataset.probed}:${e.textContent.trim()}`));
+console.log('    card chips:', JSON.stringify(cardChips));
+const chipFor = (id) => cardChips.filter((c) => c.startsWith(`${id}:`));
+assert(
+  'probed cards (cgtrivia/jury/hackathon) keep "● Live" on 404',
+  ['cgtrivia', 'jury', 'hackathon'].every((id) => chipFor(id).some((c) => c === `${id}:true:● Live`)),
+  JSON.stringify(cardChips),
+);
+assert(
+  'non-probed cards (poa/testnet) stay "● Live", no probe requests',
+  chipFor('poa').every((c) => c === 'poa:false:● Live') &&
+    chipFor('testnet').length === 2 &&
+    chipFor('testnet').every((c) => c === 'testnet:false:● Live'),
+  JSON.stringify(cardChips),
+);
+await page.goto(BASE + '/systems', { waitUntil: 'networkidle' });
 await page.waitForTimeout(400);
 const statuses = await page.$$eval('#telemetry .svc-card .svc-status-text', (els) => els.map((e) => e.textContent.trim()));
 assert(
-  'all 3 live products fall back to "Active · Edge"',
+  'all 3 live products fall back to "Active · Edge" on /systems',
   statuses.length === 3 && statuses.every((t) => t === 'Active · Edge'),
   JSON.stringify(statuses),
 );
@@ -390,16 +449,25 @@ await tPage.route('**/api/telemetry', (route) => {
 });
 await tPage.goto(BASE + '/', { waitUntil: 'networkidle' });
 await tPage.waitForTimeout(400);
+const liveChips = await tPage.$$eval('.project-card .chip[data-telemetry-service]', (els) =>
+  els.map((e) => `${e.dataset.telemetryService}:${e.textContent.trim()}`));
+console.log('    mocked card badges:', JSON.stringify(liveChips));
+assert('mocked: cgtrivia card live with latency', liveChips.some((s) => s === 'cgtrivia:● Live · 42ms'), JSON.stringify(liveChips));
+assert('mocked: jury card live with latency', liveChips.some((s) => s === 'jury:● Live · 87ms'), JSON.stringify(liveChips));
+assert('mocked: hackathon card degraded', liveChips.some((s) => s === 'hackathon:▲ Degraded'), JSON.stringify(liveChips));
+assert('mocked: poa + testnet cards stay plain ● Live', liveChips.filter((s) => /poa|testnet/.test(s)).every((s) => s.endsWith('● Live')), JSON.stringify(liveChips));
+const cached = await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1'));
+assert('sessionStorage cache written', cached !== null && cached.includes('"savedAt"'));
+await tPage.goto(BASE + '/systems', { waitUntil: 'networkidle' });
+await tPage.waitForTimeout(400);
 const liveStatuses = await tPage.$$eval('#telemetry .svc-card', (cards) =>
   cards.map((c) => `${c.dataset.serviceId}:${c.querySelector('.svc-status-text').textContent.trim()}`),
 );
-console.log('    mocked badges:', JSON.stringify(liveStatuses));
+console.log('    mocked strip badges:', JSON.stringify(liveStatuses));
 assert('strip shows exactly 3 product cards', liveStatuses.length === 3, JSON.stringify(liveStatuses));
 assert('mocked: cgtrivia live with latency', liveStatuses.some((s) => s === 'cgtrivia:Live · 42ms'), JSON.stringify(liveStatuses));
 assert('mocked: jury live', liveStatuses.some((s) => s === 'jury:Live · 87ms'));
 assert('mocked: hackathon degraded with detail', liveStatuses.some((s) => s.includes('hackathon:Degraded')));
-const cached = await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1'));
-assert('sessionStorage cache written', cached !== null && cached.includes('"savedAt"'));
 const stamp2 = await tPage.textContent('#telemetry-stamp');
 assert('stamp shows Checked time', /Checked/.test(stamp2 ?? ''), stamp2);
 const before = fetchCount;
@@ -408,6 +476,46 @@ await tPage.waitForTimeout(500);
 assert('refresh button triggers new fetch (bypasses cache)', fetchCount > before, `fetches=${fetchCount}`);
 assert('cache still populated after refresh', await tPage.evaluate(() => sessionStorage.getItem('cg-telemetry-v1') !== null));
 await tPage.close();
+
+// ---------- 6b. CategoryBrowse tiles -> ProjectGrid filter ----------
+console.log('== CategoryBrowse tiles ==');
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(300);
+const projData = JSON.parse(readFileSync(join(ROOT, 'src/data/projects.json'), 'utf8')).projects;
+const tiles = await page.$$eval('[data-cat-tile]', (els) =>
+  els.map((e) => ({
+    id: e.dataset.catTile,
+    href: e.getAttribute('href'),
+    label: e.querySelector('.cat-label')?.textContent.trim(),
+    stats: Array.from(e.querySelectorAll('.cat-stats .chip')).map((c) => c.textContent.trim()),
+  })),
+);
+assert('exactly 6 category tiles', tiles.length === 6, `tiles=${tiles.length}`);
+for (const tile of tiles) {
+  const inCat = projData.filter((p) => p.categories.includes(tile.id));
+  const live = inCat.filter((p) => p.status === 'live').length;
+  const wantCount = `${inCat.length} system${inCat.length === 1 ? '' : 's'}`;
+  assert(
+    `tile ${tile.id} links /?cat=${tile.id}#projects`,
+    tile.href === `/?cat=${tile.id}#projects`,
+    tile.href,
+  );
+  assert(
+    `tile ${tile.id} count "${wantCount}"${live ? ` + ${live} live` : ''}`,
+    tile.stats[0] === wantCount && (live === 0 || tile.stats[1] === `${live} live`),
+    JSON.stringify(tile.stats),
+  );
+}
+await page.click('[data-cat-tile="blockchain"]');
+await page.waitForTimeout(300);
+const bcVisible = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+const bcExpected = projData.filter((p) => p.categories.includes('blockchain')).length;
+assert('blockchain tile filters grid to its cards', bcVisible === bcExpected, `visible=${bcVisible} expected=${bcExpected}`);
+assert('URL synced ?cat=blockchain', page.url().includes('cat=blockchain'), page.url());
+assert('blockchain pill active after tile click',
+  (await page.$eval('#project-filters [data-filter="blockchain"]', (e) => e.getAttribute('aria-pressed'))) === 'true');
+await page.click('#project-filters [data-filter="all"]');
+await page.waitForTimeout(200);
 
 // ---------- 7. Quick Pitch dialog (4 universal tracks) ----------
 console.log('== Quick Pitch dialog: a11y, keyboard, copy buttons, scroll lock ==');
@@ -514,16 +622,16 @@ await page.waitForTimeout(350);
 const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
 const count0 = await page.textContent('#project-count');
-assert('count reads flagship variant', /Showing 6 flagships of 14 systems/.test(count0 ?? ''), count0);
+assert('count reads flagship variant', /Showing 6 flagships of 15 systems/.test(count0 ?? ''), count0);
 const expandVisible = await page.isVisible('#grid-expand');
 const expandLabel = await page.textContent('#grid-expand');
-assert('expand button visible with "+8 more" label', expandVisible && /Show all 14 systems \(\+8 more\)/.test(expandLabel ?? ''), expandLabel);
+assert('expand button visible with "+8 more" label', expandVisible && /Show all 15 systems \(\+9 more\)/.test(expandLabel ?? ''), expandLabel);
 await page.click('#grid-expand');
 await page.waitForTimeout(200);
 const visibleAll = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
-assert('expand shows all 14 cards', visibleAll === 14, `visible=${visibleAll}`);
+assert('expand shows all 15 cards', visibleAll === 15, `visible=${visibleAll}`);
 const countAll = await page.textContent('#project-count');
-assert('count reads 14 of 14 after expand', /Showing 14 of 14 systems/.test(countAll ?? ''), countAll);
+assert('count reads 14 of 14 after expand', /Showing 15 of 15 systems/.test(countAll ?? ''), countAll);
 const collapseLabel = await page.textContent('#grid-expand');
 assert('button toggles to "Show flagship 6"', /Show flagship 6/.test(collapseLabel ?? ''), collapseLabel);
 await page.click('#grid-expand');
@@ -534,7 +642,7 @@ assert('collapse returns to 6 flagships', visibleBack === 6, `visible=${visibleB
 await page.fill('#project-search', 'skypass');
 await page.waitForTimeout(150);
 const count1 = await page.textContent('#project-count');
-assert('search "skypass" narrows count (across all 14)', /Showing 1 of 14/.test(count1 ?? ''), count1);
+assert('search "skypass" narrows count (across all 14)', /Showing 1 of 15/.test(count1 ?? ''), count1);
 const expandHiddenWhileSearching = !(await page.isVisible('#grid-expand'));
 assert('expand button hidden while searching', expandHiddenWhileSearching);
 const urlQ = page.url();
@@ -548,18 +656,18 @@ assert('empty state appears on 0 matches', emptyShown);
 await page.click('#project-reset');
 await page.waitForTimeout(150);
 const count2 = await page.textContent('#project-count');
-assert('Reset filters restores flagship-6', /Showing 6 flagships of 14/.test(count2 ?? ''), count2);
+assert('Reset filters restores flagship-6', /Showing 6 flagships of 15/.test(count2 ?? ''), count2);
 // search reaches non-flagship cards too (chessmaster-ai is not flagship)
 await page.fill('#project-search', 'chessmaster');
 await page.waitForTimeout(150);
 const countM = await page.textContent('#project-count');
-assert('search reaches non-flagship cards', /Showing 1 of 14/.test(countM ?? ''), countM);
+assert('search reaches non-flagship cards', /Showing 1 of 15/.test(countM ?? ''), countM);
 await page.fill('#project-search', '');
 // restore on load
 await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
 const count3 = await page.textContent('#project-count');
-assert('?q=metal restores filtered state on load', /Showing \d+ of 14/.test(count3 ?? '') && !count3.includes('flagships'), count3);
+assert('?q=metal restores filtered state on load', /Showing \d+ of 15/.test(count3 ?? '') && !count3.includes('flagships'), count3);
 
 // ---------- 9. Contact page ----------
 console.log('== /contact page ==');
@@ -646,7 +754,7 @@ if (cgCard) {
 console.log('== Project filters (regression) ==');
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
-for (const cat of ['ai-agents', 'aerospace', 'systems', '3d-web']) {
+for (const cat of ['aerospace', 'systems', 'ai-agents', 'blockchain', 'hackathons', '3d-web']) {
   const expected = await page.$$eval('#project-grid .project-card', (cards, c) =>
     cards.filter((el) => (el.dataset.cats ?? '').split(' ').includes(c)).length, cat);
   await page.click(`#project-filters [data-filter="${cat}"]`);
@@ -817,9 +925,9 @@ const labVisible = await page.isVisible('.aero-lab');
 assert('mini-lab renders near top in #lab section', labVisible);
 const labIndex = await page.evaluate(() => {
   const ids = Array.from(document.querySelectorAll('section[id]')).map((s) => s.id);
-  return ids.indexOf('lab') - ids.indexOf('systems');
+  return ids.indexOf('lab') - ids.indexOf('categories');
 });
-assert('#lab sits directly after #systems', labIndex === 1, `delta=${labIndex}`);
+assert('#lab sits directly after #categories', labIndex === 1, `delta=${labIndex}`);
 
 const total1 = await page.textContent('#fuel-total');
 await page.click('[data-fuel-preset="los-lhr"]');
@@ -901,6 +1009,43 @@ const labMobEl = await labMob.$('.aero-lab');
 if (labMobEl) { await labMobEl.scrollIntoViewIfNeeded(); await labMobEl.screenshot({ path: `${SHOTS}/aerospace-lab-mobile.png` }); }
 await labMob.close();
 
+// ---------- 13c. Split testnet case studies + legacy redirect ----------
+console.log('== trac/flop split + legacy redirect ==');
+{
+  const resp1 = await page.goto(BASE + '/work/trac-validator/', { waitUntil: 'domcontentloaded' });
+  assert('/work/trac-validator/ returns 200', resp1?.status() === 200, String(resp1?.status()));
+  const h1a = await page.textContent('h1');
+  assert('/work/trac-validator/ renders title', /Trac Blockchain Testnet Validator/.test(h1a ?? ''), h1a);
+  const bodyA = await page.textContent('body');
+  assert('/work/trac-validator/ has whitelist + monitor copy', /Issue #8/.test(bodyA ?? '') && /testnet\.creativegrace\.tech\/trac\//.test(bodyA ?? ''));
+
+  const resp2 = await page.goto(BASE + '/work/flop-testnet/', { waitUntil: 'domcontentloaded' });
+  assert('/work/flop-testnet/ returns 200', resp2?.status() === 200, String(resp2?.status()));
+  const h1b = await page.textContent('h1');
+  assert('/work/flop-testnet/ renders title', /FLOP Testnet Fleet/.test(h1b ?? ''), h1b);
+  const bodyB = await page.textContent('body');
+  assert('/work/flop-testnet/ has fleet monitor copy', /testnet\.creativegrace\.tech\/flop\//.test(bodyB ?? ''));
+  assert(
+    'no internal bot script names leak',
+    !/Scout|Faucet Sniper|Voucher Spender|Gateway Enrollment/.test((bodyA ?? '') + (bodyB ?? '')),
+  );
+
+  // Legacy combined slug redirects client-side (meta refresh + JS replace).
+  await page.goto(BASE + '/work/trac-flop-testnet/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(700);
+  assert('/work/trac-flop-testnet/ redirects to trac-validator', page.url().includes('/work/trac-validator/'), page.url());
+  await page.goto(BASE + '/work/trac-flop-testnet', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(700);
+  assert('bare /work/trac-flop-testnet redirects too', page.url().includes('/work/trac-validator/'), page.url());
+
+  assert(
+    'dist/_redirects ships both 301 rules',
+    existsSync(join(ROOT, 'dist/_redirects')) &&
+      readFileSync(join(ROOT, 'dist/_redirects'), 'utf8').includes('/work/trac-flop-testnet /work/trac-validator/ 301') &&
+      readFileSync(join(ROOT, 'dist/_redirects'), 'utf8').includes('/work/trac-flop-testnet/ /work/trac-validator/ 301'),
+  );
+}
+
 // ---------- 14. llms.txt ----------
 console.log('== llms.txt ==');
 const llms = await fetch(`${BASE}/llms.txt`);
@@ -912,7 +1057,7 @@ for (const sub of ['cgtrivia.creativegrace.tech', 'jury.creativegrace.tech', 'ha
 for (const soc of ['github.com/DrDanielGrace', 'linkedin.com/in/danielayobamidelegrace', 'x.com/DrDanielGrace', 'x.com/aytosin2', 'youtube.com/@drdanielgrace', 'medium.com/@DrDanielGrace']) {
   assert(`llms.txt contains ${soc}`, llmsText.includes(soc));
 }
-for (const proof of ['79,300', '170', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
+for (const proof of ['79,300', '150+', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
   assert(`llms.txt proof point "${proof}"`, llmsText.includes(proof));
 }
 assert('llms.txt has no secret patterns', !/sk-[a-zA-Z0-9]{8,}|api[_-]?key|password|bearer\s+[a-z0-9]/i.test(llmsText));

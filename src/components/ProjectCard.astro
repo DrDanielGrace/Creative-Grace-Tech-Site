@@ -1,5 +1,5 @@
 ---
-import { categoryLabel, statusChip, type Project } from '../lib/data';
+import { categoryLabel, isProbedService, statusChip, type Project } from '../lib/data';
 
 interface Props {
   project: Project;
@@ -7,6 +7,7 @@ interface Props {
 
 const { project: p } = Astro.props;
 const chip = statusChip(p.status);
+const probed = isProbedService(p.serviceId);
 ---
 
 <a
@@ -43,7 +44,11 @@ const chip = statusChip(p.status);
   )}
   <span class="card-top">
     <h3 class="card-title">{p.title}</h3>
-    <span class:list={['chip', chip.cls]}>{chip.label}</span>
+    <span
+      class:list={['chip', chip.cls]}
+      data-telemetry-service={p.serviceId}
+      data-probed={p.serviceId ? (probed ? 'true' : 'false') : undefined}
+    >{chip.label}</span>
   </span>
   <p class="card-tagline">{p.tagline}</p>
   <ul class="card-metrics">

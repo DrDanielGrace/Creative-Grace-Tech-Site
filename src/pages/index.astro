@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import TelemetryStrip from '../components/TelemetryStrip.astro';
+import CategoryBrowse from '../components/CategoryBrowse.astro';
 import AerospaceLab from '../components/AerospaceLab.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import Studios from '../components/Studios.astro';
@@ -15,9 +15,9 @@ import Writing from '../components/Writing.astro';
   description="Creative Grace is a small two-person software company in Lagos working toward aerospace software built in Africa: live products in production, Qt C++ patches, Apple Metal GPU solvers, and offline-first flight tools."
 >
   <Hero />
-  <section class="section" id="systems" aria-label="Live products in production">
+  <section class="section" id="categories" aria-label="Browse projects by category">
     <div class="container" data-reveal>
-      <TelemetryStrip />
+      <CategoryBrowse />
     </div>
   </section>
   <section class="section" id="lab" aria-label="Interactive aviation and orbital lab">

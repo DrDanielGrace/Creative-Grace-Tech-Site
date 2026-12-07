@@ -30,7 +30,7 @@ Location: Lagos, Nigeria (6.52°N, 3.38°E · WAT / UTC+1)
 ## Infrastructure (secondary)
 
 - https://testnet.creativegrace.tech - Trac validator & FLOP testnet fleet monitors (status: /trac/status.json)
-- https://poa.creativegrace.tech - PoA 170-bot fleet console (backend: Docker · dashboard :8081)
+- https://poa.creativegrace.tech - PoA multi-agent fleet console (backend: Docker · dashboard :8081)
 
 ## Engineering Proof Points
 
@@ -45,7 +45,8 @@ Location: Lagos, Nigeria (6.52°N, 3.38°E · WAT / UTC+1)
 - Open Grammarly: zero-cloud Chrome MV3 grammar checker via Harper WASM (github.com/DrDanielGrace/open-grammarly)
 - Promise Grace: lab-notebook portfolio at drdanielgrace.github.io/promise-grace/
 - Creative Grace Studios: UE5 cinematics, archviz (Rhino3D → Datasmith → Twinmotion), indie game builds
-- PoA fleet + Trac validator (secondary): 170 autonomous bots across 3 clouds, WAL-journaled async solver; whitelisted Trac validator (Issue #8)
+- PoA multi-agent fleet (secondary): 150+ agents across multi-cloud infrastructure, WAL-journaled async solver, live telemetry console
+- Trac validator + FLOP testnet fleet (secondary): whitelisted Trac validator (GitHub Issue #8) with auto-compounding RESET rewards; multi-agent FLOP fleet, both with 30s live monitors
 
 ## Aviation & AI Evaluation Credentials
 

@@ -6,9 +6,9 @@
  * Results are cached at the edge for 60s so visitors never hit the
  * VPS directly (no CORS issues, no traffic amplification).
  *
- * Probe list is derived from src/data/services.json — the single
+ * Probe list is derived from src/data/services.json - the single
  * source of truth. Services with `probeInEdge: false` (e.g. `poa`,
- * whose stats payload is ~247KB) are returned as `static` and never
+ * whose stats payload is heavy) are returned as `static` and never
  * fetched.
  */
 import servicesJson from '../../src/data/services.json';

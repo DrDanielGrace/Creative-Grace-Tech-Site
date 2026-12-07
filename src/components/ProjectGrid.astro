@@ -186,4 +186,59 @@ const rest = projects.length - flagshipCount;
     applyFilter(false);
   }
   document.addEventListener('astro:page-load', initProjectFilters);
+
+  // Live telemetry badges on probed project cards. Same /api/telemetry
+  // payload + 60s sessionStorage cache as TelemetryStrip; on preview/404
+  // the static '● Live' chips stay untouched (graceful fallback).
+  function initCardTelemetry() {
+    type SvcStatus = { status: 'live' | 'degraded' | 'static'; latencyMs?: number; detail?: string };
+    const chips = Array.from(
+      document.querySelectorAll<HTMLElement>('.project-card .chip[data-probed="true"]'),
+    );
+    if (chips.length === 0) return;
+
+    const apply = (data: { services: Record<string, SvcStatus> }) => {
+      chips.forEach((chip) => {
+        const svc = data.services?.[chip.dataset.telemetryService ?? ''];
+        if (!svc) return;
+        if (svc.status === 'live') {
+          chip.classList.add('live');
+          chip.classList.remove('oss');
+          chip.textContent = `● Live · ${svc.latencyMs ?? '-'}ms`;
+        } else if (svc.status === 'degraded') {
+          chip.classList.remove('live');
+          chip.classList.add('oss');
+          chip.textContent = '▲ Degraded';
+        }
+        // 'static': keep the plain ● Live chip
+      });
+    };
+
+    const CACHE_KEY = 'cg-telemetry-v1';
+    let cached: { services: Record<string, SvcStatus> } | null = null;
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const { savedAt, data } = JSON.parse(raw) as { savedAt: number; data: { services: Record<string, SvcStatus> } };
+        if (data && Date.now() - savedAt <= 60_000) cached = data;
+      }
+    } catch {}
+    if (cached) apply(cached);
+
+    fetch('/api/telemetry', { headers: { accept: 'application/json' } })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data: { services: Record<string, SvcStatus> }) => {
+        apply(data);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data }));
+        } catch {}
+      })
+      .catch(() => {
+        // No edge function (static preview / offline): chips keep ● Live.
+      });
+  }
+  document.addEventListener('astro:page-load', initCardTelemetry);
 </script>
