@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { CATEGORIES, profile, projects, services } from '../lib/data';
+import { CATEGORIES, profile, projects, services, UNIVERSE_GROUPS } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const registry = {
@@ -47,6 +47,15 @@ export const GET: APIRoute = () => {
         order: s.order,
       })),
     ],
+    universeGroups: UNIVERSE_GROUPS.map((g) => ({
+      id: g.id,
+      label: g.label,
+      items: g.items.map((i) => ({
+        name: i.name,
+        url: i.url.startsWith('http') ? i.url : `https://creativegrace.tech${i.url}`,
+        external: i.external,
+      })),
+    })),
     categories: CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
       const inCat = projects.filter((p) => p.categories.includes(c.id));
       return {

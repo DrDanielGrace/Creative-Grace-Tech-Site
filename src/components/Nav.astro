@@ -1,8 +1,6 @@
 ---
-import { stripServices } from '../lib/data';
+import { UNIVERSE_GROUPS } from '../lib/data';
 import BrandMark from './BrandMark.astro';
-
-const apps = stripServices;
 ---
 
 <header class="site-nav">
@@ -62,22 +60,28 @@ const apps = stripServices;
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        <div class="universe-menu" id="universe-menu" hidden>
-          <span class="universe-head mono">Creative Grace Universe</span>
+        <div class="universe-menu" id="universe-menu" role="menu" hidden>
           <a class="universe-item is-current" href="/">
             <span class="u-name">Creative Grace Hub</span>
             <span class="u-meta">creativegrace.tech · Current</span>
           </a>
-          {apps.map((s) => (
-            <a class="universe-item" href={s.url} target="_blank" rel="noopener">
-              <span class="u-name">{s.name} <span class="u-ext">↗</span></span>
-              <span class="u-meta">{s.subdomain}</span>
-            </a>
+          {UNIVERSE_GROUPS.map((g) => (
+            <div class="universe-group" role="group" aria-label={g.label}>
+              <span class="universe-group-head mono">{g.label}</span>
+              {g.items.map((item) => (
+                <a
+                  class="universe-item"
+                  href={item.url}
+                  {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}
+                >
+                  <span class="u-name">
+                    {item.name} {item.external && <span class="u-ext">↗</span>}
+                  </span>
+                  <span class="u-meta">{item.meta}</span>
+                </a>
+              ))}
+            </div>
           ))}
-          <div class="universe-foot">
-            <a href="/systems">All Systems &amp; Telemetry →</a>
-            <a href="/registry.json">Registry JSON</a>
-          </div>
         </div>
       </div>
       <button class="cmd-trigger" type="button" data-open-palette aria-haspopup="dialog" aria-label="Open command palette">
@@ -126,8 +130,19 @@ const apps = stripServices;
     <a href="/grants">Quick Pitch</a>
     <a href="/contact">Contact</a>
     <div class="drawer-universe">
-      <span class="drawer-universe-label mono">Universe</span>
-      <a href="https://hackathon.creativegrace.tech" target="_blank" rel="noopener">Hackathon Hub ↗</a>
+      {UNIVERSE_GROUPS.map((g) => (
+        <div class="drawer-universe-group">
+          <span class="drawer-universe-label mono">{g.label}</span>
+          {g.items.map((item) => (
+            <a
+              href={item.url}
+              {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {item.name} {item.external ? '↗' : ''}
+            </a>
+          ))}
+        </div>
+      ))}
     </div>
   </div>
 </header>
@@ -198,7 +213,29 @@ const apps = stripServices;
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       toggle.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
-      if (open) cgCloseDrawer();
+      if (open) {
+        cgCloseDrawer();
+        menu.querySelector<HTMLElement>('a')?.focus();
+      }
+    });
+    menu.addEventListener('keydown', (e) => {
+      const links = Array.from(menu.querySelectorAll<HTMLElement>('a'));
+      const idx = links.indexOf(document.activeElement as HTMLElement);
+      let next = -1;
+      if (e.key === 'ArrowDown') next = (idx + 1) % links.length;
+      else if (e.key === 'ArrowUp') next = (idx - 1 + links.length) % links.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = links.length - 1;
+      else if (e.key === 'Escape') {
+        e.preventDefault();
+        cgCloseUniverse();
+        toggle.focus();
+        return;
+      }
+      if (next >= 0) {
+        e.preventDefault();
+        links[next]?.focus();
+      }
     });
   }
 

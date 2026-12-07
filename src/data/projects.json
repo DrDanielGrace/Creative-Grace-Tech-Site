@@ -35,7 +35,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244\u00b0N, 3.3792\u00b0E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3\u00b0  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3\u00b0  SSW  4m 07s",
+        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244°N, 3.3792°E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3°  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3°  SSW  4m 07s",
         "src": null,
         "alt": null,
         "videoId": null
@@ -52,53 +52,60 @@
       ]
     },
     {
-      "slug": "live-flight-tracker",
-      "title": "Live Flight Tracker (CS50P)",
-      "tagline": "Real-time ADS-B flight tracking in Python - OpenSky + Nominatim. Harvard CS50P final project.",
+      "slug": "concordium-trusted-agents",
+      "title": "Concordium Trusted Agents (CG Research Evidence Agent)",
+      "tagline": "On-chain CIS-8004 verified research agent with HTTP 402 x402 CCD micropayments and a tamper-evident EU AI Act hash-chained audit log.",
       "categories": [
-        "aerospace"
+        "hackathons",
+        "ai-agents",
+        "blockchain"
       ],
       "tier": "flagship",
-      "status": "open-source",
+      "status": "live",
       "year": 2026,
       "stack": [
-        "Python",
-        "OpenSky ADS-B",
-        "Nominatim",
-        "CS50P"
+        "TypeScript",
+        "Concordium Testnet",
+        "CIS-8004",
+        "x402 (HTTP 402)",
+        "SQLite",
+        "SHA-256 Hash Chain"
       ],
       "metrics": [
-        "Live ADS-B data",
-        "Geocoded lookups",
-        "YouTube demo",
-        "GitHub Pages demo"
+        "CIS-8004 verified",
+        "x402 CCD payments",
+        "EU AI Act audit log",
+        "Live on Testnet"
       ],
       "grantRelevance": [
-        "aerospace"
+        "ai-grants",
+        "hackathons",
+        "systems"
       ],
       "links": {
-        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
-        "live": null,
-        "demo": "https://drdanielgrace.github.io/projects/flight-tracker.html",
-        "video": "https://youtu.be/PTuW3GHoPZ4"
+        "github": null,
+        "live": "https://hackathon.creativegrace.tech/concordium",
+        "demo": null,
+        "video": null
       },
       "media": {
-        "type": "youtube",
-        "preview": null,
+        "type": "terminal",
+        "preview": "$ curl -i hackathon.creativegrace.tech/concordium/api/research\nHTTP/1.1 402 Payment Required  (x402 · CCD micropayment)\n[cis-8004] agent identity verified on Concordium Testnet\n[audit]    hash-chain entry #148 anchored -> sha256:9c4e...7b2a\n[status]   EU AI Act compliance trail ready",
         "src": null,
         "alt": null,
-        "videoId": "PTuW3GHoPZ4"
+        "videoId": null
       },
       "caseStudy": {
-        "problem": "CS50P's final project brief: build something real. Creative Grace chose live aviation - pulling actual ADS-B positions and turning raw ICAO24 hex codes into readable flight information.",
-        "architecture": "Python CLI querying the OpenSky Network state vectors, resolving origin/destination guesses via Nominatim reverse geocoding, with distance/bearing math and a browser-based simulated demo (because OpenSky is CORS-blocked from GitHub Pages).",
-        "proof": "Working tracker with a public interactive demo and a narrated YouTube walkthrough on @drdanielgrace."
+        "problem": "Autonomous research agents can fabricate citations, spend budgets without accountability, and leave no verifiable record of what they did. Frameworks like the EU AI Act expect traceable, tamper-evident decision trails rather than ephemeral chat logs.",
+        "architecture": "The CG Research Evidence Agent pairs on-chain CIS-8004 agent verification on Concordium Testnet with HTTP 402 (x402) CCD micropayment gating per request. Every research step appends to a tamper-evident SHA-256 hash chain anchored on Concordium Testnet and surfaced in the live Concordium Trust Console.",
+        "proof": "Live console at hackathon.creativegrace.tech/concordium displaying verified CIS-8004 agent identity, x402 CCD payment flow, and hash-chained EU AI Act audit entries anchored on Concordium Testnet."
       },
       "highlights": [
-        "Real OpenSky ADS-B state vectors, not canned data",
-        "CORS-aware: shipped a browser demo that simulates the feed",
-        "CS50P final project - documented end to end on YouTube"
-      ]
+        "On-chain CIS-8004 agent identity verification on Concordium Testnet",
+        "HTTP 402 (x402) CCD micropayment gate per research request",
+        "Tamper-evident EU AI Act hash-chained audit log anchored on-chain"
+      ],
+      "serviceId": "hackathon"
     },
     {
       "slug": "drone-mission-planner",
@@ -238,7 +245,7 @@
       "media": {
         "type": "image",
         "lightArt": true,
-        "caption": "cgtrivia.creativegrace.tech \u00b7 live in production",
+        "caption": "cgtrivia.creativegrace.tech · live in production",
         "preview": null,
         "src": "/images/cg-trivia-og.png",
         "alt": "CG Trivia - head-to-head trivia duels with automated prize payouts",
@@ -307,6 +314,55 @@
       "serviceId": "jury"
     },
     {
+      "slug": "live-flight-tracker",
+      "title": "Live Flight Tracker (CS50P)",
+      "tagline": "Real-time ADS-B flight tracking in Python - OpenSky + Nominatim. Harvard CS50P final project.",
+      "categories": [
+        "aerospace"
+      ],
+      "tier": "standard",
+      "status": "open-source",
+      "year": 2026,
+      "stack": [
+        "Python",
+        "OpenSky ADS-B",
+        "Nominatim",
+        "CS50P"
+      ],
+      "metrics": [
+        "Live ADS-B data",
+        "Geocoded lookups",
+        "YouTube demo",
+        "GitHub Pages demo"
+      ],
+      "grantRelevance": [
+        "aerospace"
+      ],
+      "links": {
+        "github": "https://github.com/DrDanielGrace/My-Flight-Software-Engineering-Learning",
+        "live": null,
+        "demo": "https://drdanielgrace.github.io/projects/flight-tracker.html",
+        "video": "https://youtu.be/PTuW3GHoPZ4"
+      },
+      "media": {
+        "type": "youtube",
+        "preview": null,
+        "src": null,
+        "alt": null,
+        "videoId": "PTuW3GHoPZ4"
+      },
+      "caseStudy": {
+        "problem": "CS50P's final project brief: build something real. Creative Grace chose live aviation - pulling actual ADS-B positions and turning raw ICAO24 hex codes into readable flight information.",
+        "architecture": "Python CLI querying the OpenSky Network state vectors, resolving origin/destination guesses via Nominatim reverse geocoding, with distance/bearing math and a browser-based simulated demo (because OpenSky is CORS-blocked from GitHub Pages).",
+        "proof": "Working tracker with a public interactive demo and a narrated YouTube walkthrough on @drdanielgrace."
+      },
+      "highlights": [
+        "Real OpenSky ADS-B state vectors, not canned data",
+        "CORS-aware: shipped a browser demo that simulates the feed",
+        "CS50P final project - documented end to end on YouTube"
+      ]
+    },
+    {
       "slug": "chessmaster-ai",
       "title": "Chessmaster AI 2.0",
       "tagline": "Local-first chess coach - React/TS + native ARM64 Stockfish 19 UCI sidecar + Chrome MV3 anti-cheat guardrails.",
@@ -349,7 +405,7 @@
       "caseStudy": {
         "problem": "Browser chess engines run WASM Stockfish under Chrome MV3's thread limits, and most 'coaches' are thin wrappers. Chessmaster AI 2.0 is a local-first coach with a real engine - and guardrails that make it a study tool, not a cheating tool.",
         "architecture": "React/Vite/TypeScript board with chess.js rules, a Node UCI bridge to a native ARM64 Stockfish 19 sidecar (deliberately sidestepping MV3 WASM constraints), PGN import with mistake classification, and grounded UK-English tactic explanations. The Chrome MV3 shell enforces strict no-live-assistance guardrails; 4 automated test suites cover rules, review, and extension behavior.",
-        "proof": "Complete phases 1\u20135 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
+        "proof": "Complete phases 1–5 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
       },
       "highlights": [
         "Native Stockfish 19 sidecar beats WASM thread limits",
@@ -478,7 +534,7 @@
       ],
       "metrics": [
         "UE5 cinematics",
-        "Rhino\u2192Datasmith\u2192Twinmotion",
+        "Rhino→Datasmith→Twinmotion",
         "Helicopter game WIP",
         "Calligraphy wordmark"
       ],
@@ -504,14 +560,14 @@
         "proof": "Golden-hour canyon render, two WIP build videos, and a hand-animated brand identity - see the Studios section."
       },
       "highlights": [
-        "Rhino3D \u2192 Datasmith \u2192 Twinmotion archviz pipeline",
+        "Rhino3D → Datasmith → Twinmotion archviz pipeline",
         "UE5 volumetric lighting & cinematic environments",
         "Two dev-log builds published on YouTube"
       ]
     },
     {
       "slug": "delphi-evidence-agent",
-      "title": "Delphi Evidence Mining Agent & Hackathon Hub",
+      "title": "Delphi Evidence Mining Agent & Hackathon Command Center",
       "tagline": "Autonomous primary-source evidence miner built for Gensyn's Delphi Agent Arena ($7,250 prize pool) - plus a live hackathon hub.",
       "categories": [
         "hackathons",
@@ -546,7 +602,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept \u00b7 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online \u00b7 hub :3847",
+        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online · hub :3847",
         "src": null,
         "alt": null,
         "videoId": null
@@ -652,7 +708,7 @@
       "media": {
         "type": "image",
         "fit": "contain",
-        "caption": "poa.creativegrace.tech \u00b7 multi-agent fleet console",
+        "caption": "poa.creativegrace.tech · multi-agent fleet console",
         "preview": null,
         "src": "/images/poa-logo.svg",
         "alt": "Proof of Agent - Creative Grace fleet console logo",

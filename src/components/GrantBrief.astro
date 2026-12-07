@@ -122,15 +122,27 @@ import GrantPanels from './GrantPanels.astro';
         });
   }
 
+  function flashCopied(btn: HTMLButtonElement, text = 'Copied ✓') {
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent ?? '';
+    if (btn.dataset.copyTimer) window.clearTimeout(Number(btn.dataset.copyTimer));
+    btn.classList.add('is-copied');
+    btn.textContent = text;
+    btn.dataset.copyTimer = String(
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.textContent = btn.dataset.origLabel ?? '';
+        delete btn.dataset.copyTimer;
+      }, 1800),
+    );
+  }
+
   function initCopyBio() {
     document.querySelectorAll<HTMLButtonElement>('[data-copy-bio]').forEach((btn) => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = '1';
-      const label = btn.textContent ?? 'Copy Bio';
       btn.addEventListener('click', async () => {
         await copyText(btn.dataset.bio ?? '');
-        btn.textContent = 'Copied ✓';
-        setTimeout(() => { btn.textContent = label; }, 1600);
+        flashCopied(btn);
       });
     });
   }
@@ -139,14 +151,12 @@ import GrantPanels from './GrantPanels.astro';
     document.querySelectorAll<HTMLButtonElement>('[data-copy-intro]').forEach((btn) => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = '1';
-      const label = btn.textContent ?? 'Copy Custom Intro';
       btn.addEventListener('click', async () => {
         const container = btn.closest('[data-grant-tabs]') as HTMLElement | null;
         const active = container?.querySelector<HTMLElement>('[data-grant-panel]:not([hidden])');
         const intro = active?.dataset.intro ?? '';
         await copyText(intro);
-        btn.textContent = 'Copied ✓';
-        setTimeout(() => { btn.textContent = label; }, 1600);
+        flashCopied(btn);
       });
     });
   }
@@ -155,14 +165,12 @@ import GrantPanels from './GrantPanels.astro';
     document.querySelectorAll<HTMLButtonElement>('[data-copy-share-link]').forEach((btn) => {
       if (btn.dataset.bound) return;
       btn.dataset.bound = '1';
-      const label = btn.textContent ?? 'Copy share link';
       btn.addEventListener('click', async () => {
         const container = btn.closest('[data-grant-tabs]') as HTMLElement | null;
         const track = container?.dataset.activeTrack ?? 'ai-grants';
         const url = `${location.origin}/grants?track=${track}`;
         await copyText(url);
-        btn.textContent = 'Link copied ✓';
-        setTimeout(() => { btn.textContent = label; }, 1600);
+        flashCopied(btn, 'Link copied ✓');
       });
     });
   }

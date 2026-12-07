@@ -11,36 +11,54 @@ export const CATEGORIES = [
     label: 'Aerospace',
     description:
       'Offline orbital predictors, live ADS-B flight tracking, and drone mission planning.',
+    hubLabel: 'Flight Lab ↓',
+    hubUrl: '#lab',
+    hubExternal: false,
   },
   {
     id: 'systems',
     label: 'Systems',
     description:
       'Upstream C++ crash fixes, local-first engines, and zero-cloud developer tools.',
+    hubLabel: 'GitHub ↗',
+    hubUrl: 'https://github.com/DrDanielGrace',
+    hubExternal: true,
   },
   {
     id: 'ai-agents',
     label: 'AI & Agents',
     description:
       'Deterministic review APIs, agent guardrails, and autonomous workflows.',
+    hubLabel: 'jury.creativegrace.tech ↗',
+    hubUrl: 'https://jury.creativegrace.tech',
+    hubExternal: true,
   },
   {
     id: 'blockchain',
     label: 'Blockchain',
     description:
       'Multi-agent orchestration, whitelisted testnet validators, GPU hashing, and live games.',
+    hubLabel: 'testnet.creativegrace.tech ↗',
+    hubUrl: 'https://testnet.creativegrace.tech',
+    hubExternal: true,
   },
   {
     id: 'hackathons',
     label: 'Hackathons',
     description:
-      'Autonomous evidence mining, rapid competition builds, and live hackathon hubs.',
+      'Concordium Trusted Agents, autonomous evidence mining, and live hackathon consoles.',
+    hubLabel: 'hackathon.creativegrace.tech ↗',
+    hubUrl: 'https://hackathon.creativegrace.tech',
+    hubExternal: true,
   },
   {
     id: '3d-web',
     label: '3D & Web',
     description:
       'Unreal Engine 5 cinematics, archviz pipelines, and handcrafted web portfolios.',
+    hubLabel: 'Studios ↓',
+    hubUrl: '#studios',
+    hubExternal: false,
   },
 ] as const;
 
@@ -184,6 +202,56 @@ export type GrantTrackId = keyof Profile['grantTracks'];
 
 export const flagshipProjects = projects.filter((p) => p.tier === 'flagship');
 export const stripServices = services.filter((s) => s.featuredInStrip);
+
+export interface UniverseItem {
+  name: string;
+  url: string;
+  meta: string;
+  external: boolean;
+}
+export interface UniverseGroup {
+  id: string;
+  label: string;
+  items: UniverseItem[];
+}
+
+export const UNIVERSE_GROUPS: UniverseGroup[] = [
+  {
+    id: 'live-products',
+    label: 'Live Products',
+    items: [
+      { name: 'CG Trivia', url: 'https://cgtrivia.creativegrace.tech', meta: 'cgtrivia.creativegrace.tech', external: true },
+      { name: 'Covenant Jury Guide', url: 'https://jury.creativegrace.tech', meta: 'jury.creativegrace.tech', external: true },
+    ],
+  },
+  {
+    id: 'hackathon-consoles',
+    label: 'Hackathon Consoles',
+    items: [
+      { name: 'Hackathon Command Center', url: 'https://hackathon.creativegrace.tech', meta: 'hackathon.creativegrace.tech', external: true },
+      { name: 'Concordium Trust Console', url: 'https://hackathon.creativegrace.tech/concordium', meta: 'hackathon.creativegrace.tech/concordium', external: true },
+      { name: 'Delphi Evidence Arena', url: 'https://hackathon.creativegrace.tech/delphi', meta: 'hackathon.creativegrace.tech/delphi', external: true },
+    ],
+  },
+  {
+    id: 'network-monitors',
+    label: 'Network Monitors',
+    items: [
+      { name: 'Testnet Hub', url: 'https://testnet.creativegrace.tech', meta: 'testnet.creativegrace.tech', external: true },
+      { name: 'PoA Fleet Console', url: 'https://poa.creativegrace.tech', meta: 'poa.creativegrace.tech', external: true },
+    ],
+  },
+  {
+    id: 'company-index',
+    label: 'Company & Index',
+    items: [
+      { name: 'Systems Directory', url: '/systems', meta: '/systems', external: false },
+      { name: '60-Sec Quick Pitch', url: '/grants', meta: '/grants', external: false },
+      { name: 'Contact Studio', url: '/contact', meta: '/contact', external: false },
+      { name: 'Registry JSON', url: '/registry.json', meta: '/registry.json', external: false },
+    ],
+  },
+];
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);

@@ -4,31 +4,32 @@ import { profile } from '../lib/data';
 
 const email = profile.email;
 const s = profile.socials;
+const [daniel, promise] = profile.team;
 
 const topics = [
   {
-    id: 'grant',
-    label: 'Grant / Fellowship',
-    subject: 'Grant / Fellowship - Creative Grace',
-    body: 'Hi Creative Grace team,\n\nI am reaching out about a grant or fellowship opportunity and would like to discuss your work. Your portfolio showed the CG Trivia platform (79,300+ matches), the Covenant Jury Guide API, and the Qt 6.12 C++ fixes.\n\nA few questions:\n\n1. \n\nThanks,',
+    id: 'engineering',
+    label: 'Engineering & Aerospace',
+    subject: 'Engineering & Aerospace Inquiry | Creative Grace',
+    note: 'Share the system scope, technical constraints, target timeline, or relevant repo links.',
   },
   {
-    id: 'hackathon',
-    label: 'Hackathon / Team',
-    subject: 'Hackathon / Team - teaming up with Creative Grace',
-    body: 'Hi Creative Grace team,\n\nI am putting together a hackathon team and your autonomous-agent + Playwright evidence-mining work caught my eye. Would your team be open to teaming up?\n\nDetails:\n- Team:\n- Track:\n- Timeline:\n\nThanks,',
+    id: 'ai-hackathons',
+    label: 'AI & Hackathons',
+    subject: 'AI Systems & Hackathon Inquiry | Creative Grace',
+    note: 'Share the hackathon, agent workflow, evaluation scope, or integration details.',
   },
   {
-    id: 'aerospace',
-    label: 'Aerospace / Systems',
-    subject: 'Aerospace / Systems Engineering - SkyPass & flight software',
-    body: 'Hi Creative Grace team,\n\nI saw your SkyPass satellite-pass predictor and your flight-dispatch training background. I would like to discuss an aerospace software opportunity with your team.\n\nSpecifically:\n\nThanks,',
+    id: 'grants',
+    label: 'Grants & Partnerships',
+    subject: 'Grants & Partnerships | Creative Grace',
+    note: 'Share the program, fellowship, or partnership goals. You can also review our 60-second Quick Pitch first.',
   },
   {
-    id: 'studio',
-    label: 'CG 3D Studio',
-    subject: 'Creative Grace Studios - 3D / archviz collaboration',
-    body: 'Hi Creative Grace,\n\nI saw the Creative Grace Studios Unreal Engine 5 showcases and would like to discuss a 3D / archviz collaboration:\n\n- Project:\n- Scope:\n- Timeline:\n\nThanks,',
+    id: 'studios',
+    label: '3D Studios',
+    subject: 'Creative Grace Studios (3D / Visualization) | Creative Grace',
+    note: 'Share the scene, archviz brief, game asset scope, or delivery timeline.',
   },
 ];
 
@@ -44,44 +45,73 @@ const socialLinks = [
 
 <BaseLayout
   title="Contact · Creative Grace"
-  description="Reach the Creative Grace team for grants, hackathons, aerospace systems, and studio collaborations. Lagos, Nigeria · WAT/UTC+1."
+  description="Reach the Creative Grace studio for engineering, AI systems, grants, and hackathon work. Lagos, Nigeria · WAT/UTC+1."
 >
   <section class="section">
     <div class="container">
-      <span class="eyebrow">Contact</span>
-      <h1 class="page-title" style="margin: var(--space-2) 0 var(--space-3);">Open a channel.</h1>
+      <span class="eyebrow">Contact · Creative Grace Studio</span>
+      <h1 class="page-title" style="margin: var(--space-2) 0 var(--space-3);">Work with Creative Grace.</h1>
       <p style="color: var(--text-secondary); max-width: 62ch; margin: 0;">
-        Fastest route is email: we reply within a day on most topics. Copy the address,
-        or pick a topic below and the builder drafts the message for you.
+        We are a two-person engineering studio in Lagos, Nigeria working across AI systems,
+        aerospace software, low-level systems, hackathons, and 3D studios.
+        <a href="/grants">Need the 60-second brief first? Open Quick Pitch →</a>
       </p>
     </div>
   </section>
 
-  <section class="section" aria-label="Email and inquiry builder">
+  <section class="section" aria-label="Studio headquarters and inquiry">
     <div class="container">
       <div class="contact-grid" data-reveal>
-        <div class="contact-card">
-          <span class="eyebrow">Direct email</span>
-          <h3>One inbox, real replies.</h3>
-          <p>Grants, hackathons, aerospace systems, studio work: it all lands in the same inbox.</p>
+        <div class="contact-card studio-hq-card">
+          <span class="eyebrow">Lagos Headquarters &amp; Direct Inbox</span>
+          <div class="hq-meta">
+            <span class="chip">Lagos, Nigeria · 6.52°N, 3.38°E</span>
+            <span class="chip">WAT (UTC+1)</span>
+            <span class="chip">Typical reply: under 24 hours</span>
+          </div>
           <div class="email-line">
             <span id="contact-email">{email}</span>
             <button class="btn btn-primary" type="button" data-copy-email>Copy Email</button>
+            <a class="btn btn-ghost" href={`mailto:${email}`}>Email ↗</a>
           </div>
-          <span class="tz-note">Lagos, Nigeria · WAT / UTC+1 · typically replies within 24h</span>
+          <div class="contact-leaders">
+            <div class="leader">
+              <span class="leader-name">{daniel.name}</span>
+              <span class="leader-role">{daniel.role} · {daniel.focus}</span>
+              <span class="leader-links">
+                {daniel.links.map((l) => (
+                  <a href={l.url} target="_blank" rel="me noopener">{l.label} ↗</a>
+                ))}
+              </span>
+            </div>
+            <div class="leader">
+              <span class="leader-name">{promise.name}</span>
+              <span class="leader-role">{promise.role} · {promise.focus}</span>
+              <span class="leader-links">
+                {promise.links.map((l) => (
+                  <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>
+                ))}
+              </span>
+            </div>
+          </div>
+          <a class="hq-pitch-link" href="/grants">60-Second Quick Pitch →</a>
         </div>
 
-        <div class="contact-card">
-          <span class="eyebrow">Inquiry builder</span>
-          <h3>Pick a topic, get a ready-made draft.</h3>
-          <div class="topic-pills" role="group" aria-label="Inquiry topics">
+        <div class="contact-card inquiry-card">
+          <span class="eyebrow">Start a conversation</span>
+          <h3>Select an inquiry category.</h3>
+          <p>
+            Pick the track that fits best. It sets a clear subject line for your email
+            client so you can write directly in your own words.
+          </p>
+          <div class="topic-pills" role="group" aria-label="Inquiry categories">
             {topics.map((t, i) => (
               <button
                 class="pill"
                 type="button"
                 data-topic={t.id}
                 data-subject={t.subject}
-                data-body={t.body}
+                data-note={t.note}
                 aria-pressed={i === 0 ? 'true' : 'false'}
               >
                 {t.label}
@@ -90,11 +120,11 @@ const socialLinks = [
           </div>
           <div class="inquiry-preview">
             <p class="ip-subject" id="inquiry-subject"></p>
-            <pre class="ip-body" id="inquiry-body"></pre>
+            <p class="ip-note" id="inquiry-note"></p>
           </div>
           <div class="contact-actions">
-            <a class="btn btn-primary" id="inquiry-mailto" href="#">Open in Email App →</a>
-            <button class="btn btn-ghost" type="button" id="inquiry-copy">Copy Template</button>
+            <a class="btn btn-primary" id="inquiry-mailto" href="#">Open Email App →</a>
+            <button class="btn btn-ghost" type="button" id="inquiry-copy">Copy Subject</button>
           </div>
         </div>
       </div>
@@ -129,8 +159,15 @@ const socialLinks = [
   <script is:inline define:vars={{ email }}>
     function cgCopy(text, btn, label) {
       const done = () => {
+        if (!btn.dataset.origLabel) btn.dataset.origLabel = label;
+        if (btn.dataset.copyTimer) clearTimeout(Number(btn.dataset.copyTimer));
+        btn.classList.add('is-copied');
         btn.textContent = 'Copied ✓';
-        setTimeout(() => { btn.textContent = label; }, 1600);
+        btn.dataset.copyTimer = String(setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.textContent = btn.dataset.origLabel;
+          delete btn.dataset.copyTimer;
+        }, 1800));
       };
       const fallback = () => {
         const ta = document.createElement('textarea');
@@ -157,19 +194,17 @@ const socialLinks = [
 
       const pills = document.querySelectorAll('.topic-pills [data-topic]');
       const subj = document.getElementById('inquiry-subject');
-      const bodyEl = document.getElementById('inquiry-body');
+      const noteEl = document.getElementById('inquiry-note');
       const mailto = document.getElementById('inquiry-mailto');
       const copyTpl = document.getElementById('inquiry-copy');
-      if (!pills.length || !subj || !bodyEl || !mailto) return;
+      if (!pills.length || !subj || !noteEl || !mailto) return;
 
       let activeSubject = '';
-      let activeBody = '';
       function render(btn) {
         activeSubject = btn.dataset.subject || '';
-        activeBody = btn.dataset.body || '';
         subj.textContent = 'Subject: ' + activeSubject;
-        bodyEl.textContent = activeBody;
-        mailto.href = 'mailto:' + email + '?subject=' + encodeURIComponent(activeSubject) + '&body=' + encodeURIComponent(activeBody);
+        noteEl.textContent = btn.dataset.note || '';
+        mailto.href = 'mailto:' + email + '?subject=' + encodeURIComponent(activeSubject);
       }
       function select(btn) {
         pills.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
@@ -185,7 +220,7 @@ const socialLinks = [
       if (copyTpl && !copyTpl.dataset.bound) {
         copyTpl.dataset.bound = '1';
         copyTpl.addEventListener('click', () =>
-          cgCopy('Subject: ' + activeSubject + '\n\n' + activeBody, copyTpl, 'Copy Template'),
+          cgCopy(activeSubject, copyTpl, 'Copy Subject'),
         );
       }
     }

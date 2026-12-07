@@ -82,11 +82,14 @@ console.log('== Voice scan (em-dash + buzzword hygiene) ==');
   const grantsHtml = await gq.evaluate(() => {
     document.getElementById('cmd-palette')?.remove();
     document.getElementById('cmd-index')?.remove();
+    document.querySelector('.site-nav')?.remove();
+    document.querySelector('.site-footer')?.remove();
     return document.body.innerHTML;
   });
   await gq.close();
-  const grantsInfraRe = /testnet\.creativegrace\.tech|poa\.creativegrace\.tech|170-bot|170 agents|150\+ agents/i;
-  assert('/grants Quick Pitch has zero testnet/poa/fleet refs', !grantsInfraRe.test(grantsHtml));
+  const grantsInfraRe = /testnet\.creativegrace\.tech|poa\.creativegrace\.tech|170-bot|170 agents|150\+ agents|all in public repos/i;
+  assert('/grants Quick Pitch has zero testnet/poa/fleet refs', !grantsInfraRe.test(grantsHtml), grantsInfraRe.exec(grantsHtml)?.[0]);
+  assert('/grants includes Concordium', /concordium/i.test(grantsHtml));
 }
 
 // ---------- 0c. Zero-leak scan: no internal infra terms anywhere in dist/ or llms.txt ----------
@@ -119,6 +122,8 @@ console.log('== Zero-leak scan (infra terms banned from build output) ==');
     { name: 'Gateway Enrollment', re: /Gateway Enrollment/i },
     { name: 'Scout', re: /\bScout\b/ },
     { name: 'em dash', re: /—/ },
+    { name: 'buzzword', re: /\b(delve|unlock|seamless|cutting-edge|empower|revolutionize|tapestry|next-gen|mission-driven|trajectory|bespoke|rigor|craftsmanship)\b/i },
+    { name: 'solo/alone', re: /\b(solo|alone|I build|inside knowledge)\b/i },
   ];
   const leaks = [];
   for (const f of files) {
@@ -207,13 +212,28 @@ console.log('== Brand assets, tokens & registry ==');
   assert('registry.json is valid JSON', regJson !== null);
   if (regJson) {
     assert('registry schemaVersion 1.0', regJson.schemaVersion === '1.0');
-    assert('registry has 15 projects', regJson.projects?.length === 15, String(regJson.projects?.length));
+    assert('registry has 16 projects', regJson.projects?.length === 16, String(regJson.projects?.length));
     assert('registry has 6 categories', regJson.categories?.length === 6, String(regJson.categories?.length));
     assert('registry has 6 universe entries (hub + 5 services)', regJson.universe?.length === 6, String(regJson.universe?.length));
     const assets = regJson.brand?.assets ?? {};
     const badAssets = Object.entries(assets).filter(([, v]) => typeof v !== 'string' || !/^https:\/\/creativegrace\.tech\//.test(v));
     assert('registry asset URLs are valid absolute https', badAssets.length === 0, JSON.stringify(badAssets));
-    assert('registry lists Hackathon Hub', regJson.universe?.some((u) => u.id === 'hackathon' && u.url === 'https://hackathon.creativegrace.tech'));
+    assert('registry lists Hackathon Command Center', regJson.universe?.some((u) => u.id === 'hackathon' && u.url === 'https://hackathon.creativegrace.tech'));
+    assert('registry has 4 universe groups', regJson.universeGroups?.length === 4, String(regJson.universeGroups?.length));
+    const flat = (regJson.universeGroups ?? []).flatMap((g) => g.items.map((i) => i.url));
+    for (const u of [
+      'https://cgtrivia.creativegrace.tech',
+      'https://jury.creativegrace.tech',
+      'https://hackathon.creativegrace.tech',
+      'https://hackathon.creativegrace.tech/concordium',
+      'https://hackathon.creativegrace.tech/delphi',
+      'https://testnet.creativegrace.tech',
+      'https://poa.creativegrace.tech',
+      'https://creativegrace.tech/systems',
+      'https://creativegrace.tech/grants',
+      'https://creativegrace.tech/contact',
+      'https://creativegrace.tech/registry.json',
+    ]) assert(`registry group item ${u}`, flat.includes(u));
   }
 }
 
@@ -248,9 +268,17 @@ async function settleScroll(p) {
 
 // ---------- 1. Page loads, console & pageerror hygiene ----------
 console.log('== Page loads: console & pageerror check ==');
-for (const p of ['/', '/systems', '/grants', '/contact', '/work/skypass', '/work/cg-trivia']) {
+for (const p of ['/', '/systems', '/grants', '/contact', '/work/skypass', '/work/cg-trivia', '/work/concordium-trusted-agents']) {
   await page.goto(BASE + p, { waitUntil: 'networkidle' });
 }
+await page.goto(BASE + '/work/concordium-trusted-agents', { waitUntil: 'domcontentloaded' });
+const concLink = await page.evaluate(() => ({
+  live: !!document.querySelector('a[href="https://hackathon.creativegrace.tech/concordium"]'),
+  title: document.querySelector('h1')?.textContent ?? '',
+  terminal: (document.querySelector('.terminal, .card-slot-media, pre')?.textContent ?? '').includes('402'),
+}));
+assert('concordium case page links live console', concLink.live && /Concordium Trusted Agents/.test(concLink.title), JSON.stringify(concLink));
+assert('concordium case page shows 402 terminal preview', concLink.terminal);
 assert('zero pageerrors across all routes', pageErrors.length === 0, pageErrors.join(' | '));
 assert(
   'zero unexpected console errors (only /api/telemetry 404 ignored)',
@@ -447,9 +475,12 @@ for (const w of [375, 768]) {
   await mNav.waitForTimeout(200);
   const closed = await mNav.evaluate(() => document.getElementById('mobile-nav-drawer').hidden);
   assert(`drawer closes on Escape @ ${w}px`, closed);
-  // reopen + outside click (below the drawer, which overlays upper main)
+  // reopen + outside click (the grouped drawer can fill the viewport, so
+  // dispatch the click on main, an element outside both drawer and toggle)
   await mNav.click('[data-menu-toggle]');
-  await mNav.click('main', { position: { x: 20, y: 720 } });
+  await mNav.evaluate(() => {
+    document.querySelector('main')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
   await mNav.waitForTimeout(200);
   const closed2 = await mNav.evaluate(() => document.getElementById('mobile-nav-drawer').hidden);
   assert(`drawer closes on outside click @ ${w}px`, closed2);
@@ -560,9 +591,11 @@ const projData = JSON.parse(readFileSync(join(ROOT, 'src/data/projects.json'), '
 const tiles = await page.$$eval('[data-cat-tile]', (els) =>
   els.map((e) => ({
     id: e.dataset.catTile,
-    href: e.getAttribute('href'),
-    label: e.querySelector('.cat-label')?.textContent.trim(),
-    stats: Array.from(e.querySelectorAll('.cat-stats .chip')).map((c) => c.textContent.trim()),
+    tag: e.tagName,
+    href: e.querySelector('.cat-tile-link')?.getAttribute('href'),
+    label: e.querySelector('.cat-tile-link')?.textContent.trim(),
+    stats: Array.from(e.querySelectorAll('.cat-stats .chip:not(.cat-hub-pill)')).map((c) => c.textContent.trim()),
+    hub: e.querySelector('.cat-hub-pill')?.getAttribute('href'),
   })),
 );
 assert('exactly 6 category tiles', tiles.length === 6, `tiles=${tiles.length}`);
@@ -572,8 +605,8 @@ for (const tile of tiles) {
   const wantCount = `${inCat.length} system${inCat.length === 1 ? '' : 's'}`;
   assert(
     `tile ${tile.id} links /?cat=${tile.id}#projects`,
-    tile.href === `/?cat=${tile.id}#projects`,
-    tile.href,
+    tile.tag === 'DIV' && tile.href === `/?cat=${tile.id}#projects`,
+    `${tile.tag} ${tile.href}`,
   );
   assert(
     `tile ${tile.id} count "${wantCount}"${live ? ` + ${live} live` : ''}`,
@@ -589,6 +622,25 @@ assert('blockchain tile filters grid to its cards', bcVisible === bcExpected, `v
 assert('URL synced ?cat=blockchain', page.url().includes('cat=blockchain'), page.url());
 assert('blockchain pill active after tile click',
   (await page.$eval('#project-filters [data-filter="blockchain"]', (e) => e.getAttribute('aria-pressed'))) === 'true');
+const wantHubs = {
+  'ai-agents': 'https://jury.creativegrace.tech',
+  blockchain: 'https://testnet.creativegrace.tech',
+  hackathons: 'https://hackathon.creativegrace.tech',
+};
+for (const tile of tiles) {
+  if (wantHubs[tile.id]) assert(`tile ${tile.id} hub pill -> ${wantHubs[tile.id]}`, tile.hub === wantHubs[tile.id], tile.hub);
+}
+// hub pill opens its target without filtering the grid
+await page.click('#project-filters [data-filter="all"]');
+await page.waitForTimeout(200);
+const [hubPopup] = await Promise.all([
+  page.waitForEvent('popup', { timeout: 5000 }),
+  page.click('[data-cat-tile="blockchain"] .cat-hub-pill'),
+]);
+assert('hub pill opens testnet hub in new tab', hubPopup.url().includes('testnet.creativegrace.tech'), hubPopup.url());
+await hubPopup.close();
+const stillAll = await page.$eval('#project-filters [data-filter="all"]', (e) => e.getAttribute('aria-pressed'));
+assert('hub pill did not filter the grid', stillAll === 'true', stillAll);
 await page.click('#project-filters [data-filter="all"]');
 await page.waitForTimeout(200);
 
@@ -644,7 +696,7 @@ await page.click('dialog#grant-brief [data-copy-bio]');
 await page.waitForTimeout(200);
 assert('Copy Bio gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-bio]')) ?? ''));
 const bioClip = await page.evaluate(() => navigator.clipboard.readText());
-assert('clipboard holds the bio', /Daniel Ayobamidele Grace \(Creative Grace\)/.test(bioClip), bioClip.slice(0, 60));
+assert('clipboard holds the bio', /Creative Grace is a two-person/.test(bioClip), bioClip.slice(0, 60));
 await page.click('dialog#grant-brief [data-copy-intro]');
 await page.waitForTimeout(200);
 assert('Copy Custom Intro gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-intro]')) ?? ''));
@@ -697,16 +749,16 @@ await page.waitForTimeout(350);
 const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
 const count0 = await page.textContent('#project-count');
-assert('count reads flagship variant', /Showing 6 flagships of 15 systems/.test(count0 ?? ''), count0);
+assert('count reads flagship variant', /Showing 6 flagships of 16 systems/.test(count0 ?? ''), count0);
 const expandVisible = await page.isVisible('#grid-expand');
 const expandLabel = await page.textContent('#grid-expand');
-assert('expand button visible with "+8 more" label', expandVisible && /Show all 15 systems \(\+9 more\)/.test(expandLabel ?? ''), expandLabel);
+assert('expand button visible with "+10 more" label', expandVisible && /Show all 16 systems \(\+10 more\)/.test(expandLabel ?? ''), expandLabel);
 await page.click('#grid-expand');
 await page.waitForTimeout(200);
 const visibleAll = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
-assert('expand shows all 15 cards', visibleAll === 15, `visible=${visibleAll}`);
+assert('expand shows all 15 cards', visibleAll === 16, `visible=${visibleAll}`);
 const countAll = await page.textContent('#project-count');
-assert('count reads 14 of 14 after expand', /Showing 15 of 15 systems/.test(countAll ?? ''), countAll);
+assert('count reads 16 of 16 after expand', /Showing 16 of 16 systems/.test(countAll ?? ''), countAll);
 const collapseLabel = await page.textContent('#grid-expand');
 assert('button toggles to "Show flagship 6"', /Show flagship 6/.test(collapseLabel ?? ''), collapseLabel);
 await page.click('#grid-expand');
@@ -717,7 +769,7 @@ assert('collapse returns to 6 flagships', visibleBack === 6, `visible=${visibleB
 await page.fill('#project-search', 'skypass');
 await page.waitForTimeout(150);
 const count1 = await page.textContent('#project-count');
-assert('search "skypass" narrows count (across all 14)', /Showing 1 of 15/.test(count1 ?? ''), count1);
+assert('search "skypass" narrows count (across all 16)', /Showing 1 of 16/.test(count1 ?? ''), count1);
 const expandHiddenWhileSearching = !(await page.isVisible('#grid-expand'));
 assert('expand button hidden while searching', expandHiddenWhileSearching);
 const urlQ = page.url();
@@ -731,18 +783,18 @@ assert('empty state appears on 0 matches', emptyShown);
 await page.click('#project-reset');
 await page.waitForTimeout(150);
 const count2 = await page.textContent('#project-count');
-assert('Reset filters restores flagship-6', /Showing 6 flagships of 15/.test(count2 ?? ''), count2);
+assert('Reset filters restores flagship-6', /Showing 6 flagships of 16/.test(count2 ?? ''), count2);
 // search reaches non-flagship cards too (chessmaster-ai is not flagship)
 await page.fill('#project-search', 'chessmaster');
 await page.waitForTimeout(150);
 const countM = await page.textContent('#project-count');
-assert('search reaches non-flagship cards', /Showing 1 of 15/.test(countM ?? ''), countM);
+assert('search reaches non-flagship cards', /Showing 1 of 16/.test(countM ?? ''), countM);
 await page.fill('#project-search', '');
 // restore on load
 await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
 const count3 = await page.textContent('#project-count');
-assert('?q=metal restores filtered state on load', /Showing \d+ of 15/.test(count3 ?? '') && !count3.includes('flagships'), count3);
+assert('?q=metal restores filtered state on load', /Showing \d+ of 16/.test(count3 ?? '') && !count3.includes('flagships'), count3);
 
 // ---------- 9. Contact page ----------
 console.log('== /contact page ==');
@@ -756,25 +808,36 @@ assert('Copy Email gives Copied feedback', /Copied/.test(copyEmailLabel ?? ''), 
 const clipEmail = await page.evaluate(() => navigator.clipboard.readText());
 assert('clipboard has email', clipEmail === 'ayobamideledanielojo@gmail.com', clipEmail);
 
-for (const topic of ['hackathon', 'aerospace', 'studio', 'grant']) {
+for (const topic of ['engineering', 'ai-hackathons', 'grants', 'studios']) {
   await page.click(`.topic-pills [data-topic="${topic}"]`);
   await page.waitForTimeout(120);
   const mailto = await page.getAttribute('#inquiry-mailto', 'href');
   const subj = await page.textContent('#inquiry-subject');
-  const bodyTxt = await page.textContent('#inquiry-body');
+  const noteTxt = await page.textContent('#inquiry-note');
   assert(
     `topic "${topic}" updates mailto + preview`,
-    mailto?.startsWith('mailto:ayobamideledanielojo@gmail.com?subject=') && subj?.startsWith('Subject: ') && (bodyTxt ?? '').length > 40,
+    mailto?.startsWith('mailto:ayobamideledanielojo@gmail.com?subject=') && !mailto?.includes('body=') && subj?.startsWith('Subject: ') && (noteTxt ?? '').length > 20,
     `${mailto} | ${subj}`,
   );
-  assert(`topic "${topic}" template has zero {braces}`, !/[{}]/.test(bodyTxt ?? '') && !/[{}]/.test(subj ?? ''), bodyTxt?.slice(0, 60));
+  assert(`topic "${topic}" note has zero {braces}`, !/[{}]/.test(noteTxt ?? '') && !/[{}]/.test(subj ?? ''), noteTxt?.slice(0, 60));
 }
+const contactHtml = await page.content();
+assert('no robotic "A few questions" filler', !/A few questions/.test(contactHtml));
+const leaders = await page.evaluate(() => ({
+  names: Array.from(document.querySelectorAll('.leader-name')).map((e) => e.textContent.trim()),
+  promise: !!document.querySelector('.leader a[href="https://www.linkedin.com/in/promisegrace/"]'),
+  pitch: !!document.querySelector('.studio-hq-card a[href="/grants"]'),
+}));
+assert('contact renders Daniel CEO + Promise CFO', leaders.names.some((n) => n.includes('Daniel')) && leaders.names.some((n) => n.includes('Promise')), JSON.stringify(leaders.names));
+assert('Promise LinkedIn + /grants link present', leaders.promise && leaders.pitch, JSON.stringify(leaders));
 await page.click('#inquiry-copy');
 await page.waitForTimeout(200);
 const tplLabel = await page.textContent('#inquiry-copy');
-assert('Copy Template gives Copied feedback', /Copied/.test(tplLabel ?? ''), tplLabel);
+assert('Copy Subject gives Copied feedback', /Copied/.test(tplLabel ?? ''), tplLabel);
+const copyBtnCls = await page.getAttribute('#inquiry-copy', 'class');
+assert('is-copied class applied', /is-copied/.test(copyBtnCls ?? ''), copyBtnCls);
 const tplClip = await page.evaluate(() => navigator.clipboard.readText());
-assert('template copied to clipboard', /Subject: /.test(tplClip ?? ''), tplClip.slice(0, 60));
+assert('subject copied to clipboard', /Creative Grace/.test(tplClip ?? '') && !/\n/.test(tplClip ?? ''), tplClip.slice(0, 60));
 await settleScroll(page);
 await page.screenshot({ path: `${SHOTS}/contact-dark.png`, fullPage: true });
 await setTheme(page, 'light');
@@ -904,6 +967,31 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     await sp.close();
   }
 
+  // hero proof-strip stat links
+  const hp2 = await ctx.newPage();
+  watch(hp2);
+  await hp2.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  const stats = await hp2.$$eval('.proof-strip .stat-link', (els) =>
+    els.map((e) => ({
+      href: e.getAttribute('href'),
+      value: e.querySelector('.stat-value')?.textContent.trim(),
+      num: !!e.querySelector('.stat-value.num'),
+      arrow: !!e.querySelector('.stat-arrow'),
+    })),
+  );
+  const wantStats = [
+    ['#categories', '6'],
+    ['#projects', '16+'],
+    ['/work/cg-trivia', '79,300+'],
+    ['/systems', '5'],
+  ];
+  assert('4 clickable proof stats', stats.length === 4, String(stats.length));
+  wantStats.forEach(([href, value], i) => {
+    const s = stats[i];
+    assert(`stat ${i} value "${value}" href ${href} tabular`, s?.href === href && s?.value === value && s?.num && s?.arrow, JSON.stringify(s));
+  });
+  await hp2.close();
+
   // universe switcher
   const up = await ctx.newPage();
   watch(up);
@@ -912,17 +1000,56 @@ console.log('== Theme cookie, container, subgrid, universe ==');
   const uOpen = await up.evaluate(() => ({
     expanded: document.querySelector('[data-universe-toggle]').getAttribute('aria-expanded'),
     hidden: document.getElementById('universe-menu').hidden,
-    hackathon: !!document.querySelector('#universe-menu a[href="https://hackathon.creativegrace.tech"]'),
-    systems: !!document.querySelector('#universe-menu a[href="/systems"]'),
+    groups: Array.from(document.querySelectorAll('#universe-menu .universe-group-head')).map((e) => e.textContent.trim()),
+    hrefs: Array.from(document.querySelectorAll('#universe-menu a')).map((a) => a.getAttribute('href')),
     hub: !!document.querySelector('#universe-menu .universe-item.is-current'),
-    registry: !!document.querySelector('#universe-menu a[href="/registry.json"]'),
   }));
   assert('universe opens with aria-expanded', uOpen.expanded === 'true' && !uOpen.hidden, JSON.stringify(uOpen));
-  assert('universe lists Hackathon Hub + /systems + hub + registry', uOpen.hackathon && uOpen.systems && uOpen.hub && uOpen.registry, JSON.stringify(uOpen));
-  await up.screenshot({ path: `${SHOTS}/v6-universe-open.png` });
+  assert('universe has 4 groups', uOpen.groups.length === 4, JSON.stringify(uOpen.groups));
+  for (const u of [
+    'https://cgtrivia.creativegrace.tech',
+    'https://jury.creativegrace.tech',
+    'https://hackathon.creativegrace.tech',
+    'https://hackathon.creativegrace.tech/concordium',
+    'https://hackathon.creativegrace.tech/delphi',
+    'https://testnet.creativegrace.tech',
+    'https://poa.creativegrace.tech',
+    '/systems',
+    '/grants',
+    '/contact',
+    '/registry.json',
+  ]) assert(`universe menu links ${u}`, uOpen.hrefs.includes(u));
+  assert('universe hub item current', uOpen.hub);
+  // keyboard navigation
+  await up.keyboard.press('ArrowDown');
+  const focus1 = await up.evaluate(() => document.activeElement?.textContent?.trim().split('\n')[0]);
+  assert('ArrowDown moves focus to next item', /CG Trivia/.test(focus1 ?? ''), focus1);
+  await up.keyboard.press('End');
+  const focusEnd = await up.evaluate(() => document.activeElement?.textContent?.trim().split('\n')[0]);
+  assert('End moves focus to last item', /Registry JSON/.test(focusEnd ?? ''), focusEnd);
+  await up.keyboard.press('Home');
+  const focusHome = await up.evaluate(() => document.activeElement?.textContent?.trim().split('\n')[0]);
+  assert('Home moves focus to first item', /Creative Grace Hub/.test(focusHome ?? ''), focusHome);
+  await up.screenshot({ path: `${SHOTS}/v7-universe-open.png` });
   await up.keyboard.press('Escape');
   const uEsc = await up.evaluate(() => document.getElementById('universe-menu').hidden);
-  assert('universe closes on Escape', uEsc === true);
+  const escFocus = await up.evaluate(() => document.activeElement === document.querySelector('[data-universe-toggle]'));
+  assert('universe closes on Escape + focus returns', uEsc === true && escFocus);
+  // mobile drawer parity
+  const drawerLinks = await up.evaluate(() => {
+    document.querySelector('[data-menu-toggle]')?.click();
+    const d = document.getElementById('mobile-nav-drawer');
+    return {
+      hidden: d?.hidden,
+      hrefs: Array.from(d?.querySelectorAll('.drawer-universe a') ?? []).map((a) => a.getAttribute('href')),
+      groups: Array.from(d?.querySelectorAll('.drawer-universe-label') ?? []).map((e) => e.textContent.trim()),
+    };
+  });
+  assert('drawer universe has 4 groups', drawerLinks.groups.length === 4, JSON.stringify(drawerLinks.groups));
+  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
+    assert(`drawer links ${u}`, drawerLinks.hrefs.includes(u));
+  await up.keyboard.press('Escape');
+  await up.evaluate(() => { document.getElementById('mobile-nav-drawer').hidden = true; document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false'); });
   await up.click('[data-universe-toggle]');
   await up.mouse.click(20, 500); // outside click
   const uOut = await up.evaluate(() => document.getElementById('universe-menu').hidden);
@@ -962,6 +1089,22 @@ assert('filter "all" returns to 6 flagships', visibleAllBtn === 6, `visible=${vi
 
 // ---------- 11. Screenshots ----------
 console.log('== Screenshots ==');
+// v7 sweep: / and /contact at 375/768/1440 in dark + light, plus /grants
+for (const route of ['/', '/contact', '/grants']) {
+  const name = route === '/' ? 'index' : route.slice(1);
+  for (const w of [375, 768, 1440]) {
+    for (const theme of ['dark', 'light']) {
+      const sp = await ctx.newPage();
+      watch(sp);
+      await sp.setViewportSize({ width: w, height: w === 375 ? 844 : 900 });
+      await sp.goto(BASE + route, { waitUntil: 'domcontentloaded' });
+      await setTheme(sp, theme);
+      await settleScroll(sp);
+      await sp.screenshot({ path: `${SHOTS}/v7-${name}-${w}-${theme}.png` });
+      await sp.close();
+    }
+  }
+}
 await page.setViewportSize({ width: 1728, height: 1000 });
 await page.goto(BASE + '/', { waitUntil: 'networkidle' });
 await setTheme(page, 'dark');

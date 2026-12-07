@@ -7,7 +7,13 @@
       "url": "https://cgtrivia.creativegrace.tech",
       "healthUrl": "https://cgtrivia.creativegrace.tech/health",
       "backend": "systemd watchdog · Python :8080",
-      "endpoints": ["/health", "/api/public", "/api/leaderboard", "/agent.md", "/play.py"],
+      "endpoints": [
+        "/health",
+        "/api/public",
+        "/api/leaderboard",
+        "/agent.md",
+        "/play.py"
+      ],
       "probeInEdge": true,
       "category": "ai-agents",
       "statusLabel": "Live · Automated Payouts",
@@ -23,7 +29,12 @@
       "url": "https://jury.creativegrace.tech",
       "healthUrl": "https://jury.creativegrace.tech/health",
       "backend": "systemd · uvicorn :8082",
-      "endpoints": ["/health", "/start", "/skill.md", "POST /v1/reviews"],
+      "endpoints": [
+        "/health",
+        "/start",
+        "/skill.md",
+        "POST /v1/reviews"
+      ],
       "probeInEdge": true,
       "category": "ai-agents",
       "statusLabel": "FastAPI v0.4.0",
@@ -34,17 +45,22 @@
     },
     {
       "id": "hackathon",
-      "name": "Hackathon Hub",
+      "name": "Hackathon Command Center",
       "subdomain": "hackathon.creativegrace.tech",
       "url": "https://hackathon.creativegrace.tech",
       "healthUrl": "https://hackathon.creativegrace.tech/healthz",
       "backend": "pm2 · Node :3847",
-      "endpoints": ["/healthz", "/api/hackathons", "/delphi (Telegram-gated)"],
+      "endpoints": [
+        "/healthz",
+        "/api/hackathons",
+        "/concordium",
+        "/delphi"
+      ],
       "probeInEdge": true,
       "category": "hackathons",
       "statusLabel": "Live Hub",
-      "fallbackMetric": "Hackathon board & Delphi evidence miner",
-      "summary": "Creative Grace hackathon hub and Telegram-gated Delphi evidence-mining console.",
+      "fallbackMetric": "Concordium Trust Console & Delphi Arena",
+      "summary": "Creative Grace hackathon command center hosting the Concordium Trust Console and Delphi Evidence Arena.",
       "featuredInStrip": true,
       "order": 3
     },
@@ -55,7 +71,12 @@
       "url": "https://testnet.creativegrace.tech/trac/",
       "healthUrl": "https://testnet.creativegrace.tech/trac/status.json",
       "backend": "Caddy file_server (static)",
-      "endpoints": ["/trac/", "/trac/status.json", "/flop/", "/flop/fleet.json"],
+      "endpoints": [
+        "/trac/",
+        "/trac/status.json",
+        "/flop/",
+        "/flop/fleet.json"
+      ],
       "probeInEdge": false,
       "category": "blockchain",
       "statusLabel": "Whitelisted Validator",
@@ -71,7 +92,11 @@
       "url": "https://poa.creativegrace.tech",
       "healthUrl": null,
       "backend": "Docker · dashboard :8081",
-      "endpoints": ["/", "/epochs", "/api/stats"],
+      "endpoints": [
+        "/",
+        "/epochs",
+        "/api/stats"
+      ],
       "probeInEdge": false,
       "category": "blockchain",
       "statusLabel": "Fleet Console",

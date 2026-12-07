@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { flagshipProjects, profile, projects, services } from '../lib/data';
+import { flagshipProjects, profile, projects, services, UNIVERSE_GROUPS } from '../lib/data';
 
 const stripOrigin = (url: string | null): string | null => {
   if (!url) return null;
@@ -18,9 +18,9 @@ export const GET: APIRoute = () => {
   const standard = projects.filter((p) => p.tier !== 'flagship');
 
   const lines: string[] = [
-    '# Creative Grace - Flight Software & Reliable Systems',
+    '# Creative Grace - Software, AI & Aerospace Engineering Studio',
     '',
-    `> Creative Grace is a small two-person software company in ${profile.location} (WAT / UTC+1), working toward aerospace software built in Africa. Founded by Daniel Ayobamidele Grace, a trained flight dispatcher. The team ships flight software, low-level systems work, and live web products in production.`,
+    `> Creative Grace is a two-person software and AI engineering studio in ${profile.location} (WAT / UTC+1), founded by Daniel Ayobamidele Grace, a trained flight dispatcher, with Promise Oluwatosin Grace as CFO. The studio ships production software across AI systems and agents, aerospace and flight tools, low-level systems, blockchain networks, live hackathons, and 3D studios.`,
     '',
     'Site: https://creativegrace.tech',
     `Email: ${profile.email}`,
@@ -57,6 +57,12 @@ export const GET: APIRoute = () => {
     ...secondary.map(
       (v) =>
         `- ${v.url} - ${v.name}: ${v.summary}${stripOrigin(v.healthUrl) ? ` (status: ${stripOrigin(v.healthUrl)})` : ''}`,
+    ),
+    '',
+    '## Hackathon Consoles',
+    '',
+    ...(UNIVERSE_GROUPS.find((g) => g.id === 'hackathon-consoles')?.items ?? []).map(
+      (i) => `- ${i.url} - ${i.name}`,
     ),
     '',
     '## Engineering Proof Points',
