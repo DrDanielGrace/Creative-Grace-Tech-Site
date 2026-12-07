@@ -76,12 +76,27 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     min-width: 0;
     padding: var(--space-4);
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: var(--hairline);
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
     text-decoration: none;
     color: var(--text);
     transition: border-color var(--dur-fast) var(--ease-out),
                 transform var(--dur-fast) var(--ease-out);
+    container-type: inline-size;
+    container-name: cat-tile;
+  }
+  @supports (grid-template-rows: subgrid) {
+    .cat-tile {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      row-gap: var(--space-3);
+    }
+  }
+  @container cat-tile (max-width: 300px) {
+    .cat-tile { padding: var(--space-3); gap: var(--space-2); }
+    .cat-desc { font-size: 0.8rem; }
   }
   .cat-tile:hover { border-color: var(--accent-border); transform: translateY(-2px); }
   .cat-tile-top {

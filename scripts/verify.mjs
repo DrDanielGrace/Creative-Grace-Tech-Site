@@ -58,7 +58,11 @@ console.log('== Voice scan (em-dash + buzzword hygiene) ==');
   };
   walk(join(ROOT, 'dist'));
   const texts = htmlFiles.map((f) => readFileSync(f, 'utf8'));
-  texts.push(readFileSync(join(ROOT, 'public/llms.txt'), 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'dist/llms.txt'), 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'dist/registry.json'), 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'dist/tokens/cg-tokens.css'), 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'dist/brand/creative-grace-script.svg'), 'utf8'));
+  texts.push(readFileSync(join(ROOT, 'dist/brand/creative-grace-studios.svg'), 'utf8'));
   const dashHits = texts.filter((t) => t.includes('—')).length;
   const buzzRe = /mission-driven|trajectory|bespoke|rigor|craftsmanship/i;
   const buzzHits = texts.filter((t) => buzzRe.test(t)).length;
@@ -98,7 +102,7 @@ console.log('== Zero-leak scan (infra terms banned from build output) ==');
     }
   };
   walkAll(join(ROOT, 'dist'));
-  files.push(join(ROOT, 'public/llms.txt'));
+  const stripGeometry = (t) => t.replace(/\s(?:d|points)="[^"]*"/g, ' ');
   const forbidden = [
     { name: '170', re: /(?<![\d,.])170(?!\d)/ },
     { name: '70/70/30', re: /70\/70\/30/ },
@@ -118,7 +122,7 @@ console.log('== Zero-leak scan (infra terms banned from build output) ==');
   ];
   const leaks = [];
   for (const f of files) {
-    const text = readFileSync(f, 'utf8');
+    const text = stripGeometry(readFileSync(f, 'utf8'));
     for (const { name, re } of forbidden) {
       if (re.test(text)) leaks.push(`${f.replace(ROOT, '')}: ${name}`);
     }
@@ -155,10 +159,72 @@ console.log('== OG meta & banner ==');
     `${ogBuf.readUInt32BE(16)}x${ogBuf.readUInt32BE(20)}`);
 }
 
+// ---------- 0d. Brand assets, ecosystem tokens, registry, orphan images ----------
+console.log('== Brand assets, tokens & registry ==');
+{
+  for (const f of [
+    'public/brand/creative-grace-script.svg',
+    'public/brand/creative-grace-studios.svg',
+    'public/brand/cg-mark.svg',
+    'public/favicon.svg',
+  ]) {
+    const p = join(ROOT, f);
+    const ok = existsSync(p) && statSync(p).size < 50 * 1024 && readFileSync(p, 'utf8').includes('<svg');
+    assert(`${f} exists, valid svg <50KB`, ok, existsSync(p) ? `${statSync(p).size}B` : 'missing');
+  }
+  for (const f of ['creative-grace-script.svg', 'creative-grace-studios.svg']) {
+    const t = readFileSync(join(ROOT, 'public/brand', f), 'utf8');
+    assert(`${f} uses currentColor + evenodd`, t.includes('fill="currentColor"') && t.includes('fill-rule="evenodd"'));
+  }
+  // every file in public/images must be referenced somewhere in dist
+  const distText = [];
+  const collect = (dir) => {
+    for (const f of readdirSync(dir)) {
+      const p = join(dir, f);
+      if (statSync(p).isDirectory()) collect(p);
+      else if (/\.(html|css|js|mjs|txt|json|svg|xml)$/.test(f) || f === '_redirects' || f === '_headers') distText.push(readFileSync(p, 'utf8'));
+    }
+  };
+  collect(join(ROOT, 'dist'));
+  const corpus = distText.join('\n');
+  const orphans = readdirSync(join(ROOT, 'public/images')).filter(
+    (img) => !corpus.includes(`images/${img}`),
+  );
+  assert('zero orphaned files in public/images', orphans.length === 0, orphans.join(','));
+}
+{
+  const tok = await fetch(`${BASE}/tokens/cg-tokens.css`);
+  const tokText = await tok.text();
+  assert('/tokens/cg-tokens.css returns HTTP 200', tok.status === 200, String(tok.status));
+  for (const t of ['--r-shell', '--r-card', '--r-inner', '--cg-cobalt-500', '--cg-gold-300', 'tabular-nums']) {
+    assert(`tokens css defines ${t}`, tokText.includes(t));
+  }
+  const reg = await fetch(`${BASE}/registry.json`);
+  const regText = await reg.text();
+  assert('/registry.json returns HTTP 200', reg.status === 200, String(reg.status));
+  let regJson = null;
+  try { regJson = JSON.parse(regText); } catch (e) {}
+  assert('registry.json is valid JSON', regJson !== null);
+  if (regJson) {
+    assert('registry schemaVersion 1.0', regJson.schemaVersion === '1.0');
+    assert('registry has 15 projects', regJson.projects?.length === 15, String(regJson.projects?.length));
+    assert('registry has 6 categories', regJson.categories?.length === 6, String(regJson.categories?.length));
+    assert('registry has 6 universe entries (hub + 5 services)', regJson.universe?.length === 6, String(regJson.universe?.length));
+    const assets = regJson.brand?.assets ?? {};
+    const badAssets = Object.entries(assets).filter(([, v]) => typeof v !== 'string' || !/^https:\/\/creativegrace\.tech\//.test(v));
+    assert('registry asset URLs are valid absolute https', badAssets.length === 0, JSON.stringify(badAssets));
+    assert('registry lists Hackathon Hub', regJson.universe?.some((u) => u.id === 'hackathon' && u.url === 'https://hackathon.creativegrace.tech'));
+  }
+}
+
 async function setTheme(p, theme) {
   await p.evaluate((t) => {
-    try { localStorage.setItem('cg-theme', t); } catch (e) {}
-    document.documentElement.dataset.theme = t;
+    const fn = (window).__cgSetTheme;
+    if (typeof fn === 'function') fn(t);
+    else {
+      try { localStorage.setItem('cg-theme', t); } catch (e) {}
+      document.documentElement.dataset.theme = t;
+    }
   }, theme);
 }
 
@@ -216,8 +282,17 @@ const brokenImgs = await page.$$eval('img', (imgs) =>
     .map((i) => i.getAttribute('src')),
 );
 assert('all visible <img> loaded (complete && naturalWidth>0)', brokenImgs.length === 0, brokenImgs.join(','));
-const wordmark = await page.$eval('.wordmark-img', (i) => ({ src: i.getAttribute('src'), w: i.naturalWidth }));
-assert('wordmark PNG loads with transparency-capable format', wordmark.src.endsWith('.png') && wordmark.w > 0, JSON.stringify(wordmark));
+const brandBox = await page.evaluate(() => {
+  const nav = document.querySelector('.brand .cg-brand')?.getBoundingClientRect();
+  const foot = document.querySelector('.footer-wordmark')?.getBoundingClientRect();
+  const studios = document.querySelector('.studios-wordmark')?.getBoundingClientRect();
+  const color = getComputedStyle(document.querySelector('.brand .cg-brand')).color;
+  return { nav, foot, studios, color };
+});
+assert('nav calligraphy svg has non-zero box', brandBox.nav && brandBox.nav.width > 40 && brandBox.nav.height > 8, JSON.stringify(brandBox.nav));
+assert('footer calligraphy svg has non-zero box', brandBox.foot && brandBox.foot.width > 100, JSON.stringify(brandBox.foot));
+assert('studios calligraphy svg has non-zero box', brandBox.studios && brandBox.studios.width > 140, JSON.stringify(brandBox.studios));
+assert('nav calligraphy uses dark-theme ink color', /\(244, 241, 235\)/.test(brandBox.color), brandBox.color);
 
 // ---------- 3. Overflow + svc-host geometry at 4 widths ----------
 console.log('== Overflow & telemetry hostname geometry (375/768/1024/1440, dark+light) ==');
@@ -284,10 +359,10 @@ console.log('== Hero canvas ==');
     return n;
   });
   assert('canvas renders non-blank pixels (light)', inkL > 500, `alpha px=${inkL}`);
-  await hc.screenshot({ path: `${SHOTS}/v5-hero-light.png` });
+  await hc.screenshot({ path: `${SHOTS}/v6-hero-1440-light.png` });
   await setTheme(hc, 'dark');
   await hc.waitForTimeout(300);
-  await hc.screenshot({ path: `${SHOTS}/v5-hero-dark.png` });
+  await hc.screenshot({ path: `${SHOTS}/v6-hero-1440-dark.png` });
   await hc.close();
 
   // mobile canvas strip: no overflow, still paints
@@ -301,7 +376,7 @@ console.log('== Hero canvas ==');
     overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   }));
   assert('mobile canvas strip paints with zero overflow', mGeo.w > 100 && !mGeo.overflow, JSON.stringify(mGeo));
-  await hm.screenshot({ path: `${SHOTS}/v5-mobile-375.png` });
+  await hm.screenshot({ path: `${SHOTS}/v6-mobile-375.png` });
   await hm.close();
 
   // reduced motion: single static frame, no loop, no throw
@@ -340,7 +415,7 @@ console.log('== Subpage <h1> sizing (page-title) ==');
     assert(`above-fold content on ${route} paints at opacity 1 immediately`, op === '1', `opacity=${op}`);
   }
   await hp.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
-  await hp.screenshot({ path: `${SHOTS}/v5-contact-h1.png` });
+  await hp.screenshot({ path: `${SHOTS}/v6-contact-h1.png` });
   await hp.close();
 }
 
@@ -606,7 +681,7 @@ await lg.close();
 
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 await page.waitForTimeout(600);
-await page.screenshot({ path: `${SHOTS}/v5-quick-pitch.png` });
+await page.screenshot({ path: `${SHOTS}/v6-quick-pitch.png` });
 
 // auto-close on navigation (click "Open /grants ↗" inside dialog)
 await page.click('dialog#grant-brief a[href="/grants"]');
@@ -741,13 +816,131 @@ await setTheme(page, 'dark');
 await page.evaluate(() => document.getElementById('team')?.scrollIntoView({ block: 'center' }));
 await page.waitForTimeout(600);
 const teamEl = await page.$('#team');
-await teamEl?.screenshot({ path: `${SHOTS}/v5-team-dark.png` });
+await teamEl?.screenshot({ path: `${SHOTS}/v6-team-dark.png` });
 // cg-trivia card dark-mode bezel
 const cgCard = await page.$('.project-card[href="/work/cg-trivia"]');
 if (cgCard) {
   await cgCard.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
-  await cgCard.screenshot({ path: `${SHOTS}/v5-cgtrivia-dark.png` });
+  await cgCard.screenshot({ path: `${SHOTS}/v6-cgtrivia-dark.png` });
+}
+
+// ---------- 9c. Theme cookie sync, container widths, subgrid alignment, universe switcher ----------
+console.log('== Theme cookie, container, subgrid, universe ==');
+{
+  // theme cookie: nav toggle writes localStorage + cookie, persists across reload
+  const tp = await ctx.newPage();
+  watch(tp);
+  await tp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await tp.click('.theme-toggle');
+  await tp.waitForTimeout(120);
+  const after1 = await tp.evaluate(() => ({
+    ls: localStorage.getItem('cg-theme'),
+    cookie: document.cookie.includes('cg-theme='),
+    theme: document.documentElement.dataset.theme,
+  }));
+  assert('nav toggle writes localStorage + cookie + dataset', after1.ls === 'light' && after1.cookie && after1.theme === 'light', JSON.stringify(after1));
+  await tp.reload({ waitUntil: 'domcontentloaded' });
+  await tp.waitForTimeout(120);
+  const persisted = await tp.evaluate(() => document.documentElement.dataset.theme);
+  assert('theme persists across reload', persisted === 'light', persisted);
+  // command palette theme action also writes the cookie
+  await tp.evaluate(() => localStorage.clear());
+  await tp.evaluate(() => { document.cookie = 'cg-theme=dark; Path=/; Max-Age=0'; });
+  await tp.reload({ waitUntil: 'domcontentloaded' });
+  await setTheme(tp, 'dark');
+  await tp.keyboard.press('Meta+k');
+  await tp.waitForSelector('dialog#cmd-palette[open]');
+  await tp.fill('#cmd-input', 'theme');
+  await tp.waitForTimeout(150);
+  await tp.click('#cmd-results .cp-item');
+  await tp.waitForTimeout(120);
+  const after2 = await tp.evaluate(() => ({
+    cookie: document.cookie.includes('cg-theme=light'),
+    theme: document.documentElement.dataset.theme,
+  }));
+  assert('palette theme action writes cookie + dataset', after2.cookie && after2.theme === 'light', JSON.stringify(after2));
+  await tp.close();
+
+  // container widths: 1440 -> ~1380, 1728 -> 1380
+  for (const w of [1440, 1728]) {
+    const cp = await ctx.newPage();
+    watch(cp);
+    await cp.setViewportSize({ width: w, height: 1000 });
+    await cp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    const cw = await cp.evaluate(() => document.querySelector('.container').getBoundingClientRect().width);
+    assert(`.container @ ${w}px ~= 1380px`, Math.abs(cw - 1380) <= 4, `${cw}px`);
+    await cp.close();
+  }
+
+  // subgrid alignment: row-1 card slots share tops; cat-grid stats aligned per row
+  for (const w of [1440, 1728]) {
+    const sp = await ctx.newPage();
+    watch(sp);
+    await sp.setViewportSize({ width: w, height: 1000 });
+    await sp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await sp.evaluate(() => document.getElementById('projects')?.scrollIntoView());
+    await sp.waitForTimeout(400);
+    const tops = await sp.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('.project-card:not([hidden])')).slice(0, 3);
+      const grab = (sel) => cards.map((c) => c.querySelector(sel)?.getBoundingClientRect().top ?? -1);
+      return { title: grab('.card-title'), metrics: grab('.card-metrics'), footer: grab('.card-footer') };
+    });
+    for (const sel of ['title', 'metrics', 'footer']) {
+      const arr = tops[sel];
+      const spread = Math.max(...arr) - Math.min(...arr);
+      assert(`subgrid .card-${sel} tops aligned @ ${w}px`, spread <= 2, JSON.stringify(arr));
+    }
+    const catTops = await sp.evaluate(() =>
+      Array.from(document.querySelectorAll('.cat-tile .cat-stats')).map((e) => e.getBoundingClientRect().top),
+    );
+    // group by row: compare within each 3-tile row
+    const perRow = [];
+    for (let i = 0; i < catTops.length; i += 3) {
+      const row = catTops.slice(i, i + 3);
+      perRow.push(Math.max(...row) - Math.min(...row));
+    }
+    assert(`subgrid .cat-stats tops aligned per row @ ${w}px`, perRow.every((s) => s <= 2), JSON.stringify({ catTops, perRow }));
+    await sp.close();
+  }
+
+  // universe switcher
+  const up = await ctx.newPage();
+  watch(up);
+  await up.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await up.click('[data-universe-toggle]');
+  const uOpen = await up.evaluate(() => ({
+    expanded: document.querySelector('[data-universe-toggle]').getAttribute('aria-expanded'),
+    hidden: document.getElementById('universe-menu').hidden,
+    hackathon: !!document.querySelector('#universe-menu a[href="https://hackathon.creativegrace.tech"]'),
+    systems: !!document.querySelector('#universe-menu a[href="/systems"]'),
+    hub: !!document.querySelector('#universe-menu .universe-item.is-current'),
+    registry: !!document.querySelector('#universe-menu a[href="/registry.json"]'),
+  }));
+  assert('universe opens with aria-expanded', uOpen.expanded === 'true' && !uOpen.hidden, JSON.stringify(uOpen));
+  assert('universe lists Hackathon Hub + /systems + hub + registry', uOpen.hackathon && uOpen.systems && uOpen.hub && uOpen.registry, JSON.stringify(uOpen));
+  await up.screenshot({ path: `${SHOTS}/v6-universe-open.png` });
+  await up.keyboard.press('Escape');
+  const uEsc = await up.evaluate(() => document.getElementById('universe-menu').hidden);
+  assert('universe closes on Escape', uEsc === true);
+  await up.click('[data-universe-toggle]');
+  await up.mouse.click(20, 500); // outside click
+  const uOut = await up.evaluate(() => document.getElementById('universe-menu').hidden);
+  assert('universe closes on outside click', uOut === true);
+  for (const w of [375, 768, 1024, 1440, 1728]) {
+    await up.setViewportSize({ width: w, height: 844 });
+    await up.waitForTimeout(200);
+    const ov = await up.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    assert(`no horizontal overflow @ ${w}px with universe`, !ov);
+    if (w <= 768) {
+      await up.click('[data-universe-toggle]');
+      await up.waitForTimeout(150);
+      const ov2 = await up.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      assert(`no horizontal overflow @ ${w}px with universe menu open`, !ov2);
+      await up.keyboard.press('Escape');
+    }
+  }
+  await up.close();
 }
 
 // ---------- 10. Filters regression (category filters search all 14; 'all' returns to flagship-6) ----------
@@ -769,10 +962,12 @@ assert('filter "all" returns to 6 flagships', visibleAllBtn === 6, `visible=${vi
 
 // ---------- 11. Screenshots ----------
 console.log('== Screenshots ==');
+await page.setViewportSize({ width: 1728, height: 1000 });
 await page.goto(BASE + '/', { waitUntil: 'networkidle' });
 await setTheme(page, 'dark');
 await settleScroll(page);
-await page.screenshot({ path: `${SHOTS}/v5-desktop-full.png`, fullPage: true });
+await page.screenshot({ path: `${SHOTS}/v6-desktop-1728-dark.png`, fullPage: true });
+await page.setViewportSize({ width: 1440, height: 900 });
 await setTheme(page, 'light');
 await settleScroll(page);
 await page.screenshot({ path: `${SHOTS}/desktop-1440-light.png`, fullPage: true });
@@ -781,6 +976,21 @@ if (studiosEl) {
   await studiosEl.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   await studiosEl.screenshot({ path: `${SHOTS}/studios-light.png` });
+  const wm = await page.$('.studios-wordmark');
+  if (wm) {
+    await wm.screenshot({ path: `${SHOTS}/v6-studios-svg-light.png` });
+    await setTheme(page, 'dark');
+    await page.waitForTimeout(300);
+    await wm.screenshot({ path: `${SHOTS}/v6-studios-svg-dark.png` });
+    await setTheme(page, 'light');
+  }
+}
+const gridShot = await page.$('#project-grid');
+if (gridShot) {
+  await gridShot.scrollIntoViewIfNeeded();
+  await setTheme(page, 'dark');
+  await page.waitForTimeout(300);
+  await gridShot.screenshot({ path: `${SHOTS}/v6-projects-subgrid-dark.png` });
 }
 await setTheme(page, 'dark');
 
@@ -994,7 +1204,7 @@ const shadowTick = await page.$eval('#sky-shadow-tick', (e) => e.getAttribute('y
 assert('shadow threshold tick positioned', shadowTick !== null && Number(shadowTick) > 50 && Number(shadowTick) < 104, shadowTick);
 await setRange('#sky-sun', -9);
 await setRange('#sky-el', 37);
-await labEl?.screenshot({ path: `${SHOTS}/v5-skypass-lab.png` });
+await labEl?.screenshot({ path: `${SHOTS}/v6-skypass-lab.png` });
 
 // lab at 375px
 const labMob = await ctx.newPage();

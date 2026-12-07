@@ -1,6 +1,7 @@
 ---
 import { profile } from '../lib/data';
 import YouTubeFacade from './YouTubeFacade.astro';
+import BrandMark from './BrandMark.astro';
 
 const igCards = profile.socials.instagram;
 ---
@@ -15,14 +16,7 @@ const igCards = profile.socials.instagram;
 </div>
 
 <span class="wordmark-wrap">
-  <img
-    class="wordmark-img"
-    src="/images/cg-studios-wordmark.png"
-    alt="Creative Grace Studios · calligraphy wordmark"
-    width="200"
-    height="67"
-    loading="lazy"
-  />
+  <BrandMark variant="studios" class="studios-wordmark" label="Creative Grace Studios" />
 </span>
 
 <figure class="studios-hero" style="margin: 0 0 var(--space-5);">

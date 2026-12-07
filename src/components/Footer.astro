@@ -1,5 +1,6 @@
 ---
 import { profile } from '../lib/data';
+import BrandMark from './BrandMark.astro';
 const s = profile.socials;
 ---
 
@@ -7,7 +8,7 @@ const s = profile.socials;
   <div class="container">
     <div class="footer-grid">
       <div>
-        <img class="wordmark-img" src="/images/cg-studios-wordmark.png" alt="Creative Grace Studios · calligraphy wordmark" width="200" height="67" loading="lazy" />
+        <BrandMark variant="script" class="footer-wordmark" label="Creative Grace" />
         <p style="max-width: 38ch; color: var(--text-secondary); font-size: 0.9rem; margin: var(--space-3) 0 0;">
           {profile.brand} · flight software & reliable systems, {profile.location}.
         </p>

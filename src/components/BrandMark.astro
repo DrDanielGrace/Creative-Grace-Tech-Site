@@ -1,0 +1,28 @@
+---
+interface Props {
+  variant?: 'script' | 'studios';
+  class?: string;
+  label?: string;
+  animate?: boolean;
+}
+
+const { variant = 'script', class: cls, label, animate = false } = Astro.props;
+
+const svgs = import.meta.glob<string>('/public/brand/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const key =
+  variant === 'studios'
+    ? '/public/brand/creative-grace-studios.svg'
+    : '/public/brand/creative-grace-script.svg';
+let svg = (svgs[key] ?? '').trim();
+if (label) svg = svg.replace(/aria-label="[^"]*"/, `aria-label="${label}"`);
+const classes = ['cg-brand', `cg-brand-${variant}`, animate && 'cg-brand-reveal', cls]
+  .filter(Boolean)
+  .join(' ');
+svg = svg.replace('<svg ', `<svg class="${classes}" `);
+---
+
+<Fragment set:html={svg} />

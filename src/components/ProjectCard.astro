@@ -16,30 +16,36 @@ const probed = isProbedService(p.serviceId);
   data-cats={p.categories.join(' ')}
   transition:name={`project-${p.slug}`}
 >
-  {p.media.type === 'image' && p.media.src && p.media.fit === 'contain' && (
-    <span class="card-media badge">
-      <img class="badge-icon" src={p.media.src} alt={p.media.alt ?? ''} width="84" height="84" loading="lazy" />
-      {p.media.caption && <span class="badge-cap">{p.media.caption}</span>}
-    </span>
-  )}
-  {p.media.type === 'image' && p.media.src && p.media.fit !== 'contain' && (
-    <span class:list={['card-media', p.media.lightArt && 'light-art']}>
-      <img src={p.media.src} alt={p.media.alt ?? ''} width="640" height="360" loading="lazy" />
-      {p.media.caption && <span class="card-cap">{p.media.caption}</span>}
-    </span>
-  )}
-  {p.media.type === 'terminal' && p.media.preview && (
-    <span class="terminal" aria-hidden="true">{p.media.preview}</span>
-  )}
-  {p.media.type === 'youtube' && p.media.videoId && (
-    <span class="card-media">
-      <img
-        src={`https://i.ytimg.com/vi/${p.media.videoId}/hqdefault.jpg`}
-        alt={`${p.title} demo video poster`}
-        width="480"
-        height="360"
-        loading="lazy"
-      />
+  {p.media.type === null ? (
+    <span class="card-slot-media is-empty" aria-hidden="true"></span>
+  ) : (
+    <span class="card-slot-media">
+      {p.media.type === 'image' && p.media.src && p.media.fit === 'contain' && (
+        <span class="card-media badge">
+          <img class="badge-icon" src={p.media.src} alt={p.media.alt ?? ''} width="84" height="84" loading="lazy" />
+          {p.media.caption && <span class="badge-cap">{p.media.caption}</span>}
+        </span>
+      )}
+      {p.media.type === 'image' && p.media.src && p.media.fit !== 'contain' && (
+        <span class:list={['card-media', p.media.lightArt && 'light-art']}>
+          <img src={p.media.src} alt={p.media.alt ?? ''} width="640" height="360" loading="lazy" />
+          {p.media.caption && <span class="card-cap">{p.media.caption}</span>}
+        </span>
+      )}
+      {p.media.type === 'terminal' && p.media.preview && (
+        <span class="terminal" aria-hidden="true">{p.media.preview}</span>
+      )}
+      {p.media.type === 'youtube' && p.media.videoId && (
+        <span class="card-media">
+          <img
+            src={`https://i.ytimg.com/vi/${p.media.videoId}/hqdefault.jpg`}
+            alt={`${p.title} demo video poster`}
+            width="480"
+            height="360"
+            loading="lazy"
+          />
+        </span>
+      )}
     </span>
   )}
   <span class="card-top">

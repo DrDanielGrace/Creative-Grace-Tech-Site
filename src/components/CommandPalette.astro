@@ -64,6 +64,15 @@ const commands: Cmd[] = [
     external: true,
   },
   {
+    id: 'page-registry',
+    group: 'Pages & Grants',
+    label: 'Ecosystem Registry (registry.json)',
+    hint: 'JSON ↗',
+    keywords: 'registry.json ecosystem machine readable services tokens brand universe',
+    href: '/registry.json',
+    external: true,
+  },
+  {
     id: 'act-theme',
     group: 'Actions',
     label: 'Toggle Dark / Light Theme',
@@ -178,8 +187,7 @@ const commands: Cmd[] = [
     const status = document.getElementById('cmd-status');
     if (item.action === 'theme') {
       const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('cg-theme', next); } catch (e) {}
-      document.documentElement.dataset.theme = next;
+      (window as any).__cgSetTheme?.(next);
       if (status) status.textContent = `Switched to ${next} mode`;
       return;
     }

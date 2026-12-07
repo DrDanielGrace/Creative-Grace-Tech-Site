@@ -35,7 +35,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244°N, 3.3792°E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3°  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3°  SSW  4m 07s",
+        "preview": "$ python -m skypass --lat 6.5244 --lon 3.3792 --days 15\nTarget: ISS (ZARYA) | TLE: cache (2026-11-19 09:23 UTC)\nObserver: 6.5244\u00b0N, 3.3792\u00b0E | Window: 15 days\n\nFound 2 VISIBLE pass(es) over the next 15 days:\n2026-12-02 19:39:29 WAT  NNW  37.3\u00b0  ESE  6m 14s\n2026-12-03 20:27:48 WAT  W    15.3\u00b0  SSW  4m 07s",
         "src": null,
         "alt": null,
         "videoId": null
@@ -238,7 +238,7 @@
       "media": {
         "type": "image",
         "lightArt": true,
-        "caption": "cgtrivia.creativegrace.tech · live in production",
+        "caption": "cgtrivia.creativegrace.tech \u00b7 live in production",
         "preview": null,
         "src": "/images/cg-trivia-og.png",
         "alt": "CG Trivia - head-to-head trivia duels with automated prize payouts",
@@ -288,8 +288,8 @@
         "video": null
       },
       "media": {
-        "type": null,
-        "preview": null,
+        "type": "terminal",
+        "preview": "$ curl -sX POST jury.creativegrace.tech/v1/reviews -d @draft.json\ncheck_1 length_pass      OK  (412 words >= 200)\ncheck_2 structure_ok     OK  (3 sections found)\ncheck_3 citation_format  OK  (2/2 refs resolved)\nverdict: 3/3 deterministic checks passed, zero LLM spend",
         "src": null,
         "alt": null,
         "videoId": null
@@ -349,7 +349,7 @@
       "caseStudy": {
         "problem": "Browser chess engines run WASM Stockfish under Chrome MV3's thread limits, and most 'coaches' are thin wrappers. Chessmaster AI 2.0 is a local-first coach with a real engine - and guardrails that make it a study tool, not a cheating tool.",
         "architecture": "React/Vite/TypeScript board with chess.js rules, a Node UCI bridge to a native ARM64 Stockfish 19 sidecar (deliberately sidestepping MV3 WASM constraints), PGN import with mistake classification, and grounded UK-English tactic explanations. The Chrome MV3 shell enforces strict no-live-assistance guardrails; 4 automated test suites cover rules, review, and extension behavior.",
-        "proof": "Complete phases 1–5 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
+        "proof": "Complete phases 1\u20135 locally - engine, coach, review pipeline, and extension - with test coverage, an explicit anti-cheat design stance, and a public repo."
       },
       "highlights": [
         "Native Stockfish 19 sidecar beats WASM thread limits",
@@ -478,7 +478,7 @@
       ],
       "metrics": [
         "UE5 cinematics",
-        "Rhino→Datasmith→Twinmotion",
+        "Rhino\u2192Datasmith\u2192Twinmotion",
         "Helicopter game WIP",
         "Calligraphy wordmark"
       ],
@@ -504,7 +504,7 @@
         "proof": "Golden-hour canyon render, two WIP build videos, and a hand-animated brand identity - see the Studios section."
       },
       "highlights": [
-        "Rhino3D → Datasmith → Twinmotion archviz pipeline",
+        "Rhino3D \u2192 Datasmith \u2192 Twinmotion archviz pipeline",
         "UE5 volumetric lighting & cinematic environments",
         "Two dev-log builds published on YouTube"
       ]
@@ -546,7 +546,7 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online · hub :3847",
+        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept \u00b7 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online \u00b7 hub :3847",
         "src": null,
         "alt": null,
         "videoId": null
@@ -652,7 +652,7 @@
       "media": {
         "type": "image",
         "fit": "contain",
-        "caption": "poa.creativegrace.tech · multi-agent fleet console",
+        "caption": "poa.creativegrace.tech \u00b7 multi-agent fleet console",
         "preview": null,
         "src": "/images/poa-logo.svg",
         "alt": "Proof of Agent - Creative Grace fleet console logo",
@@ -761,7 +761,7 @@
       },
       "caseStudy": {
         "problem": "The FLOP testnet rewards an always-on agent fleet. Creative Grace runs a multi-agent fleet that enrolls, claims, and spends around the clock without manual babysitting.",
-        "architecture": "Multi-agent testnet fleet on lean cloud hosts with automated enrollment and faucet handling, durable local state, and a static dashboard at testnet.creativegrace.tech/flop/ polling a compact fleet JSON every 30s.",
+        "architecture": "Multi-agent testnet fleet on lean cloud hosts with automated enrollment and reward claiming, durable local state, and a static dashboard at testnet.creativegrace.tech/flop/ polling a compact fleet JSON every 30s.",
         "proof": "Live now - fleet size, enrollment state, and per-agent health visible in real time."
       },
       "highlights": [

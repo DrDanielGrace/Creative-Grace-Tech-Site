@@ -1,22 +1,38 @@
 ---
+import { stripServices } from '../lib/data';
+import BrandMark from './BrandMark.astro';
+
+const apps = stripServices;
 ---
 
 <header class="site-nav">
   <div class="container nav-inner">
-    <a class="brand" href="/" aria-label="creativegrace.tech · home">
-      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+    <a class="brand" href="/" aria-label="Creative Grace · home">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
         <defs>
-          <linearGradient id="cg-mark" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="nav-cobalt-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#4168D6" />
             <stop offset="0.52" stop-color="#3557B7" />
             <stop offset="1" stop-color="#223B89" />
           </linearGradient>
+          <linearGradient id="nav-gold-grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#FFD466" />
+            <stop offset="1" stop-color="#E59822" />
+          </linearGradient>
         </defs>
-        <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#cg-mark)" />
-        <text x="32" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="30" font-weight="800" fill="#F4F1EB" text-anchor="middle">CG</text>
-        <circle cx="50" cy="14" r="5" fill="#FFD466" />
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#nav-cobalt-grad)" />
+        <rect x="4.5" y="4.5" width="55" height="55" rx="15.5" fill="none" stroke="#FFFFF5" stroke-opacity="0.24" />
+        <path d="M32 13 48.3 22.4v18.9L32 51 15.7 41.3V22.4Z" fill="#FFFFF5" fill-opacity="0.12" />
+        <g fill="none" stroke="#F4F1EB" stroke-width="4" stroke-linecap="round">
+          <circle cx="21.5" cy="32" r="9" pathLength="360" stroke-dasharray="290 70" transform="rotate(35 21.5 32)" />
+          <circle cx="42.5" cy="32" r="9" pathLength="360" stroke-dasharray="275 85" transform="rotate(42.5 42.5 32)" />
+          <path d="M41 32h9" />
+        </g>
+        <path d="M44 4.5A10.5 10.5 0 0 1 54.5 15" fill="none" stroke="url(#nav-gold-grad)" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="54.5" cy="15" r="3" fill="url(#nav-gold-grad)" />
       </svg>
-      <span>creativegrace.tech</span>
+      <BrandMark variant="script" class="brand-script" animate />
+      <span class="sr-only">Creative Grace</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="/systems">Systems</a>
@@ -27,6 +43,43 @@
       <a href="/contact">Contact</a>
     </nav>
     <div class="nav-actions">
+      <div class="universe">
+        <button
+          class="universe-btn"
+          type="button"
+          data-universe-toggle
+          aria-expanded="false"
+          aria-controls="universe-menu"
+          aria-haspopup="true"
+          aria-label="Creative Grace universe"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)" />
+          </svg>
+          <span class="universe-label">Universe</span>
+          <svg class="universe-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div class="universe-menu" id="universe-menu" hidden>
+          <span class="universe-head mono">Creative Grace Universe</span>
+          <a class="universe-item is-current" href="/">
+            <span class="u-name">Creative Grace Hub</span>
+            <span class="u-meta">creativegrace.tech · Current</span>
+          </a>
+          {apps.map((s) => (
+            <a class="universe-item" href={s.url} target="_blank" rel="noopener">
+              <span class="u-name">{s.name} <span class="u-ext">↗</span></span>
+              <span class="u-meta">{s.subdomain}</span>
+            </a>
+          ))}
+          <div class="universe-foot">
+            <a href="/systems">All Systems &amp; Telemetry →</a>
+            <a href="/registry.json">Registry JSON</a>
+          </div>
+        </div>
+      </div>
       <button class="cmd-trigger" type="button" data-open-palette aria-haspopup="dialog" aria-label="Open command palette">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
@@ -72,6 +125,10 @@
     <a href="/#writing">Writing</a>
     <a href="/grants">Quick Pitch</a>
     <a href="/contact">Contact</a>
+    <div class="drawer-universe">
+      <span class="drawer-universe-label mono">Universe</span>
+      <a href="https://hackathon.creativegrace.tech" target="_blank" rel="noopener">Hackathon Hub ↗</a>
+    </div>
   </div>
 </header>
 
@@ -81,6 +138,13 @@
     const drawer = document.getElementById('mobile-nav-drawer');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     if (drawer) drawer.hidden = true;
+  }
+
+  function cgCloseUniverse() {
+    const toggle = document.querySelector<HTMLElement>('[data-universe-toggle]');
+    const menu = document.getElementById('universe-menu');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (menu) menu.hidden = true;
   }
 
   function initMobileNav() {
@@ -93,6 +157,7 @@
         const open = toggle.getAttribute('aria-expanded') !== 'true';
         toggle.setAttribute('aria-expanded', String(open));
         drawer.hidden = !open;
+        if (open) cgCloseUniverse();
       });
     }
     drawer.querySelectorAll('a').forEach((a) => {
@@ -104,17 +169,40 @@
     if (!doc.dataset.navGlobalBound) {
       doc.dataset.navGlobalBound = '1';
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') cgCloseDrawer();
+        if (e.key === 'Escape') { cgCloseDrawer(); cgCloseUniverse(); }
       });
       document.addEventListener('click', (e) => {
         const d = document.getElementById('mobile-nav-drawer');
         const t = document.querySelector('[data-menu-toggle]');
-        if (!d || d.hidden || !t) return;
-        const target = e.target as Node;
-        if (!d.contains(target) && !t.contains(target)) cgCloseDrawer();
+        if (d && !d.hidden && t) {
+          const target = e.target as Node;
+          if (!d.contains(target) && !t.contains(target)) cgCloseDrawer();
+        }
+        const um = document.getElementById('universe-menu');
+        const ut = document.querySelector('[data-universe-toggle]');
+        if (um && !um.hidden && ut) {
+          const target = e.target as Node;
+          if (!um.contains(target) && !ut.contains(target)) cgCloseUniverse();
+        }
       });
-      document.addEventListener('astro:before-swap', cgCloseDrawer);
+      document.addEventListener('astro:before-swap', () => { cgCloseDrawer(); cgCloseUniverse(); });
     }
   }
-  document.addEventListener('astro:page-load', initMobileNav);
+
+  function initUniverse() {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-universe-toggle]');
+    const menu = document.getElementById('universe-menu');
+    if (!toggle || !menu || toggle.dataset.bound) return;
+    toggle.dataset.bound = '1';
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (open) cgCloseDrawer();
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => { initMobileNav(); initUniverse(); });
+  initMobileNav();
+  initUniverse();
 </script>
