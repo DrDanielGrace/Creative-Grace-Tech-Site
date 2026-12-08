@@ -68,10 +68,11 @@
       "id": "testnet",
       "name": "Trac & FLOP Monitors",
       "subdomain": "testnet.creativegrace.tech",
-      "url": "https://testnet.creativegrace.tech/trac/",
+      "url": "https://testnet.creativegrace.tech/",
       "healthUrl": "https://testnet.creativegrace.tech/trac/status.json",
       "backend": "Caddy file_server (static)",
       "endpoints": [
+        "/",
         "/trac/",
         "/trac/status.json",
         "/flop/",
