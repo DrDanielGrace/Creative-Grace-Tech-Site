@@ -253,8 +253,16 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 1180px) {
   .universe-label { display: none; }
 }
-@media (max-width: 760px) {
-  .universe-menu { right: -8px; }
+@media (max-width: 860px) {
+  .universe-menu {
+    position: fixed;
+    top: 62px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: 380px;
+    margin-inline: auto;
+  }
 }
 .nav-links {
   display: flex;
@@ -274,7 +282,12 @@ body:has(dialog[open]) { overflow: hidden; }
   font-weight: 500;
 }
 .nav-links a:hover { color: var(--text); background: var(--surface-hover); }
-.nav-actions { display: flex; align-items: center; gap: var(--space-2); }
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
 
 .btn-grant {
   display: inline-flex;
@@ -1570,7 +1583,9 @@ dialog.cmd-palette::backdrop { background: rgba(4, 6, 12, 0.55); backdrop-filter
 }
 @media (max-width: 860px) {
   .nav-links { display: none; }
-  .menu-toggle { display: inline-flex; }
+  .menu-toggle { display: inline-flex; width: 40px; height: 40px; }
+  .theme-toggle { width: 40px; height: 40px; }
+  .universe-btn, .cmd-trigger { height: 40px; min-height: 40px; }
   .nav-inner { gap: var(--space-3); }
 }
 @media (max-width: 760px) {
@@ -1579,8 +1594,10 @@ dialog.cmd-palette::backdrop { background: rgba(4, 6, 12, 0.55); backdrop-filter
 @media (max-width: 520px) {
   .brand span { display: none; }
   .nav-inner { gap: var(--space-2); }
+  .nav-actions { gap: 6px; }
   .cmd-trigger kbd { display: none; }
-  .cmd-trigger { padding: 0 var(--space-2); }
+  .cmd-trigger { width: 40px; padding: 0; }
+  .universe-btn { padding: 0 10px; }
 }
 @media (max-width: 640px) {
   .btn-grant { display: none; }

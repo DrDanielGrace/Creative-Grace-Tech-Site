@@ -1064,6 +1064,20 @@ console.log('== Theme cookie, container, subgrid, universe ==');
       await up.waitForTimeout(150);
       const ov2 = await up.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       assert(`no horizontal overflow @ ${w}px with universe menu open`, !ov2);
+      if (w === 375) {
+        const geo = await up.evaluate(() => {
+          const na = document.querySelector('.nav-actions')?.getBoundingClientRect();
+          const ni = document.querySelector('.nav-inner')?.getBoundingClientRect();
+          const um = document.getElementById('universe-menu')?.getBoundingClientRect();
+          return {
+            navGap: na && ni ? ni.right - na.right : null,
+            menuLeft: um ? um.left : null,
+            menuRight: um ? um.right : null,
+          };
+        });
+        assert('mobile nav-actions flush to nav-inner right edge @ 375px', geo.navGap !== null && Math.abs(geo.navGap) <= 2, `navGap=${geo.navGap}`);
+        assert('universe menu unclipped @ 375px', geo.menuLeft !== null && geo.menuLeft >= 8 && geo.menuRight <= 367, `left=${geo.menuLeft} right=${geo.menuRight}`);
+      }
       await up.keyboard.press('Escape');
     }
   }
