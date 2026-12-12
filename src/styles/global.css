@@ -1096,6 +1096,8 @@ dialog.grant-dialog::backdrop { background: rgba(4, 6, 12, 0.62); backdrop-filte
   font-size: 0.9rem;
 }
 .footer-links a:hover { color: var(--accent); }
+.footer-badge { display: inline-block; margin-top: var(--space-6); border-radius: 4px; }
+.footer-badge img { display: block; height: 36px; width: auto; }
 .footer-note { margin-top: var(--space-8); font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); }
 
 /* ============================================================
