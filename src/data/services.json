@@ -65,6 +65,27 @@
       "order": 3
     },
     {
+      "id": "aerospace",
+      "name": "Aerospace Command",
+      "subdomain": "aerospace.creativegrace.tech",
+      "url": "https://aerospace.creativegrace.tech",
+      "healthUrl": "https://aerospace.creativegrace.tech/health",
+      "backend": "systemd · Node :3855",
+      "endpoints": [
+        "/health",
+        "/api/telemetry",
+        "/api/stream",
+        "/api/tle-pack"
+      ],
+      "probeInEdge": true,
+      "category": "aerospace",
+      "statusLabel": "Live Radar & SGP4",
+      "fallbackMetric": "Live ADS-B radar, SGP4 orbits & METAR",
+      "summary": "Live global airspace radar, SGP4 satellite pass predictor, METAR weather, and dispatch calculators.",
+      "featuredInStrip": false,
+      "order": 4
+    },
+    {
       "id": "testnet",
       "name": "Trac & FLOP Monitors",
       "subdomain": "testnet.creativegrace.tech",
@@ -84,7 +105,7 @@
       "fallbackMetric": "Issue #8 · RESET auto-compounder",
       "summary": "Live dashboards for the whitelisted Trac validator, RESET miner, and FLOP fleet.",
       "featuredInStrip": false,
-      "order": 4
+      "order": 5
     },
     {
       "id": "poa",
@@ -104,7 +125,7 @@
       "fallbackMetric": "150+ agents · multi-cloud",
       "summary": "Multi-agent telemetry console for the sovereign PoA fleet (static card - heavy stats API is never pulled into the homepage).",
       "featuredInStrip": false,
-      "order": 5
+      "order": 6
     }
   ]
 }

@@ -59,7 +59,7 @@ assert('cache-control has max-age=60, s-maxage=60, stale-while-revalidate=300',
   /stale-while-revalidate=300/.test(res.headers.get('cache-control')));
 assert('content-type json', /application\/json/.test(res.headers.get('content-type')));
 assert('checkedAt is ISO', !Number.isNaN(Date.parse(body.checkedAt)));
-for (const id of ['cgtrivia', 'jury', 'hackathon']) {
+for (const id of ['cgtrivia', 'jury', 'hackathon', 'aerospace']) {
   assert(`${id} live with latencyMs`,
     body.services[id]?.status === 'live' && typeof body.services[id]?.latencyMs === 'number');
 }
@@ -78,6 +78,7 @@ assert('cgtrivia degraded with HTTP 502 detail',
   body.services.cgtrivia?.status === 'degraded' && body.services.cgtrivia.detail === 'HTTP 502');
 assert('jury still live', body.services.jury?.status === 'live');
 assert('hackathon degraded HTTP 404', body.services.hackathon?.status === 'degraded');
+assert('aerospace degraded HTTP 404', body.services.aerospace?.status === 'degraded');
 assert('still HTTP 200 overall', res.status === 200);
 
 console.log('Scenario 3: network failures & abort');
@@ -104,6 +105,7 @@ assert('overall still 200', res.status === 200);
 assert('hackathon degraded (4500ms timeout detail)',
   body.services.hackathon?.status === 'degraded' && /timeout 4500ms/.test(body.services.hackathon.detail ?? ''));
 assert('cgtrivia degraded (unreachable)', body.services.cgtrivia?.status === 'degraded');
+assert('aerospace degraded (unreachable)', body.services.aerospace?.status === 'degraded');
 assert('testnet still static', body.services.testnet?.status === 'static');
 assert('poa still static', body.services.poa?.status === 'static');
 

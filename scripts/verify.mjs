@@ -214,7 +214,7 @@ console.log('== Brand assets, tokens & registry ==');
     assert('registry schemaVersion 1.0', regJson.schemaVersion === '1.0');
     assert('registry has 16 projects', regJson.projects?.length === 16, String(regJson.projects?.length));
     assert('registry has 6 categories', regJson.categories?.length === 6, String(regJson.categories?.length));
-    assert('registry has 6 universe entries (hub + 5 services)', regJson.universe?.length === 6, String(regJson.universe?.length));
+    assert('registry has 7 universe entries (hub + 6 services)', regJson.universe?.length === 7, String(regJson.universe?.length));
     const assets = regJson.brand?.assets ?? {};
     const badAssets = Object.entries(assets).filter(([, v]) => typeof v !== 'string' || !/^https:\/\/creativegrace\.tech\//.test(v));
     assert('registry asset URLs are valid absolute https', badAssets.length === 0, JSON.stringify(badAssets));
@@ -227,6 +227,7 @@ console.log('== Brand assets, tokens & registry ==');
       'https://hackathon.creativegrace.tech',
       'https://hackathon.creativegrace.tech/concordium',
       'https://hackathon.creativegrace.tech/delphi',
+      'https://aerospace.creativegrace.tech',
       'https://testnet.creativegrace.tech',
       'https://poa.creativegrace.tech',
       'https://creativegrace.tech/systems',
@@ -626,6 +627,7 @@ const wantHubs = {
   'ai-agents': 'https://jury.creativegrace.tech',
   blockchain: 'https://testnet.creativegrace.tech',
   hackathons: 'https://hackathon.creativegrace.tech',
+  aerospace: 'https://aerospace.creativegrace.tech',
 };
 for (const tile of tiles) {
   if (wantHubs[tile.id]) assert(`tile ${tile.id} hub pill -> ${wantHubs[tile.id]}`, tile.hub === wantHubs[tile.id], tile.hub);
@@ -983,7 +985,7 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     ['#categories', '6'],
     ['#projects', '16+'],
     ['/work/cg-trivia', '79,300+'],
-    ['/systems', '5'],
+    ['/systems', '6'],
   ];
   assert('4 clickable proof stats', stats.length === 4, String(stats.length));
   wantStats.forEach(([href, value], i) => {
@@ -1012,6 +1014,7 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     'https://hackathon.creativegrace.tech',
     'https://hackathon.creativegrace.tech/concordium',
     'https://hackathon.creativegrace.tech/delphi',
+    'https://aerospace.creativegrace.tech',
     'https://testnet.creativegrace.tech',
     'https://poa.creativegrace.tech',
     '/systems',
@@ -1046,7 +1049,7 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     };
   });
   assert('drawer universe has 4 groups', drawerLinks.groups.length === 4, JSON.stringify(drawerLinks.groups));
-  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
+  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://aerospace.creativegrace.tech', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
     assert(`drawer links ${u}`, drawerLinks.hrefs.includes(u));
   await up.keyboard.press('Escape');
   await up.evaluate(() => { document.getElementById('mobile-nav-drawer').hidden = true; document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false'); });

@@ -11,9 +11,9 @@ export const CATEGORIES = [
     label: 'Aerospace',
     description:
       'Offline orbital predictors, live ADS-B flight tracking, and drone mission planning.',
-    hubLabel: 'Flight Lab ↓',
-    hubUrl: '#lab',
-    hubExternal: false,
+    hubLabel: 'aerospace.creativegrace.tech ↗',
+    hubUrl: 'https://aerospace.creativegrace.tech',
+    hubExternal: true,
   },
   {
     id: 'systems',
@@ -222,6 +222,7 @@ export const UNIVERSE_GROUPS: UniverseGroup[] = [
     items: [
       { name: 'CG Trivia', url: 'https://cgtrivia.creativegrace.tech', meta: 'cgtrivia.creativegrace.tech', external: true },
       { name: 'Covenant Jury Guide', url: 'https://jury.creativegrace.tech', meta: 'jury.creativegrace.tech', external: true },
+      { name: 'Aerospace Command', url: 'https://aerospace.creativegrace.tech', meta: 'aerospace.creativegrace.tech', external: true },
     ],
   },
   {
