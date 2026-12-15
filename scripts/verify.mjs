@@ -227,6 +227,8 @@ console.log('== Brand assets, tokens & registry ==');
       'https://hackathon.creativegrace.tech',
       'https://hackathon.creativegrace.tech/concordium',
       'https://hackathon.creativegrace.tech/delphi',
+      'https://hackathon.creativegrace.tech/runwayguard/',
+      'https://hackathon.creativegrace.tech/holdshort-sol/',
       'https://aerospace.creativegrace.tech',
       'https://testnet.creativegrace.tech',
       'https://poa.creativegrace.tech',
@@ -1014,6 +1016,8 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     'https://hackathon.creativegrace.tech',
     'https://hackathon.creativegrace.tech/concordium',
     'https://hackathon.creativegrace.tech/delphi',
+    'https://hackathon.creativegrace.tech/runwayguard/',
+    'https://hackathon.creativegrace.tech/holdshort-sol/',
     'https://aerospace.creativegrace.tech',
     'https://testnet.creativegrace.tech',
     'https://poa.creativegrace.tech',
@@ -1049,7 +1053,7 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     };
   });
   assert('drawer universe has 4 groups', drawerLinks.groups.length === 4, JSON.stringify(drawerLinks.groups));
-  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://aerospace.creativegrace.tech', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
+  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://hackathon.creativegrace.tech/runwayguard/', 'https://hackathon.creativegrace.tech/holdshort-sol/', 'https://aerospace.creativegrace.tech', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
     assert(`drawer links ${u}`, drawerLinks.hrefs.includes(u));
   await up.keyboard.press('Escape');
   await up.evaluate(() => { document.getElementById('mobile-nav-drawer').hidden = true; document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false'); });

@@ -232,6 +232,8 @@ export const UNIVERSE_GROUPS: UniverseGroup[] = [
       { name: 'Hackathon Command Center', url: 'https://hackathon.creativegrace.tech', meta: 'hackathon.creativegrace.tech', external: true },
       { name: 'Concordium Trust Console', url: 'https://hackathon.creativegrace.tech/concordium', meta: 'hackathon.creativegrace.tech/concordium', external: true },
       { name: 'Delphi Evidence Arena', url: 'https://hackathon.creativegrace.tech/delphi', meta: 'hackathon.creativegrace.tech/delphi', external: true },
+      { name: 'RunwayGuard-RT', url: 'https://hackathon.creativegrace.tech/runwayguard/', meta: 'hackathon.creativegrace.tech/runwayguard', external: true },
+      { name: 'HoldShort-SOL', url: 'https://hackathon.creativegrace.tech/holdshort-sol/', meta: 'hackathon.creativegrace.tech/holdshort-sol', external: true },
     ],
   },
   {
