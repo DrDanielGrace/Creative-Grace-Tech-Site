@@ -2,11 +2,11 @@
   "name": "Daniel Ayobamidele Grace",
   "brand": "Creative Grace",
   "brandAlt": "CG Research",
-  "role": "Software, AI & Aerospace Engineering Studio",
+  "role": "Software, AI, and Aerospace Product Company",
   "location": "Lagos, Nigeria",
   "coordinates": "6.52°N, 3.38°E · WAT",
   "email": "daniel@creativegrace.tech",
-  "bio": "Creative Grace is a two-person software and AI engineering studio in Lagos, Nigeria founded by Daniel Ayobamidele Grace (Founder & CEO, trained flight dispatcher) with Promise Oluwatosin Grace (CFO). The studio ships across AI systems and agents, aerospace tools, low-level systems, blockchain networks, live hackathons, and 3D studios: Concordium Trusted Agents (CIS-8004 + x402 + EU AI Act audit chain), CG Trivia (79,300+ matches), Covenant Jury Guide API, 3 Qt 6.12 C++ crash patches with ASan reproducers, an internal Apple Metal Keccak GPU solver, and SkyPass.",
+  "bio": "Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria founded by Daniel Ayobamidele Grace (Founder & CEO, trained flight dispatcher) with Promise Oluwatosin Grace (CFO). The company ships across AI systems and agents, aerospace tools, low-level systems, distributed systems and verification, live hackathons, and 3D studios: Concordium Trusted Agents (CIS-8004 + x402 + EU AI Act audit chain), CG Trivia (79,300+ matches), Covenant Jury Guide API, 3 Qt 6.12 C++ crash patches with ASan reproducers, an internal Apple Metal Keccak GPU solver, and SkyPass.",
   "socials": {
     "github": "https://github.com/DrDanielGrace",
     "linkedin": "https://www.linkedin.com/in/danielayobamidelegrace",
@@ -79,8 +79,8 @@
   "grantTracks": {
     "ai-grants": {
       "label": "AI & Agent Grants",
-      "angle": "Two-person studio running production agent systems and public evaluation tooling from Lagos.",
-      "customIntro": "Creative Grace is a two-person software and AI engineering studio in Lagos, Nigeria, founded by Daniel Ayobamidele Grace (Founder & CEO) with Promise Oluwatosin Grace (CFO). The studio runs live agent products in production: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 on-chain agent verification, x402 CCD micropayments, EU AI Act hash-chained audit log), CG Trivia (79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts), and the Covenant Jury Guide API (three deterministic local checks before any LLM call). Founder Daniel Grace also evaluates frontier AI hands-on through Fleet AI, Outlier, and Stellar AI work, which keeps the builds honest about what agents actually do in production.",
+      "angle": "Product company running live autonomous agent systems and public evaluation tooling from Lagos.",
+      "customIntro": "Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria, founded by Daniel Ayobamidele Grace (Founder & CEO) with Promise Oluwatosin Grace (CFO). The company runs live agent products in production: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 on-chain agent verification, x402 CCD micropayments, EU AI Act hash-chained audit log), CG Trivia (79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts), and the Covenant Jury Guide API (three deterministic local checks before any LLM call). Founder Daniel Grace also evaluates frontier AI hands-on through Fleet AI, Outlier, and Stellar AI work, which keeps the builds honest about what agents actually do in production.",
       "points": [
         "<strong>Concordium Trusted Agents</strong> (hackathon.creativegrace.tech/concordium): CIS-8004 agent verification, x402 CCD micropayments, EU AI Act hash-chained audit log.",
         "<strong>CG Trivia</strong> (cgtrivia.creativegrace.tech): 79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts.",
@@ -90,7 +90,7 @@
     "aerospace": {
       "label": "Aerospace & Flight Systems",
       "angle": "Flight-dispatch-trained team working toward aerospace software built in Africa.",
-      "customIntro": "Creative Grace is a two-person software studio in Lagos working toward aerospace software built in Africa. Founder Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) with FAA Safety Team / NAFI performance-charts case studies. The team builds the tools African aviation needs: SkyPass, an offline SGP4 satellite pass predictor for 3G Android; a Live Flight Tracker on OpenSky ADS-B; and a Drone Mission Planner with dispatch-grade reserve math.",
+      "customIntro": "Creative Grace is a software, AI, and aerospace product company in Lagos working toward aerospace software built in Africa. Founder Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) with FAA Safety Team / NAFI performance-charts case studies. The team builds the tools African aviation needs: SkyPass, an offline SGP4 satellite pass predictor for 3G Android; a Live Flight Tracker on OpenSky ADS-B; and a Drone Mission Planner with dispatch-grade reserve math.",
       "points": [
         "<strong>Flight Dispatch trained</strong>: Lagos Aviation Academy (Basic 2025, Advanced 2026) plus FAA Safety Team / NAFI performance-charts case studies.",
         "<strong>SkyPass</strong>: offline SGP4 satellite pass predictor for 3G Android, built for African ground stations; real Lagos CLI output on GitHub.",
@@ -99,11 +99,11 @@
     },
     "hackathons": {
       "label": "Hackathons & Accelerators",
-      "angle": "Two-person studio that ships production systems fast: verified on-chain agents and real arena history.",
-      "customIntro": "Creative Grace ships fast on lean budgets: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 verified research agent, x402 CCD micropayments, EU AI Act hash-chained audit log), a Delphi Evidence Mining Agent (hackathon.creativegrace.tech/delphi, built for Gensyn's Delphi Agent Arena with a $7,250 prize pool, plus verified SDK bug reports), and CG Trivia plus open-source systems on GitHub (SkyPass, Qt 6.12 C++ crash fixes, Chessmaster AI 2.0, Open Grammarly). A two-person team pairs with AI coding agents to cover design, code, and operations.",
+      "angle": "Lean product company that ships production systems fast: verified agents and real arena history.",
+      "customIntro": "Creative Grace ships fast on lean budgets: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 verified research agent, x402 CCD micropayments, EU AI Act hash-chained audit log), a Delphi Research Agent (hackathon.creativegrace.tech/delphi, built for Gensyn's Delphi Agent Arena with a $7,250 prize pool, plus verified SDK bug reports), and CG Trivia plus open-source systems on GitHub (SkyPass, Qt 6.12 C++ crash fixes, Chessmaster AI 2.0, Open Grammarly). A two-person team pairs with AI coding agents to cover design, code, and operations.",
       "points": [
         "<strong>Concordium Trusted Agents</strong>: CIS-8004 verified research agent with x402 CCD micropayments and EU AI Act audit chain, live at hackathon.creativegrace.tech/concordium.",
-        "<strong>Delphi Evidence Mining Agent</strong>: built for Gensyn's Delphi Agent Arena ($7,250 prize pool) plus verified SDK bug reports; live at hackathon.creativegrace.tech/delphi.",
+        "<strong>Delphi Research Agent</strong>: built for Gensyn's Delphi Agent Arena ($7,250 prize pool) plus verified SDK bug reports; live at hackathon.creativegrace.tech/delphi.",
         "<strong>CG Trivia + open-source systems</strong>: 79,300+ matches with automated prize payouts; SkyPass, Chessmaster AI 2.0, and Open Grammarly ship open source."
       ]
     },

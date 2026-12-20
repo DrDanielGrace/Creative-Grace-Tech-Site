@@ -567,8 +567,8 @@
     },
     {
       "slug": "delphi-evidence-agent",
-      "title": "Delphi Evidence Mining Agent & Hackathon Command Center",
-      "tagline": "Autonomous primary-source evidence miner built for Gensyn's Delphi Agent Arena ($7,250 prize pool) - plus a live hackathon hub.",
+      "title": "Delphi Research Agent & Hackathon Command Center",
+      "tagline": "Autonomous primary-source evidence research agent built for Gensyn's Delphi Agent Arena ($7,250 prize pool) - plus a live hackathon hub.",
       "categories": [
         "hackathons",
         "ai-agents"
@@ -602,18 +602,18 @@
       },
       "media": {
         "type": "terminal",
-        "preview": "$ pnpm delphi:mine --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-miner online · hub :3847",
+        "preview": "$ pnpm delphi:research --topic \"zk verification\"\n[crawl] 14 primary sources via SearXNG + Playwright\n[score] 9 kept · 5 rejected (non-primary / stale)\n[queue] evidence pack -> Telegram approval #42\n[pm2] cg-delphi-research online · hub :3847",
         "src": null,
         "alt": null,
         "videoId": null
       },
       "caseStudy": {
-        "problem": "Gensyn's Delphi Agent Arena ($7,250 prize pool) rewards agents that mine verifiable primary-source evidence. Generic web scraping wasn't enough - submissions needed provenance, deduplication, and human-gated approval.",
+        "problem": "Gensyn's Delphi Agent Arena ($7,250 prize pool) rewards agents that research verifiable primary-source evidence. Generic web scraping wasn't enough - submissions needed provenance, deduplication, and human-gated approval.",
         "architecture": "TypeScript/Node 22 agent: SearXNG + Playwright headless-Chromium source discovery, scoring and dedup into SQLite (better-sqlite3), then a Telegram approval workflow where an operator approves or skips each evidence pack before submission. A low-priority pm2 web hub (hackathon.creativegrace.tech) exposes a public hackathon board plus a Telegram-gated operator console. Along the way the team filed verified SDK/API bug reports to Gensyn.",
-        "proof": "Live hub at hackathon.creativegrace.tech, authenticated operator API, Playwright mining pipeline, and confirmed SDK bug reports - evidence of building with agents and debugging their SDKs."
+        "proof": "Live hub at hackathon.creativegrace.tech, authenticated operator API, Playwright research pipeline, and confirmed SDK bug reports - evidence of building with agents and debugging their SDKs."
       },
       "highlights": [
-        "Primary-source-only evidence mining with provenance tracking",
+        "Primary-source-only evidence research with provenance tracking",
         "Human-in-the-loop Telegram approvals before any submission",
         "Verified bug reports filed against Gensyn's Delphi SDK"
       ],

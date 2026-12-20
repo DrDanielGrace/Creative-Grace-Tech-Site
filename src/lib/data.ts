@@ -35,9 +35,9 @@ export const CATEGORIES = [
   },
   {
     id: 'blockchain',
-    label: 'Blockchain',
+    label: 'Distributed Systems & Verification',
     description:
-      'Multi-agent orchestration, whitelisted testnet validators, GPU hashing, and live games.',
+      'Multi-agent orchestration, whitelisted testnet validators, GPU verification, and live games.',
     hubLabel: 'testnet.creativegrace.tech ↗',
     hubUrl: 'https://testnet.creativegrace.tech',
     hubExternal: true,
@@ -46,7 +46,7 @@ export const CATEGORIES = [
     id: 'hackathons',
     label: 'Hackathons',
     description:
-      'Concordium Trusted Agents, autonomous evidence mining, and live hackathon consoles.',
+      'Concordium Trusted Agents, autonomous evidence research, and live hackathon consoles.',
     hubLabel: 'hackathon.creativegrace.tech ↗',
     hubUrl: 'https://hackathon.creativegrace.tech',
     hubExternal: true,
@@ -250,7 +250,7 @@ export const UNIVERSE_GROUPS: UniverseGroup[] = [
     items: [
       { name: 'Systems Directory', url: '/systems', meta: '/systems', external: false },
       { name: '60-Sec Quick Pitch', url: '/grants', meta: '/grants', external: false },
-      { name: 'Contact Studio', url: '/contact', meta: '/contact', external: false },
+      { name: 'Contact', url: '/contact', meta: '/contact', external: false },
       { name: 'Registry JSON', url: '/registry.json', meta: '/registry.json', external: false },
     ],
   },

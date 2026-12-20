@@ -18,9 +18,9 @@ export const GET: APIRoute = () => {
   const standard = projects.filter((p) => p.tier !== 'flagship');
 
   const lines: string[] = [
-    '# Creative Grace - Software, AI & Aerospace Engineering Studio',
+    '# Creative Grace - Software, AI, and Aerospace Product Company',
     '',
-    `> Creative Grace is a two-person software and AI engineering studio in ${profile.location} (WAT / UTC+1), founded by Daniel Ayobamidele Grace, a trained flight dispatcher, with Promise Oluwatosin Grace as CFO. The studio ships production software across AI systems and agents, aerospace and flight tools, low-level systems, blockchain networks, live hackathons, and 3D studios.`,
+    `> Creative Grace is a software, AI, and aerospace product company in ${profile.location} (WAT / UTC+1), founded by Daniel Ayobamidele Grace, a trained flight dispatcher, with Promise Oluwatosin Grace as CFO. The company ships production software across AI systems and agents, aerospace and flight tools, low-level systems, distributed systems and verification, live hackathons, and 3D studios.`,
     '',
     'Site: https://creativegrace.tech',
     `Email: ${profile.email}`,
