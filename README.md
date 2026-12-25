@@ -1,5 +1,7 @@
 # Creative Grace — creativegrace.tech
 
+![OSS Club · Winter ’27](./oss-club-light.svg)
+
 Live site: <https://creativegrace.tech>
 
 Personal portfolio and systems hub for Daniel Ayobamidele Grace / Creative
