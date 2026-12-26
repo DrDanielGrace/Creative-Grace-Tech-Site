@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../lib/data';
+import '../styles/contact.css';
 
 const email = profile.email;
 const s = profile.socials;
@@ -47,11 +48,12 @@ const socialLinks = [
   title="Contact · Creative Grace"
   description="Reach Creative Grace, a software, AI, and aerospace product company in Lagos, Nigeria (WAT/UTC+1), for AI systems, aerospace, grants, and hackathon inquiries."
 >
-  <section class="section">
+  <div class="cg-contact">
+  <section class="section contact-hero">
     <div class="container">
-      <span class="eyebrow">Contact · Creative Grace</span>
-      <h1 class="page-title" style="margin: var(--space-2) 0 var(--space-3);">Work with Creative Grace.</h1>
-      <p style="color: var(--text-secondary); max-width: 62ch; margin: 0;">
+      <span class="contact-kicker">Contact · Creative Grace</span>
+      <h1 class="page-title">Work with Creative Grace.</h1>
+      <p class="contact-lead">
         We are a software, AI, and aerospace product company in Lagos, Nigeria building AI systems,
         aerospace software, low-level systems, distributed systems and verification, hackathons, and 3D studios.
         <a href="/grants">Need the 60-second brief first? Open Quick Pitch →</a>
@@ -59,11 +61,11 @@ const socialLinks = [
     </div>
   </section>
 
-  <section class="section" aria-label="Studio headquarters and inquiry">
+  <section class="contact-main" aria-label="Studio headquarters and inquiry">
     <div class="container">
-      <div class="contact-grid" data-reveal>
+      <div class="contact-grid">
         <div class="contact-card studio-hq-card">
-          <span class="eyebrow">Lagos Headquarters &amp; Direct Inbox</span>
+          <span class="contact-kicker">Lagos Headquarters &amp; Direct Inbox</span>
           <div class="hq-meta">
             <span class="chip">Lagos, Nigeria · 6.52°N, 3.38°E</span>
             <span class="chip">WAT (UTC+1)</span>
@@ -98,7 +100,7 @@ const socialLinks = [
         </div>
 
         <div class="contact-card inquiry-card">
-          <span class="eyebrow">Start a conversation</span>
+          <span class="contact-kicker">Start a conversation</span>
           <h3>Select an inquiry category.</h3>
           <p>
             Pick the track that fits best. It sets a clear subject line for your email
@@ -131,13 +133,13 @@ const socialLinks = [
     </div>
   </section>
 
-  <section class="section" aria-label="Verified socials">
+  <section class="contact-channels" aria-label="Verified socials">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">Verified channels</span>
-        <h2 style="font-size: 1.4rem;">Every handle, verified.</h2>
+      <div class="section-head">
+        <span class="contact-kicker">Verified channels</span>
+        <h2>Every handle, verified.</h2>
       </div>
-      <div class="social-grid" data-reveal>
+      <div class="social-grid">
         {socialLinks.map((l) => (
           <a class="social-card" href={l.url} target="_blank" rel="me noopener">
             <span class="sc-label">{l.label}</span>
@@ -226,4 +228,5 @@ const socialLinks = [
     }
     document.addEventListener('astro:page-load', initContact);
   </script>
+  </div>
 </BaseLayout>

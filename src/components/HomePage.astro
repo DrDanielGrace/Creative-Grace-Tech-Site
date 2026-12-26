@@ -251,6 +251,7 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
       let active = Number(show.dataset.active || 2);
 
       if (action && buttons && status && playButton && prevButton && nextButton) {
+        let userPaused = false;
         const render = () => {
           show.dataset.active = String(active);
           const feature = features[active];
@@ -271,45 +272,58 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
           active = order[(position + direction + order.length) % order.length];
           render();
         };
+        const start = () => {
+          if (homeTimer || reducedMotion.matches) return;
+          playButton.setAttribute('aria-pressed', 'true');
+          playButton.setAttribute('aria-label', 'Pause slideshow');
+          homeTimer = window.setInterval(() => move(1), 5000);
+        };
         const syncReducedMotion = () => {
           playButton.hidden = reducedMotion.matches;
           if (reducedMotion.matches) stop();
+          else if (!userPaused) start();
         };
 
         buttons.hidden = false;
         syncReducedMotion();
         reducedMotion.addEventListener('change', syncReducedMotion, { signal });
         prevButton.addEventListener('click', () => {
+          userPaused = true;
           stop();
           move(-1);
         }, { signal });
         nextButton.addEventListener('click', () => {
+          userPaused = true;
           stop();
           move(1);
         }, { signal });
         playButton.addEventListener('click', () => {
           if (homeTimer) {
+            userPaused = true;
             stop();
             return;
           }
-          if (reducedMotion.matches) return;
-          playButton.setAttribute('aria-pressed', 'true');
-          playButton.setAttribute('aria-label', 'Pause slideshow');
-          homeTimer = window.setInterval(() => move(1), 7000);
+          userPaused = false;
+          start();
         }, { signal });
         show.addEventListener('focusin', (event) => {
-          if (event.target !== playButton) stop();
-        }, { signal });
-        show.addEventListener('focusout', (event) => {
-          if (!event.relatedTarget || !show.contains(event.relatedTarget as Node)) stop();
+          if (event.target !== playButton) {
+            userPaused = true;
+            stop();
+          }
         }, { signal });
         show.querySelectorAll('h1 a, #action').forEach((link) => {
-          link.addEventListener('click', stop, { signal });
+          link.addEventListener('click', () => {
+            userPaused = true;
+            stop();
+          }, { signal });
         });
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) stop();
+          else if (!userPaused && !reducedMotion.matches) start();
         }, { signal });
         render();
+        if (!reducedMotion.matches) start();
       }
     }
 

@@ -7,16 +7,30 @@ const s = profile.socials;
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div>
+      <div class="footer-brand">
         <BrandMark variant="script" class="footer-wordmark" label="Creative Grace" />
-        <p style="max-width: 38ch; color: var(--text-secondary); font-size: 0.9rem; margin: var(--space-3) 0 0;">
-          {profile.brand} · software, AI, and aerospace product company, {profile.location}.
-        </p>
-        <p style="max-width: 38ch; color: var(--text-secondary); font-size: 0.85rem; margin: var(--space-2) 0 0;">
-          Creative Grace Studios Ltd · RC 8338063
-        </p>
+        <p class="footer-tagline">Learning, software, games and tools for flight.</p>
+        <p class="footer-legal">Creative Grace Studios Ltd · RC 8338063 · Lagos, Nigeria</p>
       </div>
-      <nav class="footer-links" aria-label="Social links">
+      <nav class="footer-col" aria-label="Explore">
+        <h2>Explore</h2>
+        <a href="/work">All 16 Projects</a>
+        <a href="/lab">Aviation &amp; Orbital Lab</a>
+        <a href="/systems">Systems</a>
+        <a href="/grants">Quick Pitch</a>
+        <a href="/contact">Contact</a>
+        <a href="/llms.txt" type="text/plain">llms.txt</a>
+      </nav>
+      <nav class="footer-col" aria-label="Live products">
+        <h2>Live Products</h2>
+        <a href="https://aerospace.creativegrace.tech/" target="_blank" rel="noopener">Aerospace Command ↗</a>
+        <a href="https://cgtrivia.creativegrace.tech/" target="_blank" rel="noopener">CG Trivia ↗</a>
+        <a href="https://jury.creativegrace.tech/" target="_blank" rel="noopener">Covenant Jury ↗</a>
+        <a href="https://hackathon.creativegrace.tech/openui/skyburn/" target="_blank" rel="noopener">SkyBurn ↗</a>
+        <a href="https://testnet.creativegrace.tech/" target="_blank" rel="noopener">Testnets ↗</a>
+      </nav>
+      <nav class="footer-col footer-links" aria-label="Social links">
+        <h2>Channels</h2>
         <a href={s.github} rel="me">GitHub</a>
         <a href={s.linkedin} rel="me">LinkedIn</a>
         <a href={s.xPrimary} rel="me">X · @DrDanielGrace</a>
@@ -24,13 +38,10 @@ const s = profile.socials;
         <a href={s.youtube} rel="me">YouTube</a>
         <a href={s.medium} rel="me">Medium</a>
         <a href={`mailto:${profile.email}`}>Email</a>
-        <a href="/contact">Contact</a>
-        <a href="/systems">Systems</a>
-        <a href="/llms.txt" type="text/plain">llms.txt</a>
       </nav>
     </div>
     <p class="footer-note">
-      CG · CREATIVE GRACE · {profile.coordinates} · BUILT WITH ASTRO · NO TRACKERS
+      © 2026 Creative Grace · 6.52°N, 3.38°E · WAT · Built with Astro · No trackers
     </p>
   </div>
 </footer>

@@ -387,11 +387,23 @@ console.log('== Homepage (/): interactive checks & screenshots ==');
   });
   assert('#show initial data-active="2" (Fly) wider than Learn', showInit.active === '2' && showInit.flyW > showInit.learnW, JSON.stringify(showInit));
   assert('#action initially reads Open Aerospace Command ↗', /Open Aerospace Command ↗/.test(showInit.action ?? ''), showInit.action);
+  const autoPlay = await hm.evaluate(() => {
+    const pb = document.querySelector('[data-slide="play"]');
+    return {
+      pressed: pb?.getAttribute('aria-pressed'),
+      label: pb?.getAttribute('aria-label'),
+    };
+  });
+  assert('#show auto-starts playing (aria-pressed="true", Pause slideshow)', autoPlay.pressed === 'true' && autoPlay.label === 'Pause slideshow', JSON.stringify(autoPlay));
 
   await hm.click('[data-slide="next"]');
   await hm.waitForTimeout(200);
-  const s0 = await hm.evaluate(() => ({ active: document.getElementById('show')?.getAttribute('data-active'), action: document.getElementById('action')?.textContent?.trim() }));
-  assert('#show Next -> data-active="0" (Try the lesson ↓)', s0.active === '0' && /Try the lesson ↓/.test(s0.action ?? ''), JSON.stringify(s0));
+  const s0 = await hm.evaluate(() => ({
+    active: document.getElementById('show')?.getAttribute('data-active'),
+    action: document.getElementById('action')?.textContent?.trim(),
+    pressed: document.querySelector('[data-slide="play"]')?.getAttribute('aria-pressed'),
+  }));
+  assert('#show Next -> data-active="0" (Try the lesson ↓) and pauses autoplay', s0.active === '0' && /Try the lesson ↓/.test(s0.action ?? '') && s0.pressed === 'false', JSON.stringify(s0));
 
   await hm.click('[data-slide="next"]');
   await hm.waitForTimeout(200);
@@ -537,9 +549,13 @@ console.log('== Homepage (/): interactive checks & screenshots ==');
     return {
       playHidden: !play || getComputedStyle(play).display === 'none' || play.hidden,
       transMs: panel ? parseFloat(getComputedStyle(panel).transitionDuration) : 0,
+      pressed: play?.getAttribute('aria-pressed'),
+      active: document.getElementById('show')?.getAttribute('data-active'),
     };
   });
-  assert('reduced-motion hides Play and disables panel transitions', rmCheck.playHidden && rmCheck.transMs <= 0.01, JSON.stringify(rmCheck));
+  assert('reduced-motion hides Play, stays paused on data-active="2", disables transitions',
+    rmCheck.playHidden && rmCheck.transMs <= 0.01 && rmCheck.pressed === 'false' && rmCheck.active === '2',
+    JSON.stringify(rmCheck));
   await rctx.close();
 
   // No-JS check on /
