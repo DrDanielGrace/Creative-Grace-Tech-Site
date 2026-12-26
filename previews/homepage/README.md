@@ -5,6 +5,10 @@ This folder is a design preview only, not a deployed Astro route.
 ## How to open
 Open `homepage.html` on GitHub, click **Download raw file**, and open the downloaded file in your browser. It works offline except for outgoing links.
 
+For a hosted preview, serve this folder as static files and open `index.html`. Keep `index.css`, `script.js`, `media/`, `fonts/` and `schibsted-grotesk-latin-wght-normal.woff2` beside it. The opening photos load first. Two images further down the page load as you get closer to them.
+
+Both versions use the original six WebP images. Only the Bricolage font is limited to the characters used in this preview. Schibsted is unchanged. If you add a new language, check its characters before publishing.
+
 ## Screenshots
 - **Desktop:** [desktop.png](desktop.png)
 - **Phone:** [phone.png](phone.png)
