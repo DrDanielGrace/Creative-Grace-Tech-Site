@@ -1,7 +1,8 @@
 ---
-import { profile } from '../lib/data';
+import { profile, projects } from '../lib/data';
 import BrandMark from './BrandMark.astro';
 const s = profile.socials;
+const projectCount = projects.length;
 ---
 
 <footer class="site-footer">
@@ -9,17 +10,16 @@ const s = profile.socials;
     <div class="footer-grid">
       <div class="footer-brand">
         <BrandMark variant="script" class="footer-wordmark" label="Creative Grace" />
-        <p class="footer-tagline">Learning, software, games and tools for flight.</p>
-        <p class="footer-legal">Creative Grace Studios Ltd · RC 8338063 · Lagos, Nigeria</p>
+        <p class="footer-tagline">Interactive lessons, games and flight tools.</p>
+        <p class="footer-legal">Creative Grace Studios Ltd · RC&nbsp;8338063 · Lagos, Nigeria</p>
       </div>
       <nav class="footer-col" aria-label="Explore">
         <h2>Explore</h2>
-        <a href="/work">All 16 Projects</a>
+        <a href="/work">All {projectCount} projects</a>
         <a href="/lab">Aviation &amp; Orbital Lab</a>
-        <a href="/systems">Systems</a>
+        <a href="/systems">Service status</a>
         <a href="/grants">Quick Pitch</a>
         <a href="/contact">Contact</a>
-        <a href="/llms.txt" type="text/plain">llms.txt</a>
       </nav>
       <nav class="footer-col" aria-label="Live products">
         <h2>Live Products</h2>
@@ -40,8 +40,14 @@ const s = profile.socials;
         <a href={`mailto:${profile.email}`}>Email</a>
       </nav>
     </div>
-    <p class="footer-note">
-      © 2026 Creative Grace · 6.52°N, 3.38°E · WAT · Built with Astro · No trackers
-    </p>
+    <div class="footer-bottom">
+      <p class="footer-note">
+        © {new Date().getFullYear()} Creative Grace · Built&nbsp;with&nbsp;Astro · No&nbsp;trackers
+      </p>
+      <nav class="footer-meta-links" aria-label="Machine-readable files">
+        <a href="/llms.txt" type="text/plain">llms.txt</a>
+        <a href="/registry.json" type="application/json">registry.json</a>
+      </nav>
+    </div>
   </div>
 </footer>

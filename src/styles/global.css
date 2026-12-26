@@ -39,8 +39,14 @@ h1, h2, h3, h4 {
   font-family: var(--font-display);
   line-height: 1.12;
   margin: 0 0 var(--space-4);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   letter-spacing: -0.015em;
 }
+
+p, li { text-wrap: pretty; }
+:where(a, button, input, select, textarea) { font: inherit; }
+:where(#about, #team, #writing, #projects) { scroll-margin-top: 5.5rem; }
 
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--accent-solid-hover); }

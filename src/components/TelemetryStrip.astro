@@ -10,18 +10,17 @@ const { heading = true } = Astro.props;
 
 {heading && (
   <div class="section-head">
-    <span class="eyebrow">Live products</span>
-    <h2>Three live products in production.</h2>
+    <span class="eyebrow">Featured services</span>
+    <h2>Three featured services.</h2>
     <p>
-      CG Trivia, the Covenant Jury Guide, and the Hackathon Command Center run in production behind the
-      Creative Grace fleet. Status badges refresh from the edge (stale-while-revalidate);
-      <a href="/systems">/systems</a> holds the full infrastructure directory.
+      CG Trivia, the Covenant Jury Guide, and the Hackathon Command Center are featured below.
+      Status badges refresh from the edge cache; see <a href="/systems">Service status →</a> for all listed services.
     </p>
   </div>
 )}
 
 <div class="telemetry-toolbar">
-  <span class="telemetry-stamp num" id="telemetry-stamp">Live edge telemetry</span>
+  <span class="telemetry-stamp num" id="telemetry-stamp">Edge status check</span>
   <button class="telemetry-refresh" type="button" id="telemetry-refresh">
     <span class="refresh-glyph" aria-hidden="true">⟳</span> Refresh status
   </button>
@@ -44,7 +43,7 @@ const { heading = true } = Astro.props;
         {s.healthUrl ? (
           <><span class="glyph" aria-hidden="true">◌</span><span class="svc-status-text">Checking</span></>
         ) : (
-          <><span class="glyph" aria-hidden="true">◇</span><span class="svc-status-text">Active · Edge</span></>
+          <><span class="glyph" aria-hidden="true">◇</span><span class="svc-status-text">Static card</span></>
         )}
       </span>
       <span class="svc-metric">{s.fallbackMetric}</span>
@@ -104,15 +103,15 @@ const { heading = true } = Astro.props;
     cards.forEach((card) => {
       const svc = data.services?.[card.dataset.serviceId ?? ''];
       if (!svc) {
-        setStatus(card, 'static', 'Active · Edge');
+        setStatus(card, 'static', 'Static card');
         return;
       }
       if (svc.status === 'live') {
-        setStatus(card, 'live', `Live · ${svc.latencyMs ?? '-'}ms`);
+        setStatus(card, 'live', `Live · ${svc.latencyMs ?? '-'} ms`);
       } else if (svc.status === 'degraded') {
         setStatus(card, 'degraded', svc.detail ? `Degraded · ${svc.detail}` : 'Degraded');
       } else {
-        setStatus(card, 'static', 'Active · Edge');
+        setStatus(card, 'static', 'Static card');
       }
     });
     const el = stamp();
@@ -120,12 +119,12 @@ const { heading = true } = Astro.props;
       const t = new Date(data.checkedAt);
       el.textContent = Number.isNaN(t.getTime())
         ? 'Checked just now'
-        : `Checked ${t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        : `Checked ${t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}`;
     }
   }
 
   function applyStaticFallback(cards: HTMLElement[], note: string) {
-    cards.forEach((c) => setStatus(c, 'static', 'Active · Edge'));
+    cards.forEach((c) => setStatus(c, 'static', 'Not checked here'));
     const el = stamp();
     if (el) el.textContent = note;
   }
@@ -139,7 +138,6 @@ const { heading = true } = Astro.props;
 
     const cached = bypassCache ? null : readCache();
     if (cached) {
-      // Stale-while-revalidate: render cache instantly, refresh silently.
       applyData(cards, cached);
     } else {
       cards.forEach((c) => setStatus(c, 'checking', 'Checking'));
@@ -153,11 +151,10 @@ const { heading = true } = Astro.props;
       applyData(cards, data);
       writeCache(data);
     } catch {
-      // /api/telemetry unavailable (static preview, offline edge): graceful static state.
       if (cached) {
-        applyData(cards, cached); // keep last-known-good; don't downgrade to static
+        applyData(cards, cached);
       } else {
-        applyStaticFallback(cards, 'Static fallback · local preview');
+        applyStaticFallback(cards, 'Static preview: live edge checks run on creativegrace.tech');
       }
     } finally {
       if (btn) btn.disabled = false;

@@ -10,223 +10,224 @@ const [daniel, promise] = profile.team;
 const topics = [
   {
     id: 'engineering',
-    label: 'Engineering & Aerospace',
-    subject: 'Engineering & Aerospace Inquiry | Creative Grace',
+    label: 'Engineering',
+    subject: 'Engineering & Aerospace Enquiry | Creative Grace',
     note: 'Share the system scope, technical constraints, target timeline, or relevant repo links.',
   },
   {
     id: 'ai-hackathons',
     label: 'AI & Hackathons',
-    subject: 'AI Systems & Hackathon Inquiry | Creative Grace',
+    subject: 'AI Systems & Hackathon Enquiry | Creative Grace',
     note: 'Share the hackathon, agent workflow, evaluation scope, or integration details.',
   },
   {
     id: 'grants',
-    label: 'Grants & Partnerships',
+    label: 'Grants',
     subject: 'Grants & Partnerships | Creative Grace',
-    note: 'Share the program, fellowship, or partnership goals. You can also review our 60-second Quick Pitch first.',
+    note: 'Share the programme, fellowship, or partnership goals. You can also review our 60-second Quick Pitch.',
   },
   {
     id: 'studios',
     label: '3D Studios',
-    subject: 'Creative Grace Studios (3D / Visualization) | Creative Grace',
+    subject: 'Creative Grace Studios (3D / Visualisation) | Creative Grace',
     note: 'Share the scene, archviz brief, game asset scope, or delivery timeline.',
   },
 ];
 
 const socialLinks = [
-  { label: 'GitHub', title: 'github.com/DrDanielGrace', handle: 'DrDanielGrace', url: s.github },
-  { label: 'LinkedIn', title: 'Daniel Ayobamidele Grace', handle: 'danielayobamidelegrace', url: s.linkedin },
-  { label: 'X · Primary', title: 'Engineering & aerospace', handle: '@DrDanielGrace', url: s.xPrimary },
-  { label: 'X · PoA/Trivia', title: 'CG Trivia & PoA builder', handle: '@aytosin2', url: s.xSecondary },
-  { label: 'YouTube', title: 'Build videos & demos', handle: '@drdanielgrace', url: s.youtube },
-  { label: 'Medium', title: 'Aerospace math essays', handle: '@DrDanielGrace', url: s.medium },
+  { label: 'GitHub', title: 'Code and open-source repos', handle: 'github.com/DrDanielGrace', url: s.github },
+  { label: 'LinkedIn', title: 'Daniel Ayobamidele Grace', handle: 'in/danielayobamidelegrace', url: s.linkedin },
+  { label: 'X · Engineering', title: 'Aerospace and systems updates', handle: '@DrDanielGrace', url: s.xPrimary },
+  { label: 'X · Community', title: 'CG Trivia and live product updates', handle: '@aytosin2', url: s.xSecondary },
+  { label: 'YouTube', title: 'Build videos and demos', handle: '@drdanielgrace', url: s.youtube },
+  { label: 'Medium', title: 'Flight maths essays', handle: '@DrDanielGrace', url: s.medium },
 ];
+
+const igAction = (title: string) =>
+  title.toLowerCase().includes('reel') ? 'Watch the 3D reel ↗' : 'View Instagram post ↗';
 ---
 
 <BaseLayout
   title="Contact · Creative Grace"
-  description="Reach Creative Grace, a software, AI, and aerospace product company in Lagos, Nigeria (WAT/UTC+1), for AI systems, aerospace, grants, and hackathon inquiries."
+  description="Contact Creative Grace in Lagos, Nigeria (WAT / UTC+1) for software, AI, aerospace, grants, and hackathon enquiries."
 >
   <div class="cg-contact">
-  <section class="section contact-hero">
-    <div class="container">
-      <span class="contact-kicker">Contact · Creative Grace</span>
-      <h1 class="page-title">Work with Creative Grace.</h1>
-      <p class="contact-lead">
-        We are a software, AI, and aerospace product company in Lagos, Nigeria building AI systems,
-        aerospace software, low-level systems, distributed systems and verification, hackathons, and 3D studios.
-        <a href="/grants">Need the 60-second brief first? Open Quick Pitch →</a>
-      </p>
-    </div>
-  </section>
+    <section class="section contact-hero">
+      <div class="container">
+        <h1 class="page-title">Work with Creative Grace.</h1>
+        <p class="contact-lead">
+          Software, AI, and aerospace products built in Lagos, Nigeria.
+        </p>
 
-  <section class="contact-main" aria-label="Studio headquarters and inquiry">
-    <div class="container">
-      <div class="contact-grid">
-        <div class="contact-card studio-hq-card">
-          <span class="contact-kicker">Lagos Headquarters &amp; Direct Inbox</span>
-          <div class="hq-meta">
-            <span class="chip">Lagos, Nigeria · 6.52°N, 3.38°E</span>
-            <span class="chip">WAT (UTC+1)</span>
-            <span class="chip">Typical reply: under 24 hours</span>
-          </div>
-          <div class="email-line">
-            <span id="contact-email">{email}</span>
-            <button class="btn btn-primary" type="button" data-copy-email>Copy Email</button>
+        <div class="hero-email-box">
+          <span id="contact-email">{email}</span>
+          <div class="hero-email-actions">
+            <button class="btn btn-primary" type="button" data-copy-email>Copy email</button>
             <a class="btn btn-ghost" href={`mailto:${email}`}>Email ↗</a>
           </div>
-          <div class="contact-leaders">
-            <div class="leader">
-              <span class="leader-name">{daniel.name}</span>
-              <span class="leader-role">{daniel.role} · {daniel.focus}</span>
-              <span class="leader-links">
-                {daniel.links.map((l) => (
-                  <a href={l.url} target="_blank" rel="me noopener">{l.label} ↗</a>
-                ))}
-              </span>
-            </div>
-            <div class="leader">
-              <span class="leader-name">{promise.name}</span>
-              <span class="leader-role">{promise.role} · {promise.focus}</span>
-              <span class="leader-links">
-                {promise.links.map((l) => (
-                  <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>
-                ))}
-              </span>
-            </div>
-          </div>
-          <a class="hq-pitch-link" href="/grants">60-Second Quick Pitch →</a>
         </div>
+        <p class="hero-meta">
+          Lagos, Nigeria · WAT (UTC+1) · Typical reply: under 24 hours
+        </p>
+      </div>
+    </section>
 
-        <div class="contact-card inquiry-card">
-          <span class="contact-kicker">Start a conversation</span>
-          <h3>Select an inquiry category.</h3>
-          <p>
-            Pick the track that fits best. It sets a clear subject line for your email
-            client so you can write directly in your own words.
-          </p>
-          <div class="topic-pills" role="group" aria-label="Inquiry categories">
-            {topics.map((t, i) => (
-              <button
-                class="pill"
-                type="button"
-                data-topic={t.id}
-                data-subject={t.subject}
-                data-note={t.note}
-                aria-pressed={i === 0 ? 'true' : 'false'}
-              >
-                {t.label}
-              </button>
-            ))}
+    <section class="contact-main" aria-label="Enquiry helper and leadership profiles">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-card inquiry-card">
+            <span class="contact-kicker">Enquiry</span>
+            <h2>Pick a topic.</h2>
+            <p>
+              Pick a topic to pre-fill a clear subject line in your email app.
+            </p>
+            <div class="topic-pills" role="group" aria-label="Enquiry categories">
+              {topics.map((t, i) => (
+                <button
+                  class="pill"
+                  type="button"
+                  data-topic={t.id}
+                  data-subject={t.subject}
+                  data-note={t.note}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div class="inquiry-preview">
+              <p class="ip-subject" id="inquiry-subject"></p>
+              <p class="ip-note" id="inquiry-note"></p>
+            </div>
+            <div class="contact-actions">
+              <a class="btn btn-primary" id="inquiry-mailto" href="#">Open email app →</a>
+              <button class="btn btn-ghost" type="button" id="inquiry-copy">Copy subject</button>
+            </div>
           </div>
-          <div class="inquiry-preview">
-            <p class="ip-subject" id="inquiry-subject"></p>
-            <p class="ip-note" id="inquiry-note"></p>
-          </div>
-          <div class="contact-actions">
-            <a class="btn btn-primary" id="inquiry-mailto" href="#">Open Email App →</a>
-            <button class="btn btn-ghost" type="button" id="inquiry-copy">Copy Subject</button>
+
+          <div class="contact-card studio-hq-card" id="team">
+            <span class="contact-kicker">Team</span>
+            <h2>Who you will reach.</h2>
+            <div class="contact-leaders">
+              <div class="leader">
+                <span class="leader-name">{daniel.name}</span>
+                <span class="leader-role">{daniel.role} · {daniel.focus}</span>
+                <span class="leader-links">
+                  {daniel.links.map((l) => (
+                    <a href={l.url} target="_blank" rel="me noopener">{l.label} ↗</a>
+                  ))}
+                </span>
+              </div>
+              <div class="leader">
+                <span class="leader-name">{promise.name}</span>
+                <span class="leader-role">{promise.role} · {promise.focus}</span>
+                <span class="leader-links">
+                  {promise.links.map((l) => (
+                    <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>
+                  ))}
+                </span>
+              </div>
+            </div>
+            <a class="hq-pitch-link" href="/grants">Need a quick brief? Read the 60-second pitch →</a>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="contact-channels" aria-label="Verified socials">
-    <div class="container">
-      <div class="section-head">
-        <span class="contact-kicker">Verified channels</span>
-        <h2>Every handle, verified.</h2>
+    <section class="contact-channels" aria-label="Official channels">
+      <div class="container">
+        <div class="section-head">
+          <span class="contact-kicker">Channels</span>
+          <h2>Elsewhere online.</h2>
+        </div>
+        <div class="social-grid">
+          {socialLinks.map((l) => (
+            <a class="social-card" href={l.url} target="_blank" rel="me noopener">
+              <span class="sc-label">{l.label}</span>
+              <span class="sc-title">{l.title}</span>
+              <span class="sc-handle mono">{l.handle} ↗</span>
+            </a>
+          ))}
+          {s.instagram.map((ig) => (
+            <a class="social-card" href={ig.url} target="_blank" rel="noopener">
+              <span class="sc-label">{ig.label}</span>
+              <span class="sc-title">{ig.title}</span>
+              <span class="sc-handle">{igAction(ig.title)}</span>
+            </a>
+          ))}
+        </div>
       </div>
-      <div class="social-grid">
-        {socialLinks.map((l) => (
-          <a class="social-card" href={l.url} target="_blank" rel="me noopener">
-            <span class="sc-label">{l.label}</span>
-            <span class="sc-title">{l.title}</span>
-            <span class="sc-handle mono">{l.handle} ↗</span>
-          </a>
-        ))}
-        {s.instagram.map((ig) => (
-          <a class="social-card" href={ig.url} target="_blank" rel="noopener">
-            <span class="sc-label">{ig.label}</span>
-            <span class="sc-title">{ig.title}</span>
-            <span class="sc-handle mono">instagram.com ↗</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <script is:inline define:vars={{ email }}>
-    function cgCopy(text, btn, label) {
-      const done = () => {
-        if (!btn.dataset.origLabel) btn.dataset.origLabel = label;
-        if (btn.dataset.copyTimer) clearTimeout(Number(btn.dataset.copyTimer));
-        btn.classList.add('is-copied');
-        btn.textContent = 'Copied ✓';
-        btn.dataset.copyTimer = String(setTimeout(() => {
-          btn.classList.remove('is-copied');
-          btn.textContent = btn.dataset.origLabel;
-          delete btn.dataset.copyTimer;
-        }, 1800));
-      };
-      const fallback = () => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        ta.remove();
-        done();
-      };
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(done).catch(fallback);
-      } else {
-        fallback();
-      }
-    }
-
-    function initContact() {
-      const copyBtn = document.querySelector('[data-copy-email]');
-      if (copyBtn && !copyBtn.dataset.bound) {
-        copyBtn.dataset.bound = '1';
-        copyBtn.addEventListener('click', () => cgCopy(email, copyBtn, 'Copy Email'));
+    <script is:inline define:vars={{ email }}>
+      function cgCopy(text, btn, label) {
+        const done = () => {
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = label;
+          if (btn.dataset.copyTimer) clearTimeout(Number(btn.dataset.copyTimer));
+          btn.classList.add('is-copied');
+          btn.textContent = 'Copied ✓';
+          btn.dataset.copyTimer = String(setTimeout(() => {
+            btn.classList.remove('is-copied');
+            btn.textContent = btn.dataset.origLabel;
+            delete btn.dataset.copyTimer;
+          }, 1800));
+        };
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+          done();
+        };
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
       }
 
-      const pills = document.querySelectorAll('.topic-pills [data-topic]');
-      const subj = document.getElementById('inquiry-subject');
-      const noteEl = document.getElementById('inquiry-note');
-      const mailto = document.getElementById('inquiry-mailto');
-      const copyTpl = document.getElementById('inquiry-copy');
-      if (!pills.length || !subj || !noteEl || !mailto) return;
+      function initContact() {
+        const copyBtn = document.querySelector('[data-copy-email]');
+        if (copyBtn && !copyBtn.dataset.bound) {
+          copyBtn.dataset.bound = '1';
+          copyBtn.addEventListener('click', () => cgCopy(email, copyBtn, 'Copy email'));
+        }
 
-      let activeSubject = '';
-      function render(btn) {
-        activeSubject = btn.dataset.subject || '';
-        subj.textContent = 'Subject: ' + activeSubject;
-        noteEl.textContent = btn.dataset.note || '';
-        mailto.href = 'mailto:' + email + '?subject=' + encodeURIComponent(activeSubject);
+        const pills = document.querySelectorAll('.topic-pills [data-topic]');
+        const subj = document.getElementById('inquiry-subject');
+        const noteEl = document.getElementById('inquiry-note');
+        const mailto = document.getElementById('inquiry-mailto');
+        const copyTpl = document.getElementById('inquiry-copy');
+        if (!pills.length || !subj || !noteEl || !mailto) return;
+
+        let activeSubject = '';
+        function render(btn) {
+          activeSubject = btn.dataset.subject || '';
+          subj.textContent = 'Subject: ' + activeSubject;
+          noteEl.textContent = btn.dataset.note || '';
+          mailto.href = 'mailto:' + email + '?subject=' + encodeURIComponent(activeSubject);
+        }
+        function select(btn) {
+          pills.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          render(btn);
+        }
+        pills.forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', () => select(btn));
+        });
+        const pressed = document.querySelector('.topic-pills [data-topic][aria-pressed="true"]') || pills[0];
+        if (pressed) render(pressed);
+        if (copyTpl && !copyTpl.dataset.bound) {
+          copyTpl.dataset.bound = '1';
+          copyTpl.addEventListener('click', () =>
+            cgCopy(activeSubject, copyTpl, 'Copy subject'),
+          );
+        }
       }
-      function select(btn) {
-        pills.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        render(btn);
-      }
-      pills.forEach((btn) => {
-        if (btn.dataset.bound) return;
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', () => select(btn));
-      });
-      const pressed = document.querySelector('.topic-pills [data-topic][aria-pressed="true"]') || pills[0];
-      if (pressed) render(pressed);
-      if (copyTpl && !copyTpl.dataset.bound) {
-        copyTpl.dataset.bound = '1';
-        copyTpl.addEventListener('click', () =>
-          cgCopy(activeSubject, copyTpl, 'Copy Subject'),
-        );
-      }
-    }
-    document.addEventListener('astro:page-load', initContact);
-  </script>
+      document.addEventListener('astro:page-load', initContact);
+    </script>
   </div>
 </BaseLayout>

@@ -1,33 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GrantPanels from '../components/GrantPanels.astro';
-import { profile } from '../lib/data';
+import { profile, projects, services, triviaMatches, triviaDate } from '../lib/data';
 import '../styles/systems-grants.css';
+
+const listedCount = services.length;
+const probedCount = services.filter((s) => s.probeInEdge && s.healthUrl).length;
+const featuredCount = services.filter((s) => s.featuredInStrip).length;
+
+const [, promise] = profile.team;
+const promisePortfolio = promise?.links.find((l) => l.label.toLowerCase().includes('portfolio'))?.url;
 ---
 
 <BaseLayout
   title="60-Second Quick Pitch | Creative Grace"
-  description="A 60-second scannable pitch for Creative Grace, a software, AI, and aerospace product company in Lagos: four tracks covering AI & agent grants, aerospace, hackathons, and systems work, with live URLs and verified metrics."
+  description="A 60-second pitch for Creative Grace, a software, AI, and aerospace product company in Lagos, covering AI & Agents, Aerospace, Hackathons, and Systems with linked evidence."
 >
   <div class="cg-grants">
     <!-- Print-only compact dossier: shown only in @media print -->
     <div class="print-only print-dossier" aria-hidden="true">
-      <h1>Creative Grace - software, AI, and aerospace product company, Lagos</h1>
+      <h1>Creative Grace: software, AI, and aerospace product company, Lagos</h1>
       <p>
-        <strong>{profile.name}</strong> (Founder &amp; CEO) · Promise Oluwatosin Grace (CFO) ·
-        {profile.location} · WAT / UTC+1 · <strong>{profile.email}</strong> ·
+        <strong>{profile.name}</strong> (Founder &amp; CEO) ·
+        <strong>{promise?.name ?? 'Promise Oluwatosin Grace'}</strong> (CFO{promisePortfolio ? `, ${promisePortfolio.replace('https://', '')}` : ''}) ·
+        {profile.location} · WAT (UTC+1) · <strong>{profile.email}</strong> ·
         creativegrace.tech · github.com/DrDanielGrace · linkedin.com/in/danielayobamidelegrace
       </p>
       <p class="print-metrics">
-        <strong>Proof:</strong> 16 shipped systems · 5 live subdomains ·
-        Concordium Trusted Agents (CIS-8004, x402, EU AI Act audit chain) ·
-        79,300+ CG Trivia matches · 3 Qt 6.12 C++ crash fixes (ASan reproducers) ·
-        SkyPass SGP4 pass predictor
+        <strong>Snapshot ({triviaDate}):</strong> {projects.length} listed projects · {listedCount} listed subdomains ({probedCount} configured checks, {featuredCount} featured) ·
+        {triviaMatches} CG Trivia matches · 3 proposed Qt 6.12 crash fixes · SkyPass offline satellite tracker
       </p>
       <p class="print-creds">
         <strong>Credentials:</strong> Lagos Aviation Academy Flight Dispatch (Basic 2025, Advanced 2026) ·
-        FAA Safety Team / NAFI · Harvard CS50x &amp; CS50P · Anthropic AI Fluency
-        <br />
+        FAA Safety Team / NAFI · Harvard CS50x &amp; CS50P · Anthropic AI Fluency ·
         <strong>AI evaluation:</strong> Fleet AI · Outlier · Stellar AI
       </p>
       <hr />
@@ -35,16 +40,12 @@ import '../styles/systems-grants.css';
 
     <section class="section grants-hero no-print">
       <div class="container grants-hero-inner">
-        <span class="page-kicker">Quick pitch</span>
-        <h1 class="page-title">In a hurry? Here's the 60-second pitch.</h1>
+        <h1 class="page-title">The 60-second pitch.</h1>
         <p class="page-lead">
-          Pick your track: each panel leads with the three proof points most relevant to that program.
-          Everything links back to live systems or public code. Append
-          <code class="mono">?track=ai-grants|aerospace|hackathons|systems</code> to preselect
-          (legacy <code class="mono">cognition|anthropic|openai</code> still work).
+          We build software, games and flight tools in Lagos. Choose a topic to see three examples.
         </p>
         <div class="grants-hero-actions">
-          <button class="btn btn-ghost" type="button" data-print-pdf>Export 1-Page PDF ↓</button>
+          <button class="btn btn-ghost" type="button" data-print-pdf>Print or save as PDF</button>
         </div>
       </div>
     </section>
@@ -52,13 +53,26 @@ import '../styles/systems-grants.css';
     <section class="section grants-main">
       <div class="container grants-main-inner">
         <div class="grants-panel-card">
-          <GrantPanels idPrefix="page" />
+          <GrantPanels idPrefix="page" showContactRow={false} />
         </div>
+
+        <div class="print-only print-summary" aria-hidden="true">
+          <hr />
+          <p class="print-summary-head"><strong>Other focus areas</strong></p>
+          <ul>
+            <li><strong>AI &amp; Agents:</strong> CG Trivia ({triviaMatches} matches, {triviaDate}), Covenant Jury Guide, and Concordium Trusted Agents.</li>
+            <li><strong>Aerospace:</strong> SkyPass offline satellite tracker, flight tracking, and drone planning tools.</li>
+            <li><strong>Hackathons:</strong> Delphi Research Agent ($7,250 competition prize pool) and the live Hackathon Command Center.</li>
+            <li><strong>Systems:</strong> Three proposed Qt 6.12 crash fixes, STONK (internal GPU build), Chessmaster AI 2.0, and Open Grammarly.</li>
+          </ul>
+        </div>
+
         <div class="grants-contact no-print">
           <span class="grants-contact-label">Contact</span>
           <a href={`mailto:${profile.email}`}>{profile.email}</a>
-          <a href={profile.socials.xPrimary}>@DrDanielGrace</a>
-          <a href={profile.socials.linkedin}>LinkedIn</a>
+          <a href={profile.socials.github} target="_blank" rel="noopener">GitHub ↗</a>
+          <a href={profile.socials.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="/contact">Enquiry guide →</a>
         </div>
       </div>
     </section>

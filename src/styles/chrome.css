@@ -1,0 +1,183 @@
+/* Scoped chrome refinements: header, mobile nav, command palette, footer.
+   Loaded from Nav.astro so global.css stays untouched. */
+
+/* Keep header wordmark immediately legible (no half-drawn clip-path on load). */
+.site-nav .brand .brand-script,
+.site-nav .brand .cg-brand-reveal {
+  animation: none !important;
+  clip-path: none !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 480px) {
+  .site-nav .nav-inner {
+    gap: 8px;
+  }
+  .site-nav .brand .brand-script {
+    height: 20px;
+  }
+  .site-nav .nav-actions {
+    gap: 6px;
+  }
+}
+
+/* Primary nav & mobile drawer touch/type polish */
+.site-nav .nav-links a {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* Switch to mobile drawer below 1024px to prevent nav-inner overflow (e.g. at 900px) */
+@media (max-width: 1023px) {
+  .site-nav .nav-links { display: none; }
+  .site-nav .menu-toggle { display: inline-flex; width: 40px; height: 40px; }
+  .site-nav .theme-toggle { width: 40px; height: 40px; }
+  .site-nav .universe-btn,
+  .site-nav .cmd-trigger { height: 40px; min-height: 40px; }
+  .site-nav .nav-inner { gap: var(--space-3); }
+}
+
+/* Keep longer primary labels comfortable at 1024px–1280px without colliding with actions */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .site-nav .nav-inner {
+    gap: 12px;
+  }
+  .site-nav .nav-links {
+    gap: 2px;
+  }
+  .site-nav .nav-links a {
+    font-size: 14px;
+    padding: 0 9px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1120px) {
+  .site-nav .nav-links a {
+    font-size: 13.5px;
+    padding: 0 7px;
+  }
+  .site-nav .universe-label {
+    display: none;
+  }
+  .site-nav .btn-grant {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* Keep header controls comfortably inside 320px */
+@media (max-width: 360px) {
+  .site-nav .nav-inner {
+    gap: 6px;
+  }
+  .site-nav .nav-actions {
+    gap: 4px;
+  }
+  .site-nav .universe-btn,
+  .site-nav .cmd-trigger,
+  .site-nav .menu-toggle,
+  .site-nav .theme-toggle {
+    min-width: 36px;
+    padding-inline: 6px;
+  }
+}
+
+.mobile-drawer > a {
+  font-size: 16px;
+}
+
+/* Command palette mobile wrapping & clearer hierarchy */
+dialog.cmd-palette .cp-head input {
+  font-size: 16px;
+}
+
+dialog.cmd-palette .cp-status {
+  font-size: 13px;
+}
+
+dialog.cmd-palette .cp-group {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+dialog.cmd-palette .cp-item .cp-label {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+dialog.cmd-palette .cp-item .cp-hint {
+  font-size: 12px;
+}
+
+@media (max-width: 540px) {
+  dialog.cmd-palette {
+    width: calc(100vw - 20px);
+    max-width: none;
+  }
+  dialog.cmd-palette .cp-item {
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  dialog.cmd-palette .cp-item .cp-label {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  dialog.cmd-palette .cp-item .cp-hint {
+    padding-top: 2px;
+    font-size: 11px;
+  }
+}
+
+/* Footer hierarchy, non-splitting RC number, secondary metadata row */
+.site-footer .footer-legal {
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.site-footer .footer-col h2 {
+  font-size: 13px;
+}
+
+.site-footer .footer-col a {
+  font-size: 15px;
+}
+
+.site-footer .footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.site-footer .footer-bottom .footer-note {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.site-footer .footer-meta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.site-footer .footer-meta-links a {
+  color: #AFC0F5;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.site-footer .footer-meta-links a:hover {
+  color: #FFFFFF;
+}

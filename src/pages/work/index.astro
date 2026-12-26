@@ -6,30 +6,36 @@ import '../../styles/work-lab.css';
 ---
 
 <BaseLayout
-  title="All Projects · Creative Grace"
-  description="Browse and filter all 16 Creative Grace systems across aerospace, AI agents, low-level systems, distributed systems, hackathons, and 3D studios."
+  title="Projects · Creative Grace"
+  description="Browse and filter all 16 Creative Grace projects across aerospace, AI agents, systems, distributed systems, hackathons, and 3D studios."
 >
   <div class="cg-work">
     <section class="section work-hero">
       <div class="container">
-        <span class="page-kicker">Project catalogue</span>
-        <h1 class="page-title">All 16 shipped systems.</h1>
+        <h1 class="page-title">Projects</h1>
         <p class="page-lead">
-          Filter by discipline or search across live production products, open-source tooling, and local builds.
-          Try the interactive calculators in the <a href="/lab">Aviation &amp; Orbital Lab</a> or check live service health in <a href="/systems">/systems</a>.
+          Browse our games, software and flight tools. <a href="/lab">Try the flight lab →</a>
         </p>
-      </div>
-    </section>
-
-    <section class="section" id="categories" aria-label="Browse projects by category">
-      <div class="container">
-        <CategoryBrowse />
       </div>
     </section>
 
     <section class="section" id="projects" aria-label="Project showcase">
       <div class="container">
         <ProjectGrid />
+      </div>
+    </section>
+
+    <section class="section cat-guide-section" id="categories" aria-label="Browse projects by category">
+      <div class="container">
+        <details class="cat-guide-details">
+          <summary class="cat-guide-summary">
+            <span class="cat-guide-summary-title">Category guide</span>
+            <span class="cat-guide-summary-meta">Explore by discipline</span>
+          </summary>
+          <div class="cat-guide-body">
+            <CategoryBrowse />
+          </div>
+        </details>
       </div>
     </section>
   </div>

@@ -203,6 +203,7 @@
   --panel-position: 60% center;
 }
 
+.cg-home #show h1 a[href="/work"],
 .cg-home #show h1 a[href="#software"] {
   --panel: var(--canyon);
   --panel-position: center;
@@ -579,13 +580,13 @@
 .cg-home .match-count {
   margin: 28px 0 0;
   color: var(--cobalt);
-  font: 680 clamp(62px, 7vw, 126px)/.9 'Bricolage Grotesque', sans-serif;
+  font: 680 clamp(36px, 3.6vw, 58px)/.9 'Bricolage Grotesque', sans-serif;
   letter-spacing: -.055em;
 }
 
 .cg-home .match-note {
   margin: 8px 0 26px;
-  font-size: clamp(18px, 1.4vw, 23px);
+  font-size: clamp(16px, 1.2vw, 19px);
   color: #3D4962;
 }
 
@@ -1492,6 +1493,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cg-home .slide-buttons [data-slide="play"] {
+    display: none;
+  }
   .cg-home,
   .cg-home *,
   .cg-home *::before,
@@ -1499,5 +1503,115 @@
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+
+/* === Text-as-design refinements (hierarchy, mobile CTA, consistent icons, feedback) === */
+.cg-home #action .action-short {
+  display: none;
+}
+
+.cg-home #action {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* Clear active marker on hero accordion panel */
+.cg-home #show[data-active="0"] h1 a:nth-child(1),
+.cg-home #show[data-active="1"] h1 a:nth-child(2),
+.cg-home #show[data-active="2"] h1 a:nth-child(3) {
+  box-shadow: inset 0 -4px 0 var(--gold);
+}
+
+/* Keep six section links quieter beneath the hero */
+.cg-home .divisions a {
+  font-size: 14px;
+  font-weight: 620;
+  color: #303B55;
+}
+
+:root[data-theme="dark"] .cg-home .divisions a {
+  color: #CFD7E7;
+}
+
+/* Keep division icons visible across 961–1100px laptop width instead of dropping them */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .cg-home .divisions svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .cg-home .divisions a {
+    justify-content: flex-start;
+    text-align: left;
+    gap: 7px;
+    padding: 10px 0.8vw;
+    font-size: 13px;
+  }
+}
+
+/* One-line CG Trivia description above the match count */
+.cg-home .match-intro {
+  margin: 10px 0 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.45;
+  color: #3D4962;
+}
+
+:root[data-theme="dark"] .cg-home .match-intro {
+  color: #CFD7E7;
+}
+
+/* Distinguish interactive answer feedback from static learning disclaimer */
+.cg-home #education .cw-status:not(:empty) {
+  padding: 12px 16px;
+  border-left: 3px solid var(--cobalt);
+  background: rgba(53, 87, 183, 0.08);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+:root[data-theme="dark"] .cg-home #education .cw-status:not(:empty) {
+  border-left-color: #93ADFF;
+  background: rgba(147, 173, 255, 0.12);
+  color: #F4F1EB;
+}
+
+.cg-home #education .cw-note {
+  font-size: 14px;
+}
+
+/* Balanced decorative quote mark so the quote itself carries the hierarchy */
+.cg-home blockquote span {
+  top: -16px;
+  left: -4px;
+  font-size: 72px;
+  opacity: 0.72;
+}
+
+.cg-home .about-story p {
+  font-size: clamp(16px, 1.25vw, 18px);
+}
+
+.cg-home .kicker {
+  font-size: 13px;
+}
+
+.cg-home .update-list span {
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .cg-home #action .action-full {
+    display: none;
+  }
+  .cg-home #action .action-short {
+    display: inline;
+  }
+  .cg-home blockquote span {
+    top: -12px;
+    font-size: 52px;
   }
 }

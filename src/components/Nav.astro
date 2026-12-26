@@ -1,6 +1,7 @@
 ---
 import { UNIVERSE_GROUPS } from '../lib/data';
 import BrandMark from './BrandMark.astro';
+import '../styles/chrome.css';
 ---
 
 <header class="site-nav">
@@ -29,15 +30,15 @@ import BrandMark from './BrandMark.astro';
         <path d="M44 4.5A10.5 10.5 0 0 1 54.5 15" fill="none" stroke="url(#nav-gold-grad)" stroke-width="2.4" stroke-linecap="round" />
         <circle cx="54.5" cy="15" r="3" fill="url(#nav-gold-grad)" />
       </svg>
-      <BrandMark variant="script" class="brand-script" animate />
+      <BrandMark variant="script" class="brand-script" />
       <span class="sr-only">Creative Grace</span>
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="/systems">Systems</a>
-      <a href="/#projects">Projects</a>
-      <a href="/#aerospace">Story</a>
-      <a href="/#team">Team</a>
-      <a href="/#writing">Writing</a>
+      <a href="/systems">Service status</a>
+      <a href="/work">Projects</a>
+      <a href="/#about">Our story</a>
+      <a href="/contact#team">Team</a>
+      <a href="/#writing">Project notes</a>
       <a href="/contact">Contact</a>
     </nav>
     <div class="nav-actions">
@@ -122,11 +123,11 @@ import BrandMark from './BrandMark.astro';
     </div>
   </div>
   <div class="mobile-drawer" id="mobile-nav-drawer" hidden>
-    <a href="/systems">Systems</a>
-    <a href="/#projects">Projects</a>
-    <a href="/#aerospace">Story</a>
-    <a href="/#team">Team</a>
-    <a href="/#writing">Writing</a>
+    <a href="/systems">Service status</a>
+    <a href="/work">Projects</a>
+    <a href="/#about">Our story</a>
+    <a href="/contact#team">Team</a>
+    <a href="/#writing">Project notes</a>
     <a href="/grants">Quick Pitch</a>
     <a href="/contact">Contact</a>
     <div class="drawer-universe">

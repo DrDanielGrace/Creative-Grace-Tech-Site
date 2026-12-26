@@ -8,6 +8,17 @@ interface Props {
 const { project: p } = Astro.props;
 const chip = statusChip(p.status);
 const probed = isProbedService(p.serviceId);
+
+const CARD_EXCERPTS: Record<string, string> = {
+  skypass: 'ISS (ZARYA) · TLE: cache\n2026-12-02 19:39 WAT · 6m 14s\n37.3° max · 6.5244°N, 3.3792°E',
+  'concordium-trusted-agents': 'HTTP/1.1 402 Payment Required\nx402 · CIS-8004 verified\nAudit entry #148 anchored',
+  'qt-6-12-a11y-fixes': 'QAccessibleTable::modelChange()\nAfter patch: 3 tests passed\n0 ASan reports',
+  'covenant-jury-guide': 'POST /v1/reviews\n3/3 deterministic checks passed\nZero LLM spend',
+  'delphi-evidence-agent': '14 primary sources crawled\n9 kept · 5 rejected\nTelegram approval #42',
+  'stonk-metal-gpu': 'keccak_f1600 · 24 rounds\nM3 Pro (18 cores)\nCPU verifier match · audit.jsonl',
+};
+
+const cardPreview = p.media.preview ? (CARD_EXCERPTS[p.slug] ?? p.media.preview) : null;
 ---
 
 <a
@@ -16,6 +27,15 @@ const probed = isProbedService(p.serviceId);
   data-cats={p.categories.join(' ')}
   transition:name={`project-${p.slug}`}
 >
+  <span class="card-top">
+    <h2 class="card-title">{p.title}</h2>
+    <span
+      class:list={['chip', chip.cls]}
+      data-telemetry-service={p.serviceId}
+      data-probed={p.serviceId ? (probed ? 'true' : 'false') : undefined}
+    >{chip.label}</span>
+  </span>
+  <p class="card-tagline">{p.tagline}</p>
   {p.media.type === null ? (
     <span class="card-slot-media is-empty" aria-hidden="true"></span>
   ) : (
@@ -32,8 +52,8 @@ const probed = isProbedService(p.serviceId);
           {p.media.caption && <span class="card-cap">{p.media.caption}</span>}
         </span>
       )}
-      {p.media.type === 'terminal' && p.media.preview && (
-        <span class="terminal" aria-hidden="true">{p.media.preview}</span>
+      {p.media.type === 'terminal' && cardPreview && (
+        <span class="terminal" aria-hidden="true">{cardPreview}</span>
       )}
       {p.media.type === 'youtube' && p.media.videoId && (
         <span class="card-media">
@@ -48,15 +68,6 @@ const probed = isProbedService(p.serviceId);
       )}
     </span>
   )}
-  <span class="card-top">
-    <h3 class="card-title">{p.title}</h3>
-    <span
-      class:list={['chip', chip.cls]}
-      data-telemetry-service={p.serviceId}
-      data-probed={p.serviceId ? (probed ? 'true' : 'false') : undefined}
-    >{chip.label}</span>
-  </span>
-  <p class="card-tagline">{p.tagline}</p>
   <ul class="card-metrics">
     {p.metrics.slice(0, 4).map((m) => <li class="num">{m}</li>)}
   </ul>

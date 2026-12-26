@@ -6,7 +6,7 @@
   "location": "Lagos, Nigeria",
   "coordinates": "6.52°N, 3.38°E · WAT",
   "email": "daniel@creativegrace.tech",
-  "bio": "Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria founded by Daniel Ayobamidele Grace (Founder & CEO, trained flight dispatcher) with Promise Oluwatosin Grace (CFO). The company ships across AI systems and agents, aerospace tools, low-level systems, distributed systems and verification, live hackathons, and 3D studios: Concordium Trusted Agents (CIS-8004 + x402 + EU AI Act audit chain), CG Trivia (79,300+ matches), Covenant Jury Guide API, 3 Qt 6.12 C++ crash patches with ASan reproducers, an internal Apple Metal Keccak GPU solver, and SkyPass.",
+  "bio": "Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria, founded by Daniel Ayobamidele Grace (Founder & CEO, trained flight dispatcher) with Promise Oluwatosin Grace (CFO). We build practical tools people can try right away: live trivia duels on CG Trivia ({{triviaMatches}} matches as of {{triviaDate}}), automated draft checks on Covenant Jury Guide, offline satellite pass tracking on SkyPass, and open-source software on GitHub.",
   "socials": {
     "github": "https://github.com/DrDanielGrace",
     "linkedin": "https://www.linkedin.com/in/danielayobamidelegrace",
@@ -78,43 +78,43 @@
   ],
   "grantTracks": {
     "ai-grants": {
-      "label": "AI & Agent Grants",
-      "angle": "Product company running live autonomous agent systems and public evaluation tooling from Lagos.",
-      "customIntro": "Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria, founded by Daniel Ayobamidele Grace (Founder & CEO) with Promise Oluwatosin Grace (CFO). The company runs live agent products in production: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 on-chain agent verification, x402 CCD micropayments, EU AI Act hash-chained audit log), CG Trivia (79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts), and the Covenant Jury Guide API (three deterministic local checks before any LLM call). Founder Daniel Grace also evaluates frontier AI hands-on through Fleet AI, Outlier, and Stellar AI work, which keeps the builds honest about what agents actually do in production.",
+      "label": "AI & Agents",
+      "angle": "We build AI tools that people can test in public today.",
+      "customIntro": "Creative Grace is a software, AI, and aerospace company in Lagos, Nigeria, founded by Daniel Ayobamidele Grace with Promise Oluwatosin Grace (CFO). We run CG Trivia, a free game where people and AI players face off ({{triviaMatches}} matches as of {{triviaDate}}). We also run Covenant Jury Guide, which checks writing rules before calling an AI model, and Concordium Trusted Agents, a research demo that records each agent step in a verifiable log. Daniel also reviews AI systems through Fleet AI, Outlier, and Stellar AI.",
       "points": [
-        "<strong>Concordium Trusted Agents</strong> (hackathon.creativegrace.tech/concordium): CIS-8004 agent verification, x402 CCD micropayments, EU AI Act hash-chained audit log.",
-        "<strong>CG Trivia</strong> (cgtrivia.creativegrace.tech): 79,300+ matches, ~9,700 LOC Python, 109 tests, automated prize payouts.",
-        "<strong>Covenant Jury Guide + hands-on AI evaluation</strong>: three deterministic local checks before LLM spend; Fleet AI, Outlier, and Stellar AI evaluation work."
+        "<a href=\"https://cgtrivia.creativegrace.tech\" target=\"_blank\" rel=\"noopener\"><strong>CG Trivia ↗</strong></a>: a live game where humans and AI players compete ({{triviaMatches}} matches as of {{triviaDate}}).",
+        "<a href=\"https://jury.creativegrace.tech\" target=\"_blank\" rel=\"noopener\"><strong>Covenant Jury Guide ↗</strong></a>: runs three simple rule checks on a draft before paying for an AI review.",
+        "<a href=\"https://hackathon.creativegrace.tech/concordium\" target=\"_blank\" rel=\"noopener\"><strong>Concordium Trusted Agents ↗</strong></a>: a research demo with agent identity checks and a recorded step-by-step log. Daniel also reviews AI work for Fleet AI, Outlier, and Stellar AI."
       ]
     },
     "aerospace": {
-      "label": "Aerospace & Flight Systems",
-      "angle": "Flight-dispatch-trained team working toward aerospace software built in Africa.",
-      "customIntro": "Creative Grace is a software, AI, and aerospace product company in Lagos working toward aerospace software built in Africa. Founder Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) with FAA Safety Team / NAFI performance-charts case studies. The team builds the tools African aviation needs: SkyPass, an offline SGP4 satellite pass predictor for 3G Android; a Live Flight Tracker on OpenSky ADS-B; and a Drone Mission Planner with dispatch-grade reserve math.",
+      "label": "Aerospace",
+      "angle": "Flight-dispatch training paired with simple tools built in Lagos.",
+      "customIntro": "Creative Grace is a software, AI, and aerospace company in Lagos building practical aviation tools for Africa. Founder Daniel Ayobamidele Grace trained in commercial Flight Dispatch at Lagos Aviation Academy (Basic 2025, Advanced 2026) and completed FAA Safety Team / NAFI performance-chart case studies. We build SkyPass so people can check satellite passes offline on Android, alongside an interactive fuel and pass-visibility lab.",
       "points": [
-        "<strong>Flight Dispatch trained</strong>: Lagos Aviation Academy (Basic 2025, Advanced 2026) plus FAA Safety Team / NAFI performance-charts case studies.",
-        "<strong>SkyPass</strong>: offline SGP4 satellite pass predictor for 3G Android, built for African ground stations; real Lagos CLI output on GitHub.",
-        "<strong>Live Flight Tracker + Drone Mission Planner</strong>: OpenSky ADS-B tracking and dispatch-grade mission planning, both open source."
+        "<strong>Flight Dispatch training</strong>: Lagos Aviation Academy (Basic 2025, Advanced 2026) and FAA Safety Team / NAFI performance-chart case studies.",
+        "<a href=\"/work/skypass\"><strong>SkyPass →</strong></a>: helps you check when a satellite will pass overhead, even without a steady mobile signal (<a href=\"https://github.com/DrDanielGrace/skypass\" target=\"_blank\" rel=\"noopener\">GitHub ↗</a>).",
+        "<a href=\"/lab\"><strong>Aviation &amp; Orbital Lab →</strong></a>: interactive learning tools for fuel estimates and satellite visibility, plus open-source flight tracking and drone planning projects."
       ]
     },
     "hackathons": {
-      "label": "Hackathons & Accelerators",
-      "angle": "Lean product company that ships production systems fast: verified agents and real arena history.",
-      "customIntro": "Creative Grace ships fast on lean budgets: Concordium Trusted Agents (hackathon.creativegrace.tech/concordium: CIS-8004 verified research agent, x402 CCD micropayments, EU AI Act hash-chained audit log), a Delphi Research Agent (hackathon.creativegrace.tech/delphi, built for Gensyn's Delphi Agent Arena with a $7,250 prize pool, plus verified SDK bug reports), and CG Trivia plus open-source systems on GitHub (SkyPass, Qt 6.12 C++ crash fixes, Chessmaster AI 2.0, Open Grammarly). A two-person team pairs with AI coding agents to cover design, code, and operations.",
+      "label": "Hackathons",
+      "angle": "A two-person team that ships working demos quickly.",
+      "customIntro": "Creative Grace is a small team in Lagos that ships working demos fast. We built Concordium Trusted Agents to show verifiable agent steps, and the Delphi Research Agent for Gensyn’s Delphi Agent Arena (which had a $7,250 competition prize pool). We also run the live game CG Trivia ({{triviaMatches}} matches as of {{triviaDate}}) and share separate open-source projects on GitHub.",
       "points": [
-        "<strong>Concordium Trusted Agents</strong>: CIS-8004 verified research agent with x402 CCD micropayments and EU AI Act audit chain, live at hackathon.creativegrace.tech/concordium.",
-        "<strong>Delphi Research Agent</strong>: built for Gensyn's Delphi Agent Arena ($7,250 prize pool) plus verified SDK bug reports; live at hackathon.creativegrace.tech/delphi.",
-        "<strong>CG Trivia + open-source systems</strong>: 79,300+ matches with automated prize payouts; SkyPass, Chessmaster AI 2.0, and Open Grammarly ship open source."
+        "<a href=\"https://hackathon.creativegrace.tech/concordium\" target=\"_blank\" rel=\"noopener\"><strong>Concordium Trusted Agents ↗</strong></a>: a live research demo that verifies agent identity and logs each step.",
+        "<a href=\"https://hackathon.creativegrace.tech/delphi\" target=\"_blank\" rel=\"noopener\"><strong>Delphi Research Agent ↗</strong></a>: built for Gensyn’s Delphi Agent Arena ($7,250 competition prize pool) to gather and review primary sources.",
+        "<a href=\"https://cgtrivia.creativegrace.tech\" target=\"_blank\" rel=\"noopener\"><strong>CG Trivia ↗</strong></a>: live trivia duels ({{triviaMatches}} matches as of {{triviaDate}}). Our separate open-source tools live on <a href=\"https://github.com/DrDanielGrace\" target=\"_blank\" rel=\"noopener\">GitHub ↗</a>."
       ]
     },
     "systems": {
-      "label": "Systems & Full-Stack",
-      "angle": "Low-level systems engineering: C++ crash patches, GPU shaders, and native bridges.",
-      "customIntro": "Creative Grace works below the framework layer: three Qt 6.12 C++ accessibility crash patches with ASan reproducers (QTBUG-149629, QAccessibleTable::modelChange, and a macOS Cocoa -1 subscript guard), a native ARM64 Stockfish 19 UCI bridge inside Chessmaster AI 2.0, and Open Grammarly (a zero-cloud Harper WASM checker) in public GitHub repos, alongside an internal 24-round Keccak Apple Metal GPU shader and Swift verifier on M3 Pro.",
+      "label": "Systems",
+      "angle": "We fix tricky bugs and build fast local tools.",
+      "customIntro": "Creative Grace works on reliability and speed close to the hardware. We submitted three accessibility crash fixes for Qt 6.12 with reproducible test cases, built an internal GPU test project on Apple Silicon with an independent CPU checker, and published open-source desktop tools on GitHub including Chessmaster AI 2.0 and Open Grammarly.",
       "points": [
-        "<strong>3 Qt 6.12 C++ patches</strong>: accessibility crash fixes with ASan reproducers (QTBUG-149629, QAccessibleTable::modelChange, macOS Cocoa -1 subscript guard).",
-        "<strong>STONK</strong>: hand-written 24-round Keccak Metal GPU shader plus Swift worker on Apple M3 Pro (internal build, cross-checked by an independent Python CPU verifier).",
-        "<strong>Chessmaster AI 2.0 + Open Grammarly</strong>: native ARM64 Stockfish 19 UCI bridge; zero-cloud Harper WASM grammar checker, both open source."
+        "<a href=\"/work/qt-6-12-a11y-fixes\"><strong>Qt 6.12 crash fixes →</strong></a>: three proposed patches for accessibility crashes, each backed by reproducible test cases.",
+        "<a href=\"/work/stonk-metal-gpu\"><strong>STONK (internal build) →</strong></a>: a GPU compute experiment on Apple Silicon, double-checked by a separate CPU script.",
+        "<a href=\"https://github.com/DrDanielGrace\" target=\"_blank\" rel=\"noopener\"><strong>Chessmaster AI 2.0 &amp; Open Grammarly ↗</strong></a>: open-source desktop tools that run locally on your machine."
       ]
     }
   }

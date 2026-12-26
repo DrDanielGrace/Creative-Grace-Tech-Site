@@ -1,16 +1,24 @@
 ---
 import { profile } from '../lib/data';
+
+interface Props {
+  showHeading?: boolean;
+}
+
+const { showHeading = true } = Astro.props;
 ---
 
 <div class="aero-lab">
-  <div class="lab-head">
-    <span class="eyebrow">Engineering mini-lab</span>
-    <h3>Aviation math, live. Move the sliders.</h3>
-  </div>
+  {showHeading && (
+    <div class="lab-head">
+      <span class="eyebrow">Aerospace tools</span>
+      <h3>Move the sliders to update the estimate.</h3>
+    </div>
+  )}
 
-  <div class="lab-tabs" role="tablist" aria-label="Aerospace mini-lab">
+  <div class="lab-tabs" role="tablist" aria-label="Aerospace lab calculators">
     <button class="pill lab-tab" type="button" role="tab" id="lab-tab-fuel" aria-selected="true" aria-controls="lab-panel-fuel" tabindex="0" data-lab-tab="fuel">Flight Fuel Reserve</button>
-    <button class="pill lab-tab" type="button" role="tab" id="lab-tab-sky" aria-selected="false" aria-controls="lab-panel-sky" tabindex="-1" data-lab-tab="sky">SkyPass Visibility Window</button>
+    <button class="pill lab-tab" type="button" role="tab" id="lab-tab-sky" aria-selected="false" aria-controls="lab-panel-sky" tabindex="-1" data-lab-tab="sky">SkyPass Visibility</button>
   </div>
 
   <!-- ================= TAB 1: Fuel ================= -->
@@ -22,9 +30,22 @@ import { profile } from '../lib/data';
     </div>
     <p class="lab-preset-note mono" id="fuel-preset-note"></p>
 
+    <div class="lab-result-hero" aria-live="polite">
+      <div class="lab-result-primary">
+        <span class="lab-result-label">Estimated fuel</span>
+        <span class="lab-result-value num" id="fuel-total">-</span>
+      </div>
+      <div class="lab-result-meta">
+        <p class="lab-status" id="fuel-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
+        <p class="lab-result-note">
+          <strong>Learning example only.</strong> Real flight plans also account for taxiing, weather, and route diversions.
+        </p>
+      </div>
+    </div>
+
     <div class="lab-controls">
       <div class="lab-slider">
-        <label for="fuel-wind">Headwind / Tailwind</label>
+        <label for="fuel-wind">Headwind / tailwind</label>
         <input type="range" id="fuel-wind" min="-60" max="80" step="5" value="15" />
         <span class="lab-val num" id="fuel-wind-val">+15 kt headwind</span>
       </div>
@@ -46,12 +67,11 @@ import { profile } from '../lib/data';
       <div class="lab-metric"><span>Trip fuel</span><span class="num" id="fuel-trip">-</span></div>
       <div class="lab-metric"><span>Contingency</span><span class="num" id="fuel-contingency">-</span></div>
       <div class="lab-metric"><span>Alternate</span><span class="num" id="fuel-alternate">-</span></div>
-      <div class="lab-metric"><span>Final reserve (30 min)</span><span class="num" id="fuel-reserve">-</span></div>
-      <div class="lab-metric lab-total"><span>Total dispatch fuel</span><span class="num" id="fuel-total">-</span></div>
+      <div class="lab-metric"><span>Final reserve (30&nbsp;min)</span><span class="num" id="fuel-reserve">-</span></div>
       <div class="lab-metric"><span>Usable tank</span><span class="num" id="fuel-tank">-</span></div>
     </div>
 
-    <div class="fuel-bar" role="img" aria-label="Stacked fuel breakdown bar">
+    <div class="fuel-bar" role="img" aria-label="Stacked estimated fuel breakdown bar">
       <span class="seg seg-trip" id="bar-trip"></span>
       <span class="seg seg-cont" id="bar-cont"></span>
       <span class="seg seg-alt" id="bar-alt"></span>
@@ -64,25 +84,43 @@ import { profile } from '../lib/data';
       <span><i class="seg-res"></i>Reserve</span>
     </div>
 
-    <p class="lab-status" id="fuel-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
     <p class="lab-caveat">
-      Simplified ICAO-style dispatch estimate; real planning adds taxi fuel, ETOPS, drift-down and weather deviations.
-      Full derivation in <a href={profile.socials.mediumEssay} target="_blank" rel="noopener">"The Mathematics of Flight" ↗</a>.
+      Full derivation in <a href={profile.socials.mediumEssay} target="_blank" rel="noopener">“The Mathematics of Flight” ↗</a>.
     </p>
   </div>
 
   <!-- ================= TAB 2: SkyPass ================= -->
   <div class="lab-panel" role="tabpanel" id="lab-panel-sky" aria-labelledby="lab-tab-sky" hidden>
-    <div class="lab-presets" role="group" aria-label="Ground station presets">
-      <button class="pill" type="button" data-sky-station="lagos" aria-pressed="true">Lagos</button>
-      <button class="pill" type="button" data-sky-station="abuja" aria-pressed="false">Abuja</button>
-      <button class="pill" type="button" data-sky-station="ph" aria-pressed="false">Port Harcourt</button>
-      <button class="pill" type="button" data-sky-station="kano" aria-pressed="false">Kano</button>
+    <p class="lab-model-intro">
+      A satellite is easiest to spot when the sky above you is dark (sun below −6°) while sunlight still hits the satellite outside Earth’s shadow. Move the sliders to test this simplified spherical-Earth model.
+    </p>
+
+    <div class="lab-presets-wrap">
+      <span class="lab-presets-caption">Reference coordinates (label only)</span>
+      <div class="lab-presets" role="group" aria-label="Ground station reference coordinates">
+        <button class="pill" type="button" data-sky-station="lagos" aria-pressed="true">Lagos</button>
+        <button class="pill" type="button" data-sky-station="abuja" aria-pressed="false">Abuja</button>
+        <button class="pill" type="button" data-sky-station="ph" aria-pressed="false">Port Harcourt</button>
+        <button class="pill" type="button" data-sky-station="kano" aria-pressed="false">Kano</button>
+      </div>
     </div>
     <p class="lab-preset-note mono" id="sky-preset-note"></p>
 
     <div class="lab-sky-grid">
       <div>
+        <div class="lab-result-hero lab-result-sky" aria-live="polite">
+          <div class="lab-result-primary">
+            <span class="lab-result-label">Est. pass duration</span>
+            <span class="lab-result-value num" id="sky-duration">-</span>
+          </div>
+          <div class="lab-result-meta">
+            <p class="lab-status" id="sky-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
+            <p class="lab-result-note">
+              Simplified model only. Real pass times depend on live orbit data and your local horizon.
+            </p>
+          </div>
+        </div>
+
         <div class="lab-controls">
           <div class="lab-slider">
             <label for="sky-el">Max pass elevation</label>
@@ -100,41 +138,39 @@ import { profile } from '../lib/data';
             <span class="lab-val num" id="sky-alt-val">420 km (ISS)</span>
           </div>
         </div>
-        <div class="lab-readouts" aria-live="polite">
+
+        <div class="lab-readouts lab-readouts-sky" aria-live="polite">
           <div class="lab-metric"><span>Slant range</span><span class="num" id="sky-range">-</span></div>
           <div class="lab-metric"><span>Shadow threshold</span><span class="num" id="sky-shadow">-</span></div>
           <div class="lab-metric"><span>Orbital period</span><span class="num" id="sky-period">-</span></div>
-          <div class="lab-metric"><span>Est. pass duration</span><span class="num" id="sky-duration">-</span></div>
         </div>
-        <p class="lab-status" id="sky-status"><span class="glyph" aria-hidden="true">●</span> <span class="txt">-</span></p>
       </div>
 
-      <svg class="sky-svg" viewBox="0 0 240 154" role="img" aria-label="Sky dome showing satellite elevation, observer horizon and Earth-shadow threshold">
+      <svg class="sky-svg" viewBox="0 0 256 160" role="img" aria-label="Sky dome showing satellite elevation, observer horizon, and Earth-shadow threshold">
         <!-- ground + shadow band -->
-        <rect x="10" y="112" width="200" height="18" rx="4" class="sky-ground" />
-        <text x="14" y="124" class="sky-label">EARTH SHADOW</text>
+        <rect x="10" y="114" width="200" height="22" rx="0" class="sky-ground" />
+        <text x="16" y="128" class="sky-label">EARTH SHADOW</text>
         <!-- sky dome arc -->
-        <path d="M 30 110 A 90 90 0 0 1 210 110" class="sky-arc" />
-        <line x1="10" y1="110" x2="230" y2="110" class="sky-horizon" />
-        <text x="14" y="106" class="sky-label">HORIZON</text>
+        <path d="M 30 112 A 90 90 0 0 1 210 112" class="sky-arc" />
+        <line x1="10" y1="112" x2="214" y2="112" class="sky-horizon" />
+        <text x="16" y="106" class="sky-label">HORIZON</text>
         <!-- observer -->
-        <circle cx="120" cy="110" r="3" class="sky-observer" />
-        <text x="128" y="114" class="sky-label">OBSERVER</text>
+        <circle cx="120" cy="112" r="3.5" class="sky-observer" />
+        <text x="128" y="106" class="sky-label">OBSERVER</text>
         <!-- satellite dot (JS-positioned on the arc) -->
-        <circle id="sky-sat" cx="192" cy="56" r="4.5" class="sky-sat" />
-        <text id="sky-sat-label" x="180" y="44" class="sky-label sky-sat-label">SAT</text>
+        <circle id="sky-sat" cx="192" cy="58" r="5" class="sky-sat" />
+        <text id="sky-sat-label" x="198" y="48" class="sky-label sky-sat-label">SAT</text>
         <!-- sun elevation gauge on right edge: +15 top, -24 bottom -->
-        <line x1="222" y1="20" x2="222" y2="104" class="sky-gauge" />
-        <circle id="sky-sun-dot" cx="222" cy="72" r="3.5" class="sky-sun" />
-        <line id="sky-shadow-tick" x1="216" y1="88" x2="228" y2="88" class="sky-shadow-tick" />
-        <text x="214" y="14" class="sky-label">SUN</text>
-        <text id="sky-shadow-label" x="214" y="136" class="sky-label">SHDW</text>
+        <line x1="234" y1="24" x2="234" y2="108" class="sky-gauge" />
+        <circle id="sky-sun-dot" cx="234" cy="76" r="4" class="sky-sun" />
+        <line id="sky-shadow-tick" x1="227" y1="92" x2="241" y2="92" class="sky-shadow-tick" />
+        <text x="234" y="16" text-anchor="middle" class="sky-label">SUN</text>
+        <text id="sky-shadow-label" x="234" y="126" text-anchor="middle" class="sky-label">SHDW</text>
       </svg>
     </div>
 
     <p class="lab-caveat">
-      Spherical-Earth model with the exact SkyPass visibility gate (sun &gt; −6° glare / below shadow cone / naked-eye).
-      Real predictions use full SGP4 propagation: <a href="/work/skypass">SkyPass case study</a> ·
+      For full SGP4 pass predictions: <a href="/work/skypass">SkyPass case study →</a> ·
       <a href="https://github.com/DrDanielGrace/skypass" target="_blank" rel="noopener">github.com/DrDanielGrace/skypass ↗</a>.
     </p>
   </div>
@@ -159,7 +195,7 @@ import { profile } from '../lib/data';
   const el = (id: string) => document.getElementById(id);
   const setText = (id: string, v: string) => { const n = el(id); if (n) n.textContent = v; };
 
-  /* ---------- fuel tab ---------- */
+  /* ---------- fuel tab (calculations unchanged) ---------- */
   let fuelPreset = 'los-abv';
   function computeFuel() {
     const p = FUEL_PRESETS[fuelPreset];
@@ -200,12 +236,12 @@ import { profile } from '../lib/data';
       st.dataset.state = tight ? 'bad' : 'ok';
       st.querySelector('.glyph')!.textContent = tight ? '▲' : '●';
       st.querySelector('.txt')!.textContent = tight
-        ? `Tight Tank Margin · Fuel Stop Review (${fmt(total / p.maxFuel * 100, 1)}% of usable)`
-        : `Legal Dispatch Margin (${fmt(total / p.maxFuel * 100, 1)}% of usable)`;
+        ? `Estimated fuel use: ${fmt(total / p.maxFuel * 100, 1)}% of usable capacity (near tank limit)`
+        : `Estimated fuel use: ${fmt(total / p.maxFuel * 100, 1)}% of usable capacity`;
     }
   }
 
-  /* ---------- sky tab ---------- */
+  /* ---------- sky tab (calculations unchanged) ---------- */
   function computeSky() {
     const elDeg = Number((el('sky-el') as HTMLInputElement)?.value ?? 37);
     const sunEl = Number((el('sky-sun') as HTMLInputElement)?.value ?? -9);
@@ -228,9 +264,9 @@ import { profile } from '../lib/data';
     setText('sky-duration', `≈ ${Math.floor(durMin)}m ${String(Math.round((durMin % 1) * 60)).padStart(2, '0')}s`);
 
     let state: string, glyph: string, label: string;
-    if (sunEl > -6) { state = 'warn'; glyph = '◇'; label = 'Daytime / Glare (Sun above −6°)'; }
-    else if (sunEl < alphaShadow) { state = 'bad'; glyph = '▲'; label = `Eclipsed in Earth's Shadow (sun below ${alphaShadow.toFixed(1)}°)`; }
-    else { state = 'ok'; glyph = '●'; label = 'Visible Naked-Eye'; }
+    if (sunEl > -6) { state = 'warn'; glyph = '◇'; label = 'Unlikely to be visible: daytime or glare (sun above −6°).'; }
+    else if (sunEl < alphaShadow) { state = 'bad'; glyph = '▲'; label = `In Earth’s shadow in this example (sun below ${alphaShadow.toFixed(1)}°).`; }
+    else { state = 'ok'; glyph = '●'; label = 'You could see it without a telescope in this example.'; }
     const st = el('sky-status');
     if (st) {
       st.dataset.state = state;
@@ -239,14 +275,19 @@ import { profile } from '../lib/data';
     }
 
     // SVG: satellite dot on dome arc at angle = elevation above the east horizon
-    const cx = 120, cy = 110, r = 90;
+    const cx = 120, cy = 112, r = 90;
     const satX = cx + r * Math.cos(elRad), satY = cy - r * Math.sin(elRad);
     const sat = el('sky-sat');
     if (sat) { sat.setAttribute('cx', satX.toFixed(1)); sat.setAttribute('cy', satY.toFixed(1)); }
     const satLbl = el('sky-sat-label');
-    if (satLbl) { satLbl.setAttribute('x', (satX - 12).toFixed(1)); satLbl.setAttribute('y', (satY - 10).toFixed(1)); }
-    // sun gauge: +15° -> y=20, -24° -> y=104
-    const g = (v: number) => 20 + (15 - v) / 39 * 84;
+    if (satLbl) {
+      const offX = elDeg > 75 ? -10 : 9;
+      const offY = elDeg > 75 ? -11 : -8;
+      satLbl.setAttribute('x', (satX + offX).toFixed(1));
+      satLbl.setAttribute('y', (satY + offY).toFixed(1));
+    }
+    // sun gauge: +15° -> y=24, -24° -> y=108
+    const g = (v: number) => 24 + (15 - v) / 39 * 84;
     const sunDot = el('sky-sun-dot');
     if (sunDot) sunDot.setAttribute('cy', g(sunEl).toFixed(1));
     const tick = el('sky-shadow-tick');
@@ -298,7 +339,7 @@ import { profile } from '../lib/data';
       btn.addEventListener('click', () => {
         lab.querySelectorAll('[data-sky-station]').forEach((b) =>
           b.setAttribute('aria-pressed', String(b === btn)));
-        setText('sky-preset-note', `Ground station: ${STATIONS[btn.dataset.skyStation ?? 'lagos']}`);
+        setText('sky-preset-note', `Reference: ${STATIONS[btn.dataset.skyStation ?? 'lagos']}`);
       });
     });
     ['fuel-wind', 'fuel-alt', 'fuel-cont'].forEach((id) => {
@@ -309,7 +350,7 @@ import { profile } from '../lib/data';
       const s = el(id);
       if (s && !(s as HTMLElement).dataset.bound) { (s as HTMLElement).dataset.bound = '1'; s.addEventListener('input', computeSky); }
     });
-    setText('sky-preset-note', `Ground station: ${STATIONS.lagos}`);
+    setText('sky-preset-note', `Reference: ${STATIONS.lagos}`);
     computeFuel();
     computeSky();
   }

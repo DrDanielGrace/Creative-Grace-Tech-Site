@@ -27,12 +27,10 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
 });
 ---
 
-<div class="section-head">
-  <span class="eyebrow">Browse by category</span>
-  <h2>Six disciplines, one engineering team.</h2>
+<div class="cat-guide-intro">
   <p>
-    Every system below is real, shipped work: pick a discipline to filter the showcase, or open
-    <a href="/systems">/systems</a> for the live infrastructure directory.
+    Projects can belong to more than one discipline, so category totals exceed 16.
+    Pick a tile to filter the showcase above, or check <a href="/systems">service status →</a>
   </p>
 </div>
 
@@ -45,7 +43,7 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
       </span>
       <span class="cat-desc">{t.description}</span>
       <span class="cat-stats">
-        <span class="chip">{t.total === 1 ? '1 system' : `${t.total} systems`}</span>
+        <span class="chip">{t.total === 1 ? '1 project' : `${t.total} projects`}</span>
         {t.live > 0 && <span class="chip live">{t.live} live</span>}
         <a
           class="chip cat-hub-pill"
@@ -60,10 +58,27 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
 </div>
 
 <style>
+  .cat-guide-intro {
+    margin: 0 0 18px;
+    max-width: 66ch;
+  }
+  .cat-guide-intro p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--wl-muted);
+  }
+  .cat-guide-intro a {
+    color: var(--wl-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
   .cat-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
   @media (max-width: 1020px) {
     .cat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -75,9 +90,9 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     min-width: 0;
-    padding: 20px 22px;
+    padding: 16px 18px;
     background: #FFFFFF;
     border: 1px solid #DDD8CE;
     border-top: 2px solid transparent;
@@ -92,19 +107,13 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     border-top-color: transparent;
     color: #CFD7E7;
   }
-  /* A subgrid item cannot be a size query container: narrow-tile adjustments
-     use the viewport media query instead of @container. */
   @supports (grid-template-rows: subgrid) {
     .cat-tile {
       display: grid;
       grid-template-rows: subgrid;
       grid-row: span 3;
-      row-gap: var(--space-3);
+      row-gap: var(--space-2);
     }
-  }
-  @media (max-width: 420px) {
-    .cat-tile { padding: 16px; gap: var(--space-2); }
-    .cat-desc { font-size: 0.82rem; }
   }
   .cat-tile:hover {
     border-color: #3557B7;
@@ -126,7 +135,7 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
   .cat-tile-link {
     font-family: "Bricolage Grotesque", var(--font-display);
     font-weight: 700;
-    font-size: 1.04rem;
+    font-size: 1.02rem;
     letter-spacing: -0.015em;
     color: #183469;
     text-decoration: none;
@@ -139,7 +148,7 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     border-radius: 0;
   }
   .cat-desc {
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     line-height: 1.48;
     color: #5B6478;
     margin: 0;
@@ -148,7 +157,8 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
   .cat-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 6px;
+    align-items: center;
     margin-top: auto;
   }
   .cat-hub-pill {

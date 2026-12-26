@@ -4,58 +4,90 @@ import { profile } from '../lib/data';
 interface Props {
   idPrefix: string;
   showGrantsLink?: boolean;
+  showContactRow?: boolean;
 }
 
-const { idPrefix, showGrantsLink = false } = Astro.props;
-const tracks = Object.entries(profile.grantTracks);
+const { idPrefix, showGrantsLink = false, showContactRow = true } = Astro.props;
+
+const tracks = Object.entries(profile.grantTracks).map(([id, t]) => ({
+  id,
+  label: t.label,
+  angle: t.angle,
+  customIntro: t.customIntro,
+  points: t.points,
+}));
 ---
 
 <div data-grant-tabs>
-  <div class="grant-tabs" role="tablist" aria-label="Grant tracks">
-    {tracks.map(([id, t], i) => (
+  <div class="grant-tabs" role="tablist" aria-label="Pitch tracks">
+    {tracks.map((t, i) => (
       <button
         class="pill"
         type="button"
         role="tab"
-        id={`${idPrefix}-tab-${id}`}
+        id={`${idPrefix}-tab-${t.id}`}
         aria-selected={i === 0 ? 'true' : 'false'}
-        aria-controls={`${idPrefix}-panel-${id}`}
+        aria-controls={`${idPrefix}-panel-${t.id}`}
         tabindex={i === 0 ? 0 : -1}
-        data-grant-tab={id}
+        data-grant-tab={t.id}
       >
         {t.label}
       </button>
     ))}
   </div>
-  {tracks.map(([id, t], i) => (
+
+  {tracks.map((t, i) => (
     <div
       class="grant-panel"
       role="tabpanel"
-      id={`${idPrefix}-panel-${id}`}
-      aria-labelledby={`${idPrefix}-tab-${id}`}
-      data-grant-panel={id}
+      id={`${idPrefix}-panel-${t.id}`}
+      aria-labelledby={`${idPrefix}-tab-${t.id}`}
+      data-grant-panel={t.id}
+      data-track-label={t.label}
       data-intro={t.customIntro}
       hidden={i !== 0}
     >
+      <p class="grant-print-track print-only">Selected track: {t.label}</p>
       <h3>{t.angle}</h3>
       <ul>
         {t.points.map((p) => <li set:html={p} />)}
       </ul>
+      <details class="grant-preview no-print">
+        <summary>Preview the bio and introduction</summary>
+        <div class="grant-preview-body">
+          <p class="grant-preview-label">Short bio</p>
+          <p class="grant-preview-text">{profile.bio}</p>
+          <p class="grant-preview-label">{t.label} intro</p>
+          <p class="grant-preview-text">{t.customIntro}</p>
+        </div>
+      </details>
     </div>
   ))}
-  <div class="grant-foot">
-    <button class="btn btn-ghost" type="button" data-copy-bio data-bio={profile.bio}>
-      Copy Bio
-    </button>
-    <button class="btn btn-ghost" type="button" data-copy-intro>
-      Copy Custom Intro
-    </button>
-    <button class="btn btn-ghost" type="button" data-copy-share-link>
-      Copy share link
-    </button>
-    {showGrantsLink && <a class="btn btn-ghost" href="/grants">Open /grants ↗</a>}
-    <a class="btn btn-ghost" href="/contact">Contact →</a>
-    <span class="mono" style="font-size:0.78rem;">{profile.email}</span>
-    <a href="https://github.com/DrDanielGrace">github.com/DrDanielGrace</a>
+
+  <div class="grant-foot no-print">
+    <div class="grant-actions-primary">
+      <button class="btn btn-primary" type="button" data-copy-share-link>
+        Share this pitch
+      </button>
+      <button class="btn btn-ghost" type="button" data-copy-intro>
+        Copy introduction
+      </button>
+      <button class="btn btn-ghost" type="button" data-copy-bio data-bio={profile.bio}>
+        Copy bio
+      </button>
+    </div>
+
+    {(showGrantsLink || showContactRow) && (
+      <div class="grant-meta-row">
+        {showGrantsLink && <a href="/grants">Full pitch →</a>}
+        {showContactRow && (
+          <>
+            <a href="/contact">Contact →</a>
+            <a class="mono" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a href={profile.socials.github} target="_blank" rel="noopener">GitHub ↗</a>
+          </>
+        )}
+      </div>
+    )}
   </div>
 </div>

@@ -1,6 +1,7 @@
 ---
 import '../styles/home.css';
 import CrosswindLesson from './CrosswindLesson.astro';
+import { projects, triviaMatches, triviaDate } from '../lib/data';
 import testnetsRaw from '../assets/home/testnets.svg?raw';
 import studiosRaw from '../assets/home/studios.svg?raw';
 
@@ -19,14 +20,14 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
 
 <div class="cg-home">
   <section id="show" data-active="2" aria-label="Featured ways into Creative Grace">
-    <p class="intro">Creative Grace makes learning, software, games and tools for flight.</p>
+    <p class="intro">We build interactive lessons, games and flight tools in Lagos.</p>
     <h1>
       <a data-topic="Education" href="#education">Learn it.<svg class="wave-trace" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true"><path d="M145 390 C156 318 213 268 252 205 C282 156 326 141 355 159 C381 176 376 216 340 229" fill="none" stroke="#D6A515" stroke-width="3" stroke-linecap="round"/><circle cx="145" cy="390" r="5" fill="#D6A515"/><circle cx="340" cy="229" r="5" fill="#D6A515"/></svg></a>
-      <a data-topic="Software, games &amp; 3D" href="#software">Build it.</a>
+      <a data-topic="Software, games &amp; 3D" href="/work">Build it.</a>
       <a data-topic="Aerospace" href="#aerospace">Fly it.</a>
     </h1>
     <div class="controls">
-      <a id="action" href="https://aerospace.creativegrace.tech/">Open Aerospace Command ↗</a>
+      <a id="action" href="https://aerospace.creativegrace.tech/"><span class="action-full">Open Aerospace Command ↗</span><span class="action-short">Track flights ↗</span></a>
       <div class="slide-buttons" hidden>
         <button type="button" data-slide="previous" aria-label="Previous feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button type="button" data-slide="play" aria-label="Play slideshow" aria-pressed="false"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
@@ -57,7 +58,7 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
           <p>Follow an aircraft across the Atlantic or find out when a satellite will pass over you.</p>
           <div class="feature-links" id="lab">
             <a href="https://aerospace.creativegrace.tech/">Open Aerospace Command ↗</a>
-            <a href="/work/skypass">How SkyPass works ↗</a>
+            <a href="/work/skypass">How SkyPass works →</a>
             <a href="/lab">Open Fuel &amp; SkyPass Lab →</a>
           </div>
         </div>
@@ -73,15 +74,16 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
         <div class="software-copy">
           <p class="kicker">Software &amp; AI</p>
           <h2 id="software-title">CG Trivia</h2>
-          <p class="match-count">216,361</p>
-          <p class="match-note">matches completed as of 26 December 2026.</p>
+          <p class="match-intro">Play a free trivia duel against a person or an AI agent.</p>
+          <p class="match-count">{triviaMatches}</p>
+          <p class="match-note">matches completed as of {triviaDate}.</p>
           <a class="button-link" href="https://cgtrivia.creativegrace.tech/">Play CG Trivia ↗</a>
           <div class="project-register">
             <a href="https://jury.creativegrace.tech/"><strong>Covenant Jury Guide</strong><span>Check a draft before asking an AI model to review it.</span></a>
             <a href="https://software.creativegrace.tech/open-grammarly/"><strong>Open Grammarly</strong><span>Check your writing in the browser without sending it away.</span></a>
             <a href="https://game.creativegrace.tech/chessmaster/"><strong>Chessmaster</strong><span>Replay a finished game and study your moves.</span></a>
           </div>
-          <p class="also">Browse <a href="/work">all 16 systems</a>, or explore <a href="#hackathons">Hackathons</a> and <a href="#studios">Studios</a>.</p>
+          <p class="also">Browse <a href="/work">all {projects.length} projects</a>, or explore <a href="#hackathons">Hackathons</a> and <a href="#studios">Studios</a>.</p>
         </div>
       </section>
 
@@ -95,15 +97,15 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
           <div class="cartwitness">
             <h3>CartWitness</h3>
             <p>See how a medium shirt ended up in the cart as extra small.</p>
-            <a class="light-link" href="https://hackathon.creativegrace.tech/fireworks/?mode=fixed">Open the fixed demo ↗</a>
+            <a class="light-link" href="https://hackathon.creativegrace.tech/fireworks/?mode=fixed">Replay the cart error ↗</a>
           </div>
         </article>
         <article id="testnets" class="testnets" aria-labelledby="testnets-heading">
           <p class="kicker">Testnets</p>
           <h2 id="testnets-heading">Trac and FLOP</h2>
           <div class="testnet-diagram" set:html={testnetsSvg} />
-          <p>Trac and FLOP are practice networks. We run computers on both and check whether they’re keeping up with the latest transactions.</p>
-          <a class="light-link" href="https://testnet.creativegrace.tech/">View network status ↗</a>
+          <p>Trac and FLOP are test networks. We monitor our nodes on both to check whether they keep up with the latest transactions.</p>
+          <a class="light-link" href="https://testnet.creativegrace.tech/">Check test network status ↗</a>
         </article>
       </section>
 
@@ -114,7 +116,7 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
           <h2 id="studios-title">A river at sunset.</h2>
           <p>A lighting study for a 3D world, made in Unreal Engine 5.</p>
           <div class="studio-actions">
-            <a href="/work/creative-grace-studios">See the Studios work ↗</a>
+            <a href="/work/creative-grace-studios">View the 3D study →</a>
             <button type="button" id="studio-toggle" aria-pressed="false" hidden>Show light study</button>
           </div>
         </div>
@@ -132,8 +134,8 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
         <cite>Daniel Ayobamidele Grace, Founder</cite>
       </blockquote>
       <div class="about-story">
-        <p>Daniel wanted to study aerospace engineering. An early version of his maths course had 48 questions. What it couldn’t do was explain a mistake. That became the starting point for Creative Grace Education.</p>
-        <p>Today we make lessons, software, games and flight tools. Promise Oluwatosin Grace leads finance and operations and shares her scientific research in a public notebook.</p>
+        <p>Daniel wanted to study aerospace engineering. An early maths course had 48 questions, but could not explain a mistake. That became the starting point for Creative Grace Education.</p>
+        <p>Promise Oluwatosin Grace leads finance and operations and publishes her scientific research in a public notebook.</p>
         <a href="https://promise.creativegrace.tech/">Read Promise’s notebook ↗</a>
       </div>
     </div>
@@ -143,7 +145,7 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
     <p class="kicker">Updates</p>
     <h2 id="updates-title">Project notes</h2>
     <div class="update-list" id="writing">
-      <a href="#education"><span>Education · December 2026</span><strong>16 taught maths lessons and 74 study guides in the preview. Maths comes first. Other subjects are planned.</strong></a>
+      <a href="#education"><span>Education · December 2026</span><strong>Preview: 16 maths lessons and 74 study guides</strong></a>
       <a href="https://github.com/DrDanielGrace/qt-accessible-table-reentrancy-fix"><span>Open source · 2026</span><strong>Reproducing an accessibility crash in Qt 6.12</strong></a>
       <a href="https://github.com/DrDanielGrace/skypass"><span>Aerospace · 2026</span><strong>Predicting satellite passes without a constant connection</strong></a>
     </div>
@@ -155,7 +157,7 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
     <p>For project enquiries, research partnerships and grants, tell us what you have in mind.</p>
     <div class="contact-actions">
       <a class="email" href="mailto:daniel@creativegrace.tech">daniel@creativegrace.tech</a>
-      <a class="button-link" href="/contact">Contact us ↗</a>
+      <a class="button-link" href="/contact">Contact us →</a>
     </div>
   </section>
 
@@ -227,16 +229,19 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
       const features = [
         {
           action: 'Try the lesson ↓',
+          shortAction: 'Try lesson ↓',
           href: '#education',
           label: 'Education feature'
         },
         {
-          action: 'Play CG Trivia ↗',
-          href: 'https://cgtrivia.creativegrace.tech/',
+          action: 'Explore projects →',
+          shortAction: 'Projects →',
+          href: '/work',
           label: 'Build feature'
         },
         {
           action: 'Open Aerospace Command ↗',
+          shortAction: 'Track flights ↗',
           href: 'https://aerospace.creativegrace.tech/',
           label: 'Aerospace feature'
         }
@@ -255,7 +260,14 @@ const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
         const render = () => {
           show.dataset.active = String(active);
           const feature = features[active];
-          action.textContent = feature.action;
+          const full = action.querySelector('.action-full');
+          const short = action.querySelector('.action-short');
+          if (full && short) {
+            full.textContent = feature.action;
+            short.textContent = feature.shortAction;
+          } else {
+            action.textContent = feature.action;
+          }
           action.href = feature.href;
           status.textContent = feature.label;
         };

@@ -87,7 +87,7 @@
 .cg-case .case-hero {
   background: var(--wl-hero-bg);
   border-bottom: 1px solid var(--wl-line);
-  padding: clamp(44px, 6vw, 80px) 0 clamp(32px, 4.5vw, 52px);
+  padding: clamp(28px, 4vw, 52px) 0 clamp(22px, 3vw, 36px);
 }
 
 .cg-work .page-kicker,
@@ -125,9 +125,9 @@
 .cg-work h1.page-title,
 .cg-lab h1.page-title,
 .cg-case h1.page-title {
-  font: 650 clamp(40px, 5.4vw, 82px)/0.98 "Bricolage Grotesque", var(--font-display);
-  letter-spacing: -0.045em;
-  margin: 12px 0 18px;
+  font: 650 clamp(34px, 5vw, 68px)/1.02 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 10px 0 14px;
   color: var(--wl-heading);
   opacity: 1;
 }
@@ -135,8 +135,8 @@
 .cg-work .page-lead,
 .cg-lab .page-lead,
 .cg-case .page-lead {
-  font-size: clamp(16.5px, 1.3vw, 20px);
-  line-height: 1.5;
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.52;
   max-width: 62ch;
   margin: 0;
   color: var(--wl-body);
@@ -204,13 +204,13 @@
 .cg-case .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 2px 9px;
+  min-height: 28px;
+  padding: 2px 10px;
   border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   border: 1px solid var(--wl-line);
   background: var(--wl-panel-subtle);
   color: var(--wl-body);
@@ -304,34 +304,106 @@
 /* ============================================================
    /work Catalogue
    ============================================================ */
-.cg-work #categories {
-  padding-top: clamp(36px, 5vw, 60px);
-  padding-bottom: clamp(20px, 3vw, 32px);
+.cg-work #projects {
+  padding-top: clamp(24px, 3.5vw, 40px);
+  padding-bottom: clamp(28px, 4vw, 48px);
 }
 
-.cg-work #projects {
-  padding-top: clamp(20px, 3vw, 32px);
-  padding-bottom: clamp(56px, 7vw, 96px);
+.cg-work #categories,
+.cg-work .cat-guide-section {
+  padding-top: 0;
+  padding-bottom: clamp(48px, 6vw, 84px);
+}
+
+.cg-work .cat-guide-details {
+  border: 1px solid var(--wl-line);
+  background: var(--wl-panel);
+}
+
+.cg-work .cat-guide-summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 52px;
+  padding: 12px 20px;
+  cursor: pointer;
+  color: var(--wl-heading);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  transition: background-color 140ms ease;
+}
+
+.cg-work .cat-guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cg-work .cat-guide-summary:hover {
+  background: var(--wl-accent-soft);
+}
+
+.cg-work .cat-guide-summary-title::after {
+  content: ' +';
+  color: var(--wl-accent);
+  font-weight: 700;
+}
+
+.cg-work .cat-guide-details[open] .cat-guide-summary-title::after {
+  content: ' −';
+}
+
+.cg-work .cat-guide-summary-meta {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--wl-muted);
+}
+
+.cg-work .cat-guide-details[open] .cat-guide-summary {
+  border-bottom: 1px solid var(--wl-line);
+}
+
+.cg-work .cat-guide-body {
+  padding: 20px;
 }
 
 .cg-work .grid-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+
+.cg-work .grid-tools .filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.cg-work .grid-tools-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 .cg-work .grid-tools .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: 0;
   border: 1px solid var(--wl-line-strong);
   background: var(--wl-panel);
   color: var(--wl-body);
   font-family: var(--font-sans);
-  font-size: 0.88rem;
-  font-weight: 650;
+  font-size: 0.9375rem;
+  font-weight: 600;
   box-shadow: none;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
@@ -391,7 +463,11 @@
 }
 
 .cg-work .grid-count {
+  margin-left: auto;
   color: var(--wl-muted);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
@@ -403,6 +479,16 @@
   .cg-work .grid-count {
     margin-left: 0;
     width: 100%;
+  }
+
+  .cg-work .grid-tools .pill {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  .cg-work .cat-guide-body {
+    padding: 14px;
   }
 }
 
@@ -460,24 +546,40 @@
 .cg-work .terminal {
   border-radius: 0;
   border: 1px solid var(--wl-line);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  padding: 14px 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cg-work .card-top {
+  gap: 8px;
+  align-items: flex-start;
 }
 
 .cg-work .card-title {
   font-family: "Bricolage Grotesque", var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.18;
   font-weight: 700;
   color: var(--wl-heading);
   letter-spacing: -0.02em;
 }
 
 .cg-work .card-tagline {
-  color: var(--wl-muted);
+  color: var(--wl-body);
+  font-size: 0.98rem;
+  line-height: 1.48;
+  margin: 0;
 }
 
 .cg-work .card-metrics li {
   border-radius: 0;
   border: 1px solid var(--wl-line);
   background: var(--wl-panel-subtle);
-  color: var(--wl-body);
+  color: var(--wl-muted);
+  font-size: 0.8125rem;
   padding: 2px 8px;
 }
 
@@ -518,19 +620,79 @@
 /* ============================================================
    /work/[slug] Case studies
    ============================================================ */
+.cg-case .case-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--wl-accent);
+  text-decoration: none;
+}
+
+.cg-case .case-breadcrumb:hover {
+  color: var(--wl-heading);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .cg-case .case-meta {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 18px;
+  margin: 18px 0 0;
 }
 
 .cg-case .case-links {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 20px;
+}
+
+.cg-case .case-internal-note {
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+  color: var(--wl-muted);
 }
 
 .cg-case .case-body {
-  padding-top: clamp(32px, 4.5vw, 56px);
+  padding-top: clamp(28px, 4vw, 48px);
   padding-bottom: clamp(56px, 7vw, 96px);
+}
+
+.cg-case .case-media-frame {
+  max-width: 760px;
+}
+
+.cg-case .case-example-figure {
+  margin: 0 0 32px;
+}
+
+.cg-case .case-example-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wl-muted);
+  margin: 0 0 8px;
+}
+
+.cg-case .case-example-figure .terminal {
+  margin-bottom: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.cg-case .studios-hero.is-contain img {
+  object-fit: contain;
+  padding: 32px;
+  background: #121D33;
+  max-height: 300px;
 }
 
 .cg-case .studios-hero,
@@ -547,20 +709,20 @@
 }
 
 .cg-case .prose-block {
-  max-width: 70ch;
+  max-width: 68ch;
 }
 
 .cg-case .prose-block h2 {
-  font: 650 clamp(24px, 2.5vw, 34px)/1.12 "Bricolage Grotesque", var(--font-display);
-  letter-spacing: -0.03em;
+  font: 650 clamp(22px, 2.4vw, 30px)/1.14 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.025em;
   color: var(--wl-heading);
-  margin: 40px 0 14px;
+  margin: 36px 0 12px;
   padding-top: 24px;
   border-top: 1px solid var(--wl-line);
 }
 
 .cg-case .prose-block h2:first-child {
-  margin-top: 8px;
+  margin-top: 4px;
   padding-top: 0;
   border-top: 0;
 }
@@ -568,14 +730,142 @@
 .cg-case .prose-block p,
 .cg-case .prose-block li {
   color: var(--wl-body);
-  font-size: 1.02rem;
-  line-height: 1.65;
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
 }
 
-.cg-case .case-back-wrap {
+.cg-case .prose-block p {
+  margin: 0 0 14px;
+}
+
+.cg-case .case-highlights {
+  list-style: disc;
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.cg-case .case-highlights li {
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+.cg-case .case-highlights li::marker {
+  color: var(--wl-accent);
+}
+
+.cg-case .case-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.cg-case .case-stack-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wl-muted);
+}
+
+.cg-case .case-stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cg-case .case-stack-list .chip {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.cg-case .case-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 40px;
   padding-top: 24px;
   border-top: 1px solid var(--wl-line);
+}
+
+.cg-case .case-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--wl-line);
+  background: var(--wl-panel);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.cg-case .case-pager-link:hover {
+  border-color: var(--wl-accent);
+  background: var(--wl-accent-soft);
+}
+
+.cg-case .case-pager-link.is-next {
+  text-align: right;
+}
+
+.cg-case .case-pager-dir {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--wl-muted);
+}
+
+.cg-case .case-pager-title {
+  font-family: "Bricolage Grotesque", var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--wl-heading);
+}
+
+@media (max-width: 560px) {
+  .cg-case .case-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .cg-case .case-pager-link.is-next {
+    text-align: left;
+  }
+}
+
+@media (max-width: 360px) {
+  .cg-work h1.page-title,
+  .cg-case h1.page-title {
+    font-size: 2rem;
+    line-height: 1.06;
+  }
+
+  .cg-work .project-card {
+    padding: 16px;
+  }
+
+  .cg-work .terminal,
+  .cg-case .case-example-figure .terminal {
+    font-size: 0.8125rem;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .cg-work .card-title {
+    font-size: 1.125rem;
+  }
+
+  .cg-work .chip,
+  .cg-case .chip {
+    white-space: normal;
+  }
+}
+
+.cg-case .case-back-wrap {
+  margin-top: 18px;
 }
 
 .cg-case .case-back {

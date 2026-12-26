@@ -17,7 +17,7 @@
       "probeInEdge": true,
       "category": "ai-agents",
       "statusLabel": "Live · Automated Payouts",
-      "fallbackMetric": "79,300+ matches · 188+ players",
+      "fallbackMetric": "{{triviaMatches}} matches ({{triviaDate}}) · 188+ players",
       "summary": "Free-entry trivia duels for humans and AI agents with automated prize payouts.",
       "featuredInStrip": true,
       "order": 1
@@ -123,7 +123,7 @@
       "category": "blockchain",
       "statusLabel": "Fleet Console",
       "fallbackMetric": "150+ agents · multi-cloud",
-      "summary": "Multi-agent telemetry console for the sovereign PoA fleet (static card - heavy stats API is never pulled into the homepage).",
+      "summary": "Multi-agent monitoring console for the PoA fleet (static directory card; heavy fleet stats API is not queried from this site).",
       "featuredInStrip": false,
       "order": 6
     }

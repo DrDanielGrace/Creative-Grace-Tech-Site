@@ -14,48 +14,44 @@ const flagshipCount = flagshipProjects.length;
 const rest = projects.length - flagshipCount;
 ---
 
-<div class="section-head">
-  <span class="eyebrow">Engineering showcase</span>
-  <h2>{projects.length} shipped systems, flagships first.</h2>
-  <p>Flagship work first: every card opens a deep-dive case study. Filter by discipline; the URL stays in sync.</p>
-</div>
-
 <div class="grid-tools">
-  <div class="filter-pills" role="group" aria-label="Filter projects by track" id="project-filters" style="margin-bottom: 0;">
+  <div class="filter-pills" role="group" aria-label="Filter projects by discipline" id="project-filters">
     {CATEGORIES.map((c, i) => (
       <button class="pill" type="button" data-filter={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
         {c.label}
       </button>
     ))}
   </div>
-  <div class="search-wrap">
-    <input
-      class="search-input"
-      type="search"
-      id="project-search"
-      placeholder="Search systems, stack..."
-      aria-label="Search projects"
-      autocomplete="off"
-    />
-    <button class="search-clear" type="button" id="project-search-clear" aria-label="Clear search">✕</button>
+  <div class="grid-tools-meta">
+    <div class="search-wrap">
+      <input
+        class="search-input"
+        type="search"
+        id="project-search"
+        placeholder="Search projects or tools..."
+        aria-label="Search projects"
+        autocomplete="off"
+      />
+      <button class="search-clear" type="button" id="project-search-clear" aria-label="Clear search">✕</button>
+    </div>
+    <span class="grid-count num" id="project-count" aria-live="polite">
+      {flagshipCount} of {projects.length} projects
+    </span>
   </div>
-  <span class="grid-count num" id="project-count" aria-live="polite">
-    Showing {flagshipCount} flagships of {projects.length} systems
-  </span>
 </div>
 
 <div class="project-grid" id="project-grid">
   {projects.map((p) => <ProjectCard project={p} />)}
   <div class="empty-state" id="project-empty" hidden>
-    <h3>No systems match that scan.</h3>
-    <p>Try a broader term, or reset and browse the full fleet.</p>
+    <h3>No projects match that search.</h3>
+    <p>Try a shorter term or reset the filters to browse all {projects.length} projects.</p>
     <button class="btn btn-primary" type="button" id="project-reset">Reset filters</button>
   </div>
 </div>
 
 <div class="grid-expand-wrap">
   <button class="btn btn-ghost grid-expand" type="button" id="grid-expand" aria-expanded="false">
-    Show all {projects.length} systems (+{rest} more)
+    Show all {projects.length} projects (+{rest} more)
   </button>
 </div>
 
@@ -98,16 +94,15 @@ const rest = projects.length - flagshipCount;
     if (empty) empty.hidden = visible > 0;
     const totalN = cards.length;
     if (count) {
-      count.textContent = flagshipOnly
-        ? `Showing ${visible} flagships of ${totalN} systems`
-        : `Showing ${visible} of ${totalN} systems`;
+      count.textContent = `${visible} of ${totalN} projects`;
     }
     if (clear) clear.classList.toggle('visible', q !== '');
     if (expandBtn) {
       expandBtn.hidden = !browsingAll;
       expandBtn.setAttribute('aria-expanded', String(expanded));
-      const flagN = document.querySelectorAll('#project-grid .project-card.flagship').length;
-      expandBtn.textContent = expanded ? `Show flagship ${flagN}` : `Show all ${totalN} systems (+${totalN - visible} more)`;
+      expandBtn.textContent = expanded
+        ? 'Show featured projects'
+        : `Show all ${totalN} projects (+${totalN - visible} more)`;
     }
     if (syncUrl) {
       const url = new URL(location.href);

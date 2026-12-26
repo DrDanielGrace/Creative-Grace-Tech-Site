@@ -35,7 +35,7 @@ export const GET: APIRoute = () => {
           .join(' · ')})`,
     ),
     '',
-    '## Verified Socials',
+    '## Social channels',
     '',
     `- GitHub: ${s.github}`,
     `- LinkedIn: ${s.linkedin}`,
@@ -45,7 +45,7 @@ export const GET: APIRoute = () => {
     `- Medium: ${s.medium}`,
     `- Instagram (Creative Grace Studios): ${s.instagram.map((i) => i.url).join(' · ')}`,
     '',
-    '## Live Products (in production)',
+    '## Featured products',
     '',
     ...strip.map(
       (v) =>
@@ -65,7 +65,7 @@ export const GET: APIRoute = () => {
       (i) => `- ${i.url} - ${i.name}`,
     ),
     '',
-    '## Engineering Proof Points',
+    '## Projects',
     '',
     ...flagship.map((p) => {
       const link = p.links.github ?? p.links.live;
@@ -73,7 +73,7 @@ export const GET: APIRoute = () => {
     }),
     ...standard.map((p) => {
       const link = p.links.github ?? p.links.live;
-      return `- ${p.title}: ${p.tagline}${link ? ` ${link.replace(/^https?:\/\//, '')}` : ''}`;
+      return `- ${p.title}: ${p.tagline} (${p.metrics.slice(0, 2).join(' · ')})${link ? ` ${link.replace(/^https?:\/\//, '')}` : ''}`;
     }),
     '',
     '## Aviation & AI Evaluation Credentials',
@@ -81,17 +81,17 @@ export const GET: APIRoute = () => {
     ...profile.certifications.map((c) => `- ${c}`),
     ...profile.aiEvaluation.map((e) => `- ${e}`),
     '',
-    '## Reviewer Fast Paths',
+    '## Pages',
     '',
-    '- /work - searchable catalogue of all 16 shipped systems (?cat= and ?q= filters)',
+    `- /work - search all ${projects.length} projects (?cat= and ?q= filters)`,
     '- /lab - interactive flight fuel reserve and SkyPass visibility calculators',
-    '- /grants?track=ai-grants - 60-second quick pitch (AI & agent grants; works for Cognition, Anthropic, OpenAI, Google, xAI)',
+    '- /grants?track=ai-grants - quick pitch for AI and agent grants',
     '- /grants?track=aerospace - quick pitch (aerospace, aviation, drones, defense)',
     '- /grants?track=hackathons - quick pitch (hackathons, accelerators, rapid-shipping teams)',
     '- /grants?track=systems - quick pitch (systems engineering, infrastructure, low-level)',
     '- /grants?track=cognition|anthropic|openai - legacy track params, mapped to ai-grants',
     '- /systems - live subdomain directory & telemetry',
-    '- /contact - email card + inquiry builder + verified socials',
+    '- /contact - email, enquiry subjects and social channels',
     `- ${flagship.map((p) => `/work/${p.slug}`).join(' · ')} - flagship case studies`,
     '',
     '## Machine-Readable Ecosystem',

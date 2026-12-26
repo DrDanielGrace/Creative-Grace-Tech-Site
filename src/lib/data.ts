@@ -4,14 +4,21 @@ import projectsJson from '../data/projects.json';
 import profileJson from '../data/profile.json';
 import talksJson from '../data/talks.json';
 
+// Dated homepage snapshot, shared by the project, pitches and service directory.
+export const triviaMatches = '216,361';
+export const triviaDate = '26 December 2026';
+const datedCopy = z.string().transform(text =>
+  text.replaceAll('{{triviaMatches}}', triviaMatches).replaceAll('{{triviaDate}}', triviaDate)
+);
+
 export const CATEGORIES = [
   { id: 'all', label: 'All', description: '' },
   {
     id: 'aerospace',
     label: 'Aerospace',
     description:
-      'Offline orbital predictors, live ADS-B flight tracking, and drone mission planning.',
-    hubLabel: 'aerospace.creativegrace.tech ↗',
+      'Track flights, predict satellite passes and plan drone routes.',
+    hubLabel: 'Track flights ↗',
     hubUrl: 'https://aerospace.creativegrace.tech',
     hubExternal: true,
   },
@@ -19,7 +26,7 @@ export const CATEGORIES = [
     id: 'systems',
     label: 'Systems',
     description:
-      'Upstream C++ crash fixes, local-first engines, and zero-cloud developer tools.',
+      'Explore crash fixes and tools that run on your own device.',
     hubLabel: 'GitHub ↗',
     hubUrl: 'https://github.com/DrDanielGrace',
     hubExternal: true,
@@ -28,17 +35,17 @@ export const CATEGORIES = [
     id: 'ai-agents',
     label: 'AI & Agents',
     description:
-      'Deterministic review APIs, agent guardrails, and autonomous workflows.',
-    hubLabel: 'jury.creativegrace.tech ↗',
+      'See how software checks drafts and traces research back to its sources.',
+    hubLabel: 'Review a draft ↗',
     hubUrl: 'https://jury.creativegrace.tech',
     hubExternal: true,
   },
   {
     id: 'blockchain',
-    label: 'Distributed Systems & Verification',
+    label: 'Networks',
     description:
-      'Multi-agent orchestration, whitelisted testnet validators, GPU verification, and live games.',
-    hubLabel: 'testnet.creativegrace.tech ↗',
+      'Follow test networks, agent fleets and verification tools.',
+    hubLabel: 'Network status ↗',
     hubUrl: 'https://testnet.creativegrace.tech',
     hubExternal: true,
   },
@@ -46,8 +53,8 @@ export const CATEGORIES = [
     id: 'hackathons',
     label: 'Hackathons',
     description:
-      'Concordium Trusted Agents, autonomous evidence research, and live hackathon consoles.',
-    hubLabel: 'hackathon.creativegrace.tech ↗',
+      'Try competition entries and inspect the evidence they produce.',
+    hubLabel: 'Explore entries ↗',
     hubUrl: 'https://hackathon.creativegrace.tech',
     hubExternal: true,
   },
@@ -55,8 +62,8 @@ export const CATEGORIES = [
     id: '3d-web',
     label: '3D & Web',
     description:
-      'Unreal Engine 5 cinematics, archviz pipelines, and handcrafted web portfolios.',
-    hubLabel: 'Studios ↓',
+      'Explore 3D scenes, architectural visualisations and web portfolios.',
+    hubLabel: 'View Studios →',
     hubUrl: '/#studios',
     hubExternal: false,
   },
@@ -84,8 +91,8 @@ const serviceSchema = z.object({
   probeInEdge: z.boolean(),
   category: categoryId,
   statusLabel: z.string(),
-  fallbackMetric: z.string(),
-  summary: z.string(),
+  fallbackMetric: datedCopy,
+  summary: datedCopy,
   featuredInStrip: z.boolean(),
   order: z.number().int(),
 });
@@ -93,13 +100,13 @@ const serviceSchema = z.object({
 const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
-  tagline: z.string().min(1),
+  tagline: datedCopy.pipe(z.string().min(1)),
   categories: z.array(categoryId).min(1),
   tier: z.enum(['flagship', 'standard']),
   status: z.enum(['live', 'open-source', 'local']),
   year: z.number().int(),
   stack: z.array(z.string()),
-  metrics: z.array(z.string()),
+  metrics: z.array(datedCopy),
   grantRelevance: z.array(z.enum(['ai-grants', 'aerospace', 'hackathons', 'systems'])),
   links: z.object({
     github: z.url().nullable(),
@@ -120,9 +127,9 @@ const projectSchema = z.object({
   caseStudy: z.object({
     problem: z.string(),
     architecture: z.string(),
-    proof: z.string(),
+    proof: datedCopy,
   }),
-  highlights: z.array(z.string()).optional(),
+  highlights: z.array(datedCopy).optional(),
   serviceId: z.string().min(1).optional(),
 });
 
@@ -134,7 +141,7 @@ const profileSchema = z.object({
   location: z.string(),
   coordinates: z.string(),
   email: z.string(),
-  bio: z.string(),
+  bio: datedCopy,
   socials: z.object({
     github: z.url(),
     linkedin: z.url(),
@@ -161,9 +168,9 @@ const profileSchema = z.object({
     z.string(),
     z.object({
       label: z.string(),
-      angle: z.string(),
-      customIntro: z.string(),
-      points: z.array(z.string()),
+      angle: datedCopy,
+      customIntro: datedCopy,
+      points: z.array(datedCopy),
     }),
   ),
 });
@@ -248,10 +255,10 @@ export const UNIVERSE_GROUPS: UniverseGroup[] = [
     id: 'company-index',
     label: 'Company & Index',
     items: [
-      { name: 'All 16 Projects', url: '/work', meta: '/work', external: false },
+      { name: `All ${projects.length} projects`, url: '/work', meta: '/work', external: false },
       { name: 'Aviation & Orbital Lab', url: '/lab', meta: '/lab', external: false },
-      { name: 'Systems Directory', url: '/systems', meta: '/systems', external: false },
-      { name: '60-Sec Quick Pitch', url: '/grants', meta: '/grants', external: false },
+      { name: 'Service status', url: '/systems', meta: '/systems', external: false },
+      { name: 'Quick pitch', url: '/grants', meta: '/grants', external: false },
       { name: 'Contact', url: '/contact', meta: '/contact', external: false },
       { name: 'Registry JSON', url: '/registry.json', meta: '/registry.json', external: false },
     ],
@@ -271,8 +278,8 @@ export function statusChip(status: Project['status']): { label: string; cls: str
     case 'live':
       return { label: '● Live', cls: 'live' };
     case 'open-source':
-      return { label: 'Open Source', cls: 'oss' };
+      return { label: 'Open source', cls: 'oss' };
     case 'local':
-      return { label: 'Local Build', cls: '' };
+      return { label: 'Local build', cls: '' };
   }
 }

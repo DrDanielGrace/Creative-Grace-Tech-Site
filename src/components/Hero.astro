@@ -1,6 +1,6 @@
 ---
 import HeroCanvas from './HeroCanvas.astro';
-import { CATEGORIES, projects, services } from '../lib/data';
+import { CATEGORIES, projects, services, triviaMatches, triviaDate } from '../lib/data';
 ---
 
 <section class="hero">
@@ -37,8 +37,8 @@ import { CATEGORIES, projects, services } from '../lib/data';
         <span class="stat-arrow" aria-hidden="true">&rarr;</span>
       </a>
       <a class="stat stat-link" href="/work/cg-trivia">
-        <span class="stat-value num">79,300<span class="plus">+</span></span>
-        <span class="stat-label">CG Trivia live matches</span>
+        <span class="stat-value num">{triviaMatches}</span>
+        <span class="stat-label">CG Trivia matches by {triviaDate}</span>
         <span class="stat-arrow" aria-hidden="true">&rarr;</span>
       </a>
       <a class="stat stat-link" href="/systems">

@@ -63,6 +63,7 @@ console.log('== Voice scan (em-dash + buzzword hygiene) ==');
   texts.push(readFileSync(join(ROOT, 'dist/tokens/cg-tokens.css'), 'utf8'));
   texts.push(readFileSync(join(ROOT, 'dist/brand/creative-grace-script.svg'), 'utf8'));
   texts.push(readFileSync(join(ROOT, 'dist/brand/creative-grace-studios.svg'), 'utf8'));
+  assert('no unexpanded data placeholders', texts.every(t => !t.includes('{{trivia')));
   const dashHits = texts.filter((t) => t.includes('—')).length;
   const buzzRe = /mission-driven|trajectory|bespoke|rigor|craftsmanship/i;
   const buzzHits = texts.filter((t) => buzzRe.test(t)).length;
@@ -408,7 +409,7 @@ console.log('== Homepage (/): interactive checks & screenshots ==');
   await hm.click('[data-slide="next"]');
   await hm.waitForTimeout(200);
   const s1 = await hm.evaluate(() => ({ active: document.getElementById('show')?.getAttribute('data-active'), action: document.getElementById('action')?.textContent?.trim() }));
-  assert('#show Next -> data-active="1" (Play CG Trivia ↗)', s1.active === '1' && /Play CG Trivia ↗/.test(s1.action ?? ''), JSON.stringify(s1));
+  assert('#show Next -> data-active="1" (Explore projects →)', s1.active === '1' && /Explore projects →/.test(s1.action ?? ''), JSON.stringify(s1));
 
   await hm.click('[data-slide="previous"]');
   await hm.waitForTimeout(200);
@@ -542,7 +543,7 @@ console.log('== Homepage (/): interactive checks & screenshots ==');
   const rp = await rctx.newPage();
   watch(rp);
   await rp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await rp.waitForTimeout(300);
+  await rp.locator('[data-slide="next"]').waitFor({ state: 'visible', timeout: 3000 });
   const rmCheck = await rp.evaluate(() => {
     const play = document.querySelector('[data-slide="play"]');
     const panel = document.querySelector('#show h1 a');
@@ -619,7 +620,7 @@ for (const w of [375, 768]) {
   const links = await mNav.$$eval('#mobile-nav-drawer a', (as) => as.map((a) => a.textContent.trim()));
   assert(
     `drawer lists all 7 links @ ${w}px`,
-    ['Systems', 'Projects', 'Story', 'Team', 'Writing', 'Quick Pitch', 'Contact'].every((l) => links.includes(l)),
+    ['Service status', 'Projects', 'Our story', 'Team', 'Project notes', 'Quick Pitch', 'Contact'].every((l) => links.includes(l)),
     JSON.stringify(links),
   );
   if (w === 375) await mNav.screenshot({ path: `${SHOTS}/mobile-375-nav.png` });
@@ -675,12 +676,12 @@ await page.goto(BASE + '/systems', { waitUntil: 'networkidle' });
 await page.waitForTimeout(400);
 const statuses = await page.$$eval('#telemetry .svc-card .svc-status-text', (els) => els.map((e) => e.textContent.trim()));
 assert(
-  'all 3 live products fall back to "Active · Edge" on /systems',
-  statuses.length === 3 && statuses.every((t) => t === 'Active · Edge'),
+  'all 3 products show "Not checked here" without a probe on /systems',
+  statuses.length === 3 && statuses.every((t) => t === 'Not checked here'),
   JSON.stringify(statuses),
 );
 const stamp = await page.textContent('#telemetry-stamp');
-assert('stamp shows static fallback note', /Static fallback|local preview|Checked/.test(stamp ?? ''), stamp);
+assert('stamp shows static fallback note', /Static preview|Checked/.test(stamp ?? ''), stamp);
 
 // ---------- 6. Telemetry: mocked live + cache + refresh ----------
 console.log('== Telemetry mocked live path ==');
@@ -723,8 +724,8 @@ const liveStatuses = await tPage.$$eval('#telemetry .svc-card', (cards) =>
 );
 console.log('    mocked strip badges:', JSON.stringify(liveStatuses));
 assert('strip shows exactly 3 product cards', liveStatuses.length === 3, JSON.stringify(liveStatuses));
-assert('mocked: cgtrivia live with latency', liveStatuses.some((s) => s === 'cgtrivia:Live · 42ms'), JSON.stringify(liveStatuses));
-assert('mocked: jury live', liveStatuses.some((s) => s === 'jury:Live · 87ms'));
+assert('mocked: cgtrivia live with latency', liveStatuses.some((s) => s === 'cgtrivia:Live · 42 ms'), JSON.stringify(liveStatuses));
+assert('mocked: jury live', liveStatuses.some((s) => s === 'jury:Live · 87 ms'));
 assert('mocked: hackathon degraded with detail', liveStatuses.some((s) => s.includes('hackathon:Degraded')));
 const stamp2 = await tPage.textContent('#telemetry-stamp');
 assert('stamp shows Checked time', /Checked/.test(stamp2 ?? ''), stamp2);
@@ -754,7 +755,7 @@ assert('exactly 6 category tiles', tiles.length === 6, `tiles=${tiles.length}`);
 for (const tile of tiles) {
   const inCat = projData.filter((p) => p.categories.includes(tile.id));
   const live = inCat.filter((p) => p.status === 'live').length;
-  const wantCount = `${inCat.length} system${inCat.length === 1 ? '' : 's'}`;
+  const wantCount = `${inCat.length} project${inCat.length === 1 ? '' : 's'}`;
   assert(
     `tile ${tile.id} links /work?cat=${tile.id}#projects`,
     tile.tag === 'DIV' && tile.href === `/work?cat=${tile.id}#projects`,
@@ -777,7 +778,8 @@ assert('redirected blockchain pill active',
   (await page.$eval('#project-filters [data-filter="blockchain"]', (e) => e.getAttribute('aria-pressed'))) === 'true');
 await page.click('#project-filters [data-filter="all"]');
 await page.waitForTimeout(200);
-await page.click('[data-cat-tile="blockchain"]');
+await page.click('.cat-guide-summary');
+await page.click('[data-cat-tile="blockchain"] .cat-tile-link');
 await page.waitForTimeout(300);
 const bcVisible = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('blockchain tile filters grid to its cards', bcVisible === bcExpected, `visible=${bcVisible} expected=${bcExpected}`);
@@ -857,7 +859,7 @@ await page.click('dialog#grant-brief [data-copy-bio]');
 await page.waitForTimeout(200);
 assert('Copy Bio gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-bio]')) ?? ''));
 const bioClip = await page.evaluate(() => navigator.clipboard.readText());
-assert('clipboard holds the bio', /Creative Grace is a software, AI, and aerospace product company/.test(bioClip), bioClip.slice(0, 80));
+assert('clipboard holds the bio', bioClip === await page.getAttribute('dialog#grant-brief [data-copy-bio]', 'data-bio') && bioClip.includes('Creative Grace') && !bioClip.includes('{{'), bioClip.slice(0, 80));
 await page.click('dialog#grant-brief [data-copy-intro]');
 await page.waitForTimeout(200);
 assert('Copy Custom Intro gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-intro]')) ?? ''));
@@ -910,18 +912,18 @@ await page.waitForTimeout(350);
 const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
 const count0 = await page.textContent('#project-count');
-assert('count reads flagship variant', /Showing 6 flagships of 16 systems/.test(count0 ?? ''), count0);
+assert('count shows the six featured projects', /6 of 16 projects/.test(count0 ?? ''), count0);
 const expandVisible = await page.isVisible('#grid-expand');
 const expandLabel = await page.textContent('#grid-expand');
-assert('expand button visible with "+10 more" label', expandVisible && /Show all 16 systems \(\+10 more\)/.test(expandLabel ?? ''), expandLabel);
+assert('expand button visible with "+10 more" label', expandVisible && /Show all 16 projects \(\+10 more\)/.test(expandLabel ?? ''), expandLabel);
 await page.click('#grid-expand');
 await page.waitForTimeout(200);
 const visibleAll = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
-assert('expand shows all 15 cards', visibleAll === 16, `visible=${visibleAll}`);
+assert('expand shows all 16 cards', visibleAll === 16, `visible=${visibleAll}`);
 const countAll = await page.textContent('#project-count');
-assert('count reads 16 of 16 after expand', /Showing 16 of 16 systems/.test(countAll ?? ''), countAll);
+assert('count reads 16 of 16 after expand', /16 of 16 projects/.test(countAll ?? ''), countAll);
 const collapseLabel = await page.textContent('#grid-expand');
-assert('button toggles to "Show flagship 6"', /Show flagship 6/.test(collapseLabel ?? ''), collapseLabel);
+assert('button toggles to "Show featured projects"', /Show featured projects/.test(collapseLabel ?? ''), collapseLabel);
 await page.click('#grid-expand');
 await page.waitForTimeout(200);
 const visibleBack = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
@@ -930,7 +932,7 @@ assert('collapse returns to 6 flagships', visibleBack === 6, `visible=${visibleB
 await page.fill('#project-search', 'skypass');
 await page.waitForTimeout(150);
 const count1 = await page.textContent('#project-count');
-assert('search "skypass" narrows count (across all 16)', /Showing 1 of 16/.test(count1 ?? ''), count1);
+assert('search "skypass" narrows count (across all 16)', /1 of 16 projects/.test(count1 ?? ''), count1);
 const expandHiddenWhileSearching = !(await page.isVisible('#grid-expand'));
 assert('expand button hidden while searching', expandHiddenWhileSearching);
 const urlQ = page.url();
@@ -944,19 +946,19 @@ assert('empty state appears on 0 matches', emptyShown);
 await page.click('#project-reset');
 await page.waitForTimeout(150);
 const count2 = await page.textContent('#project-count');
-assert('Reset filters restores flagship-6', /Showing 6 flagships of 16/.test(count2 ?? ''), count2);
+assert('Reset filters restores flagship-6', /6 of 16 projects/.test(count2 ?? ''), count2);
 // search reaches non-flagship cards too (chessmaster-ai is not flagship)
 await page.fill('#project-search', 'chessmaster');
 await page.waitForTimeout(150);
 const countM = await page.textContent('#project-count');
-assert('search reaches non-flagship cards', /Showing 1 of 16/.test(countM ?? ''), countM);
+assert('search reaches non-flagship cards', /1 of 16 projects/.test(countM ?? ''), countM);
 await page.fill('#project-search', '');
 // restore on load via /?q=metal redirect to /work?q=metal#projects
 await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(400);
 assert('/?q=metal redirects to /work?q=metal#projects', page.url().includes('/work?q=metal'), page.url());
 const count3 = await page.textContent('#project-count');
-assert('?q=metal restores filtered state on load', /Showing \d+ of 16/.test(count3 ?? '') && !count3.includes('flagships'), count3);
+assert('?q=metal restores filtered state on load', /\d+ of 16 projects/.test(count3 ?? '') && !count3.includes('flagships'), count3);
 
 // ---------- 9. Contact page ----------
 console.log('== /contact page ==');
@@ -1023,7 +1025,9 @@ const team = await page.evaluate(() => {
 assert('#about / #team section present', team.exists);
 assert('team lists Daniel + Promise', team.hasDaniel && team.hasPromise, JSON.stringify(team));
 assert('Promise site link present', team.hasPromiseSite, JSON.stringify(team));
-assert('nav has Team anchor', await page.isVisible('.nav-links a[href="/#team"]'));
+assert('Our story targets the founder story', await page.isVisible('.nav-links a[href="/#about"]'));
+assert('Projects opens the full catalogue', await page.isVisible('.nav-links a[href="/work"]'));
+assert('nav has Team anchor', await page.isVisible('.nav-links a[href="/contact#team"]'));
 for (const [slug, repo] of [
   ['chessmaster-ai', 'https://github.com/DrDanielGrace/chessmaster-ai'],
   ['open-grammarly', 'https://github.com/DrDanielGrace/open-grammarly'],
@@ -1108,6 +1112,8 @@ console.log('== Theme cookie, container, subgrid, universe ==');
       const spread = Math.max(...arr) - Math.min(...arr);
       assert(`subgrid .card-${sel} tops aligned @ ${w}px`, spread <= 2, JSON.stringify(arr));
     }
+    await sp.click('.cat-guide-summary');
+    await sp.waitForSelector('.cat-tile .cat-stats', { state: 'visible' });
     const catTops = await sp.evaluate(() =>
       Array.from(document.querySelectorAll('.cat-tile .cat-stats')).map((e) => e.getBoundingClientRect().top),
     );
@@ -1319,15 +1325,15 @@ assert('input focused on open', focusedId === 'cmd-input', focusedId);
 const status0 = await cp.textContent('#cmd-status');
 assert('aria-live shows all commands', /Showing \d+ commands/.test(status0 ?? ''), status0);
 const allCmdLabels = await cp.$$eval('#cmd-results .cp-item .cp-label', (els) => els.map((e) => e.textContent));
-assert('palette includes All 16 Projects and Aviation & Orbital Lab',
-  allCmdLabels.includes('All 16 Projects') && allCmdLabels.includes('Aviation & Orbital Lab'),
+assert('palette includes All 16 projects and Aviation & Orbital Lab',
+  allCmdLabels.includes('All 16 projects') && allCmdLabels.includes('Aviation & Orbital Lab'),
   JSON.stringify(allCmdLabels.filter((l) => /Projects|Lab/i.test(l ?? ''))));
 
 // typo tolerance
 await cp.fill('#cmd-input', 'skypas');
 await cp.waitForTimeout(150);
 const skypasLabels = await cp.$$eval('#cmd-results .cp-item .cp-label', (els) => els.map((e) => e.textContent));
-assert('"skypas" fuzzy-matches SkyPass', skypasLabels.some((l) => /SkyPass/i.test(l ?? '')), JSON.stringify(skypasLabels.slice(0, 3)));
+assert('"skypas" fuzzy-matches SkyPass', skypasLabels[0] === 'SkyPass' && skypasLabels.every(l => ['SkyPass', 'Aviation & Orbital Lab'].includes(l)), JSON.stringify(skypasLabels.slice(0, 3)));
 const status1 = await cp.textContent('#cmd-status');
 assert('aria-live count updates on query', /\d+ match/.test(status1 ?? ''), status1);
 await cp.screenshot({ path: `${SHOTS}/cmd-palette-dark.png` });
@@ -1452,7 +1458,7 @@ const total3 = await page.textContent('#fuel-total');
 const num = (s) => Number((s ?? '').replace(/[^0-9.]/g, ''));
 assert('headwind +80 increases dispatch fuel', num(total3) > num(total2), `${total2} -> ${total3}`);
 const fuelStatus = await page.textContent('#fuel-status .txt');
-assert('dispatch status has margin verdict', /Legal Dispatch Margin|Tight Tank Margin/.test(fuelStatus ?? ''), fuelStatus);
+assert('status describes fuel use as a percentage of capacity', /Estimated fuel use: [\d.]+% of usable capacity/.test(fuelStatus ?? ''), fuelStatus);
 const barWidths = await page.$$eval('.fuel-bar .seg', (segs) => segs.map((s) => s.style.width));
 assert('stacked fuel bar segments sized', barWidths.every((w) => w.endsWith('%')) && barWidths.some((w) => parseFloat(w) > 50), JSON.stringify(barWidths));
 const labEl = await page.$('.aero-lab');
@@ -1477,11 +1483,11 @@ assert('sun +5° => Daytime / Glare', /Daytime.*Glare/i.test(st1 ?? ''), st1);
 await setRange('#sky-sun', -9);
 await page.waitForTimeout(120);
 const st2 = await page.textContent('#sky-status .txt');
-assert('sun -9° => Visible Naked-Eye', /Visible Naked-Eye/i.test(st2 ?? ''), st2);
+assert('sun -9° => could see it without a telescope', /could see it without a telescope/i.test(st2 ?? ''), st2);
 await setRange('#sky-sun', -23);
 await page.waitForTimeout(120);
 const st3 = await page.textContent('#sky-status .txt');
-assert('sun -23° => Eclipsed (420km ISS shadow)', /Eclipsed/i.test(st3 ?? ''), st3);
+assert('sun -23° => Eclipsed (420km ISS shadow)', /In Earth’s shadow/i.test(st3 ?? ''), st3);
 
 // SVG updates with elevation
 const satY1 = await page.$eval('#sky-sat', (e) => Number(e.getAttribute('cy')));
@@ -1515,7 +1521,7 @@ console.log('== trac/flop split + legacy redirect ==');
   const resp1 = await page.goto(BASE + '/work/trac-validator/', { waitUntil: 'domcontentloaded' });
   assert('/work/trac-validator/ returns 200', resp1?.status() === 200, String(resp1?.status()));
   const h1a = await page.textContent('h1');
-  assert('/work/trac-validator/ renders title', /Trac Blockchain Testnet Validator/.test(h1a ?? ''), h1a);
+  assert('/work/trac-validator/ renders title', /Trac Validator/.test(h1a ?? ''), h1a);
   const bodyA = await page.textContent('body');
   assert('/work/trac-validator/ has whitelist + monitor copy', /Issue #8/.test(bodyA ?? '') && /testnet\.creativegrace\.tech\/trac\//.test(bodyA ?? ''));
 
@@ -1557,7 +1563,7 @@ for (const sub of ['cgtrivia.creativegrace.tech', 'jury.creativegrace.tech', 'ha
 for (const soc of ['github.com/DrDanielGrace', 'linkedin.com/in/danielayobamidelegrace', 'x.com/DrDanielGrace', 'x.com/aytosin2', 'youtube.com/@drdanielgrace', 'medium.com/@DrDanielGrace']) {
   assert(`llms.txt contains ${soc}`, llmsText.includes(soc));
 }
-for (const proof of ['79,300', '150+', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
+for (const proof of ['216,361', '150+', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
   assert(`llms.txt proof point "${proof}"`, llmsText.includes(proof));
 }
 assert('llms.txt has no secret patterns', !/sk-[a-zA-Z0-9]{8,}|api[_-]?key|password|bearer\s+[a-z0-9]/i.test(llmsText));

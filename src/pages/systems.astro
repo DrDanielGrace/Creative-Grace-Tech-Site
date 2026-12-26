@@ -3,80 +3,109 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TelemetryStrip from '../components/TelemetryStrip.astro';
 import { services } from '../lib/data';
 import '../styles/systems-grants.css';
+
+const listedCount = services.length;
+const probedCount = services.filter((s) => s.probeInEdge && s.healthUrl).length;
+const featuredCount = services.filter((s) => s.featuredInStrip).length;
 ---
 
 <BaseLayout
-  title="Systems Directory · Creative Grace"
-  description="Full directory of live creativegrace.tech subdomains, endpoints, and backend architecture: CG Trivia, Covenant Jury, Hackathon Command Center, Trac/FLOP monitors, and the PoA Fleet Console."
+  title="Service Status · Creative Grace"
+  description="Service status and hosting directory for all six creativegrace.tech subdomains: CG Trivia, Covenant Jury Guide, Hackathon Command Center, Aerospace Command, Trac & FLOP monitors, and PoA Fleet Console."
 >
   <div class="cg-systems">
     <section class="section systems-hero">
       <div class="container">
-        <span class="page-kicker">Systems directory</span>
-        <h1 class="page-title">Live subdomains &amp; architecture map.</h1>
+        <h1 class="page-title">Service status.</h1>
         <p class="page-lead">
-          The root site is a static Cloudflare Pages deploy, zero shared failure domain with the fleet.
-          Everything below runs on a managed cloud host behind Caddy. Badges refresh from the edge cache.
+          See which Creative Grace services are listed, checked, and featured. Older product numbers are dated separately from live checks.
         </p>
       </div>
     </section>
 
     <section class="section systems-main">
       <div class="container">
+        <div class="systems-counts" aria-label="Service directory counts">
+          <div class="count-tile">
+            <span class="count-num num">{listedCount}</span>
+            <span class="count-label">Listed</span>
+          </div>
+          <div class="count-tile">
+            <span class="count-num num">{probedCount}</span>
+            <span class="count-label">Checked</span>
+          </div>
+          <div class="count-tile">
+            <span class="count-num num">{featuredCount}</span>
+            <span class="count-label">Featured</span>
+          </div>
+        </div>
+
         <div class="systems-telemetry">
           <TelemetryStrip heading={false} />
         </div>
 
         <div class="systems-section-head">
-          <span class="page-kicker">Endpoints</span>
+          <span class="page-kicker">All services</span>
           <h2>Service directory</h2>
         </div>
-        <div class="systems-table-wrap">
-          <table class="systems-table">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Subdomain</th>
-                <th>Backend</th>
-                <th>Edge probe</th>
-                <th>Key endpoints</th>
-              </tr>
-            </thead>
-            <tbody>
-              {services.map((s) => (
-                <tr>
-                  <td>{s.name}</td>
-                  <td><a class="mono" href={s.url}>{s.subdomain}</a></td>
-                  <td class="mono">{s.backend}</td>
-                  <td class="mono">
-                    {s.probeInEdge && s.healthUrl
-                      ? `GET ${new URL(s.healthUrl).pathname}`
-                      : 'static card'}
-                  </td>
-                  <td class="mono">{s.endpoints.join(' · ')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+
+        <div class="systems-list" role="list">
+          {services.map((s) => {
+            const hasProbe = Boolean(s.probeInEdge && s.healthUrl);
+            const probePath = hasProbe && s.healthUrl ? `GET ${new URL(s.healthUrl).pathname}` : 'Static card (not probed)';
+            return (
+              <details class="svc-row" role="listitem">
+                <summary class="svc-row-summary">
+                  <div class="svc-row-main">
+                    <span class="svc-row-name">{s.name}</span>
+                    <span class="svc-row-desc">{s.summary}</span>
+                  </div>
+                  <div class="svc-row-meta">
+                    <span class={`svc-row-badge ${hasProbe ? 'is-probed' : 'is-static'}`}>
+                      {hasProbe ? 'Edge check' : 'Static card'}
+                    </span>
+                    <a class="svc-row-link mono" href={s.url} target="_blank" rel="noopener">{s.subdomain} ↗</a>
+                  </div>
+                </summary>
+                <div class="svc-row-details">
+                  <dl class="svc-detail-grid">
+                    <div>
+                      <dt>Snapshot note</dt>
+                      <dd>{s.fallbackMetric}</dd>
+                    </div>
+                    <div>
+                      <dt>Hosting</dt>
+                      <dd class="mono">{s.backend}</dd>
+                    </div>
+                    <div>
+                      <dt>Check path</dt>
+                      <dd class="mono">{probePath}</dd>
+                    </div>
+                    <div>
+                      <dt>Key endpoints</dt>
+                      <dd class="mono">{s.endpoints.join(' · ')}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </details>
+            );
+          })}
         </div>
 
         <div class="systems-section-head">
-          <span class="page-kicker">Architecture</span>
-          <h2>How it's wired</h2>
+          <span class="page-kicker">Engineering notes</span>
+          <h2>How it is hosted</h2>
         </div>
         <div class="prose-block">
           <p>
-            <strong>creativegrace.tech</strong> (this site) is pure static HTML on Cloudflare Pages, it cannot
-            502 because there is no upstream process. Telemetry badges are served by a Cloudflare Pages
-            Function at <code class="mono">/api/telemetry</code> that probes the three live product health
-            endpoints server-side with a 4.5s timeout, a 60s edge cache, and 300s stale-while-revalidate,
-            so visitors never hit the VPS directly and there are no CORS issues.
+            <strong>creativegrace.tech</strong> is served as static HTML on Cloudflare Pages with no upstream app process for visitors to wait on.
+            Status badges are served by a Cloudflare Pages Function at <code class="mono">/api/telemetry</code>, which checks the configured health endpoints
+            server-side with a 4.5&nbsp;s timeout, a 60&nbsp;s edge cache, and 300&nbsp;s stale-while-revalidate.
           </p>
           <p>
-            The five subdomains resolve to a managed cloud host running Caddy as a modular reverse proxy:
-            per-service <code class="mono">.caddy</code> snippets, a canonical localhost port registry, and
-            process managers matched to each workload (systemd, pm2, Docker). Heavy fleet stats APIs like
-            PoA's <code class="mono">/api/stats</code> are deliberately never pulled into the homepage.
+            The {listedCount} subdomains run behind Caddy on a managed cloud host using per-service <code class="mono">.caddy</code> configs,
+            a local port registry, and process managers matched to each workload (systemd, pm2, or Docker).
+            Heavy fleet stats APIs such as PoA’s <code class="mono">/api/stats</code> are not queried from this site.
           </p>
         </div>
       </div>

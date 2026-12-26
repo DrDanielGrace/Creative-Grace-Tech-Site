@@ -72,8 +72,10 @@
 
 .cg-systems a:focus-visible,
 .cg-systems button:focus-visible,
+.cg-systems summary:focus-visible,
 .cg-grants a:focus-visible,
 .cg-grants button:focus-visible,
+.cg-grants summary:focus-visible,
 .cg-offcourse a:focus-visible,
 .cg-offcourse button:focus-visible {
   outline: 3px solid var(--sg-gold);
@@ -86,7 +88,7 @@
 .cg-grants .grants-hero {
   background: var(--sg-hero-bg);
   border-bottom: 1px solid var(--sg-line);
-  padding: clamp(44px, 6vw, 84px) 0 clamp(36px, 5vw, 56px);
+  padding: clamp(40px, 5.5vw, 76px) 0 clamp(30px, 4vw, 48px);
 }
 
 .cg-systems .page-kicker,
@@ -96,24 +98,24 @@
   font-family: "Schibsted Grotesk", var(--font-sans);
   font-size: 13px;
   font-weight: 750;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--sg-kicker);
 }
 
 .cg-systems .page-title,
 .cg-grants .page-title {
-  font: 650 clamp(40px, 5.4vw, 82px)/0.98 "Bricolage Grotesque", var(--font-display);
-  letter-spacing: -0.045em;
-  margin: 12px 0 18px;
+  font: 650 clamp(34px, 5vw, 68px)/1.02 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 10px 0 14px;
   color: var(--sg-heading);
   opacity: 1;
 }
 
 .cg-systems .page-lead,
 .cg-grants .page-lead {
-  font-size: clamp(17px, 1.35vw, 21px);
-  line-height: 1.5;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.55;
   max-width: 64ch;
   margin: 0;
   color: var(--sg-body);
@@ -124,10 +126,9 @@
   color: #D5DEF2;
 }
 
-.cg-grants .page-lead code,
 .cg-systems .prose-block code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.88em;
   background: var(--sg-panel-subtle);
   border: 1px solid var(--sg-line);
   padding: 1px 6px;
@@ -136,20 +137,55 @@
 
 /* /systems */
 .cg-systems .systems-main {
-  padding: clamp(36px, 5vw, 60px) 0 clamp(64px, 8vw, 104px);
+  padding: clamp(28px, 4vw, 48px) 0 clamp(56px, 7vw, 96px);
+}
+
+.cg-systems .systems-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: clamp(24px, 3.5vw, 36px);
+}
+
+.cg-systems .count-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--sg-panel);
+  border: 1px solid var(--sg-line);
+  border-top: 3px solid var(--sg-accent);
+}
+
+.cg-systems .count-num {
+  font-family: "Bricolage Grotesque", var(--font-display);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 750;
+  line-height: 1.05;
+  color: var(--sg-heading);
+}
+
+.cg-systems .count-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sg-muted);
+  overflow-wrap: break-word;
 }
 
 .cg-systems .systems-telemetry {
-  margin: 0 0 clamp(40px, 5vw, 56px);
+  margin: 0 0 clamp(32px, 4.5vw, 48px);
 }
 
 .cg-systems .telemetry-toolbar {
   margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
 .cg-systems .telemetry-stamp {
   color: var(--sg-muted);
-  font-size: 0.78rem;
+  font-size: 13px;
 }
 
 .cg-systems .telemetry-refresh {
@@ -158,7 +194,9 @@
   background: var(--sg-panel);
   color: var(--sg-heading);
   box-shadow: none;
+  font-size: 14px;
   font-weight: 650;
+  min-height: 40px;
 }
 
 .cg-systems .telemetry-refresh:hover:not(:disabled) {
@@ -192,13 +230,13 @@
 .cg-systems .svc-name {
   font-family: "Bricolage Grotesque", var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   color: var(--sg-heading);
 }
 
 .cg-systems .svc-host {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 13px;
   color: var(--sg-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -210,7 +248,8 @@
   border: 1px solid var(--sg-line);
   background: var(--sg-panel-subtle);
   color: var(--sg-muted);
-  padding: 0 10px;
+  font-size: 13px;
+  padding: 2px 10px;
 }
 
 .cg-systems .svc-status.is-live {
@@ -233,92 +272,163 @@
 
 .cg-systems .svc-metric {
   color: var(--sg-body);
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .cg-systems .systems-section-head {
-  margin: clamp(40px, 5vw, 56px) 0 18px;
+  margin: clamp(36px, 4.5vw, 52px) 0 16px;
 }
 
 .cg-systems .systems-section-head h2 {
-  font: 640 clamp(26px, 3vw, 40px)/1.08 "Bricolage Grotesque", var(--font-display);
-  letter-spacing: -0.03em;
-  margin: 8px 0 0;
+  font: 640 clamp(24px, 2.8vw, 36px)/1.1 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 6px 0 0;
   color: var(--sg-heading);
 }
 
-.cg-systems .systems-table-wrap {
-  overflow-x: auto;
+/* Expandable service directory rows (works cleanly 320px–desktop) */
+.cg-systems .systems-list {
+  display: flex;
+  flex-direction: column;
   background: var(--sg-panel);
   border: 1px solid var(--sg-line);
-  border-radius: 0;
 }
 
-.cg-systems .systems-table {
-  width: 100%;
-  border-collapse: collapse;
-  border-radius: 0;
-  font-size: 0.9rem;
-}
-
-.cg-systems .systems-table thead th {
-  background: var(--sg-thead);
-  color: var(--sg-kicker);
-  font-family: "Schibsted Grotesk", var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: left;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--sg-line-strong);
-  white-space: nowrap;
-}
-
-.cg-systems .systems-table tbody td {
-  padding: 14px 16px;
+.cg-systems .svc-row {
   border-bottom: 1px solid var(--sg-line);
-  color: var(--sg-body);
-  vertical-align: top;
 }
 
-.cg-systems .systems-table tbody tr:last-child td {
+.cg-systems .svc-row:last-child {
   border-bottom: 0;
 }
 
-.cg-systems .systems-table tbody td:first-child {
-  color: var(--sg-heading);
+.cg-systems .svc-row-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms ease;
+}
+
+.cg-systems .svc-row-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cg-systems .svc-row-summary:hover {
+  background: var(--sg-accent-soft);
+}
+
+.cg-systems .svc-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cg-systems .svc-row-name {
   font-family: "Bricolage Grotesque", var(--font-display);
   font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--sg-heading);
+}
+
+.cg-systems .svc-row-desc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--sg-muted);
+}
+
+.cg-systems .svc-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+
+.cg-systems .svc-row-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--sg-line);
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-.cg-systems .systems-table tbody a {
+.cg-systems .svc-row-badge.is-probed {
+  background: var(--sg-ok-bg);
+  border-color: var(--sg-ok-border);
+  color: var(--sg-ok-text);
+}
+
+.cg-systems .svc-row-badge.is-static {
+  background: var(--sg-accent-soft);
+  border-color: var(--sg-accent);
+  color: var(--sg-heading);
+}
+
+.cg-systems .svc-row-link {
+  font-size: 13px;
+  font-weight: 600;
   color: var(--sg-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
-.cg-systems .systems-table tbody a:hover {
+.cg-systems .svc-row-link:hover {
   color: var(--sg-heading);
 }
 
+.cg-systems .svc-row-details {
+  padding: 16px 20px 20px;
+  background: var(--sg-panel-subtle);
+  border-top: 1px solid var(--sg-line);
+}
+
+.cg-systems .svc-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+
+.cg-systems .svc-detail-grid dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sg-muted);
+  margin: 0 0 4px;
+}
+
+.cg-systems .svc-detail-grid dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--sg-body);
+  overflow-wrap: anywhere;
+}
+
 .cg-systems .prose-block {
-  max-width: 72ch;
+  max-width: 68ch;
   background: var(--sg-panel);
   border: 1px solid var(--sg-line);
   border-left: 3px solid var(--sg-gold);
   border-radius: 0;
-  padding: clamp(22px, 3vw, 32px);
+  padding: clamp(20px, 3vw, 30px);
 }
 
 .cg-systems .prose-block p {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   color: var(--sg-body);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .cg-systems .prose-block p:last-child {
@@ -336,11 +446,11 @@
 }
 
 .cg-grants .grants-hero-actions {
-  margin-top: 22px;
+  margin-top: 20px;
 }
 
 .cg-grants .grants-main {
-  padding: clamp(32px, 4.5vw, 52px) 0 clamp(64px, 8vw, 104px);
+  padding: clamp(28px, 4vw, 48px) 0 clamp(56px, 7vw, 96px);
 }
 
 @media screen {
@@ -350,8 +460,125 @@
     border-top: 3px solid var(--sg-gold);
     border-radius: 0;
     box-shadow: none;
-    padding: clamp(24px, 3.5vw, 40px);
+    padding: clamp(20px, 3vw, 36px);
   }
+}
+
+.cg-grants .grant-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.cg-grants .grant-tabs .pill {
+  justify-content: center;
+  text-align: center;
+  padding: 0 12px;
+  font-size: 15px;
+  min-height: 44px;
+}
+
+.cg-grants .grant-panel h3 {
+  font-size: clamp(19px, 2vw, 22px);
+  line-height: 1.3;
+  margin: 0 0 14px;
+}
+
+.cg-grants .grant-panel li {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.cg-grants .grant-panel li a {
+  color: var(--sg-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.cg-grants .grant-panel li a:hover {
+  color: var(--sg-heading);
+}
+
+.grant-preview {
+  margin: 16px 0 18px;
+  border: 1px solid #DDD8CE;
+  background: #F4F1EA;
+}
+
+:root[data-theme="dark"] .grant-preview {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #182540;
+}
+
+.grant-preview summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #183469;
+}
+
+:root[data-theme="dark"] .grant-preview summary {
+  color: #DCE5F8;
+}
+
+.grant-preview-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid #DDD8CE;
+}
+
+:root[data-theme="dark"] .grant-preview-body {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.grant-preview-label {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5B6478;
+}
+
+:root[data-theme="dark"] .grant-preview-label {
+  color: #9BA7BE;
+}
+
+.grant-preview-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #303B55;
+}
+
+:root[data-theme="dark"] .grant-preview-text {
+  color: #CFD7E7;
+}
+
+.grant-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.grant-actions-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grant-actions-primary .btn {
+  font-size: 15px;
+  min-height: 44px;
+}
+
+.grant-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 14px;
 }
 
 .cg-grants .grants-contact {
@@ -359,20 +586,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 18px;
-  margin-top: 24px;
+  margin-top: 20px;
   padding: 16px 20px;
   background: var(--sg-panel-subtle);
   border: 1px solid var(--sg-line);
   border-radius: 0;
-  font-size: 0.9rem;
+  font-size: 14px;
   color: var(--sg-muted);
 }
 
 .cg-grants .grants-contact-label {
   font-family: "Schibsted Grotesk", var(--font-sans);
-  font-size: 0.72rem;
+  font-size: 13px;
   font-weight: 750;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sg-gold-text);
 }
@@ -396,14 +623,14 @@
 
 .cg-offcourse .offcourse {
   text-align: center;
-  padding-block: clamp(72px, 12vw, 136px);
+  padding-block: clamp(64px, 11vw, 128px);
   border-bottom: 1px solid var(--sg-line);
 }
 
 .cg-offcourse .offcourse-kicker {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -411,19 +638,26 @@
 }
 
 .cg-offcourse .offcourse h1 {
-  font: 700 clamp(88px, 18vw, 180px)/0.9 "Bricolage Grotesque", var(--font-display);
-  letter-spacing: -0.06em;
-  margin: 0 0 20px;
+  font: 700 clamp(76px, 16vw, 160px)/0.92 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.05em;
+  margin: 0 0 12px;
   color: var(--sg-heading);
   opacity: 1;
 }
 
+.cg-offcourse .offcourse-heading {
+  font: 650 clamp(24px, 3vw, 34px)/1.15 "Bricolage Grotesque", var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+  color: var(--sg-heading);
+}
+
 .cg-offcourse .offcourse-lead {
   color: var(--sg-body);
-  font-size: clamp(17px, 1.4vw, 20px);
+  font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.5;
   max-width: 44ch;
-  margin: 0 auto 32px;
+  margin: 0 auto 28px;
 }
 
 .cg-offcourse .hero-ctas {
@@ -432,4 +666,79 @@
   justify-content: center;
   gap: 12px;
   margin: 0;
+}
+
+/* Print refinements scoped to /grants */
+@media print {
+  .cg-grants .grant-print-track {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #333;
+    margin: 0 0 4pt;
+  }
+
+  .cg-grants .print-summary {
+    margin-top: 12pt;
+  }
+
+  .cg-grants .print-summary hr {
+    border: none;
+    border-top: 1px solid #bbb;
+    margin: 0 0 8pt;
+  }
+
+  .cg-grants .print-summary-head {
+    font-size: 9.5pt;
+    margin: 0 0 4pt;
+    color: #111;
+  }
+
+  .cg-grants .print-summary ul {
+    margin: 0;
+    padding-left: 14pt;
+  }
+
+  .cg-grants .print-summary li {
+    font-size: 8.8pt;
+    line-height: 1.4;
+    margin-bottom: 3pt;
+    color: #222;
+  }
+}
+
+/* Responsive */
+@media (max-width: 780px) {
+  .cg-systems .svc-row-summary {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+  }
+
+  .cg-systems .svc-row-meta {
+    justify-content: flex-start;
+  }
+
+  .cg-systems .svc-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .cg-systems .systems-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cg-systems .count-tile {
+    padding: 10px 8px;
+  }
+
+  .cg-systems .count-label {
+    font-size: 13px;
+  }
+
+  .cg-grants .grant-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

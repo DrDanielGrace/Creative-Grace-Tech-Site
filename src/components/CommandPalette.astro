@@ -17,7 +17,7 @@ const commands: Cmd[] = [
     id: `proj-${p.slug}`,
     group: 'Projects' as const,
     label: p.title,
-    hint: 'Case study ↗',
+    hint: 'Case study →',
     keywords: [p.tagline, p.stack.join(' '), p.categories.join(' '), p.metrics.join(' '), p.slug].join(' '),
     href: `/work/${p.slug}`,
   })),
@@ -25,7 +25,7 @@ const commands: Cmd[] = [
     id: `sys-${s.id}`,
     group: 'Live Systems' as const,
     label: s.name,
-    hint: 'Opens in new tab ↗',
+    hint: 'Live site ↗',
     keywords: [s.subdomain, s.summary, s.backend, s.endpoints.join(' '), s.fallbackMetric].join(' '),
     href: s.url,
     external: true,
@@ -34,7 +34,7 @@ const commands: Cmd[] = [
     id: 'sys-concordium',
     group: 'Live Systems' as const,
     label: 'Concordium Trust Console',
-    hint: 'Opens in new tab ↗',
+    hint: 'Live site ↗',
     keywords: 'concordium trust console cis-8004 x402 audit hackathon',
     href: 'https://hackathon.creativegrace.tech/concordium',
     external: true,
@@ -43,7 +43,7 @@ const commands: Cmd[] = [
     id: 'sys-delphi',
     group: 'Live Systems' as const,
     label: 'Delphi Evidence Arena',
-    hint: 'Opens in new tab ↗',
+    hint: 'Live site ↗',
     keywords: 'delphi evidence arena gensyn hackathon research agent',
     href: 'https://hackathon.creativegrace.tech/delphi',
     external: true,
@@ -51,32 +51,32 @@ const commands: Cmd[] = [
   {
     id: 'page-work',
     group: 'Pages & Grants',
-    label: 'All 16 Projects',
-    hint: 'Page ↗',
-    keywords: 'work projects catalogue filter search all 16 systems',
+    label: `All ${projects.length} projects`,
+    hint: 'Page →',
+    keywords: `work projects catalogue filter search all ${projects.length}`,
     href: '/work',
   },
   {
     id: 'page-lab',
     group: 'Pages & Grants',
     label: 'Aviation & Orbital Lab',
-    hint: 'Page ↗',
+    hint: 'Page →',
     keywords: 'lab fuel reserve skypass visibility calculator aviation orbital',
     href: '/lab',
   },
   {
     id: 'page-systems',
     group: 'Pages & Grants',
-    label: 'Systems Directory',
-    hint: 'Page ↗',
-    keywords: 'live subdomain telemetry backend endpoints status edge',
+    label: 'Service status',
+    hint: 'Page →',
+    keywords: 'systems directory live subdomain telemetry backend endpoints status edge',
     href: '/systems',
   },
   ...Object.entries(profile.grantTracks).map(([id, t]) => ({
     id: `page-grant-${id}`,
     group: 'Pages & Grants' as const,
     label: `Quick Pitch · ${t.label}`,
-    hint: 'Page ↗',
+    hint: 'Page →',
     keywords: `quick pitch grant reviewer track ${t.label} ${t.angle}`,
     href: `/grants?track=${id}`,
   })),
@@ -84,7 +84,7 @@ const commands: Cmd[] = [
     id: 'page-contact',
     group: 'Pages & Grants',
     label: 'Contact & Inquiry Builder',
-    hint: 'Page ↗',
+    hint: 'Page →',
     keywords: 'email contact socials inquiry mail ayobamidele',
     href: '/contact',
   },
@@ -142,7 +142,7 @@ const commands: Cmd[] = [
       <input
         id="cmd-input"
         type="text"
-        placeholder="Search projects, systems, actions…"
+        placeholder="Search projects or actions…"
         autocomplete="off"
         spellcheck="false"
         role="combobox"
@@ -191,26 +191,22 @@ const commands: Cmd[] = [
     return true;
   }
 
-  function subseq(t: string, hay: string): boolean {
-    let i = 0;
-    for (const ch of hay) if (ch === t[i] && ++i === t.length) return true;
-    return i === t.length;
-  }
-
   function cmdScore(item: CmdItem, q: string): number {
     const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (tokens.length === 0) return 1;
     const label = item.label.toLowerCase();
-    const hay = `${item.label} ${item.keywords}`.toLowerCase();
-    const words = hay.split(/[^a-z0-9.]+/).filter(Boolean);
+    const labelWords = label.split(/[^a-z0-9.]+/).filter(Boolean);
+    const keywords = item.keywords.toLowerCase();
+    const kwWords = keywords.split(/[^a-z0-9.]+/).filter(Boolean);
     let total = 0;
     for (const t of tokens) {
       if (label === t) total += 200;
-      else if (label.startsWith(t)) total += 100;
-      else if (words.some((w) => w.startsWith(t))) total += 60;
-      else if (hay.includes(t)) total += 40;
-      else if (t.length >= 4 && words.some((w) => lev1(w, t))) total += 30;
-      else if (subseq(t, hay)) total += 15;
+      else if (label.startsWith(t)) total += 120;
+      else if (labelWords.some((w) => w.startsWith(t))) total += 85;
+      else if (label.includes(t)) total += 65;
+      else if (kwWords.some((w) => w.startsWith(t))) total += 45;
+      else if (keywords.includes(t)) total += 30;
+      else if (t.length >= 4 && (labelWords.some((w) => lev1(w, t)) || kwWords.some((w) => lev1(w, t)))) total += 20;
       else return 0;
     }
     return total;
