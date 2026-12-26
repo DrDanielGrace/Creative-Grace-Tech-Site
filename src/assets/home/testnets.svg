@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="testnets-title testnets-desc" color="#3557B7">
+<title id="testnets-title">One checked ledger entry joins the chain</title>
+<desc id="testnets-desc">A single incoming ledger entry is checked, marked valid, and joined to the existing entries.</desc>
+<rect x="148" y="211" width="122" height="168" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="166" y1="245" x2="252" y2="245" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="166" y1="273" x2="252" y2="273" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="166" y1="301" x2="252" y2="301" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="166" y1="329" x2="252" y2="329" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="124" y1="187" x2="148" y2="187" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="124" y1="187" x2="124" y2="211" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="294" y1="187" x2="270" y2="187" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="294" y1="187" x2="294" y2="211" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="124" y1="403" x2="148" y2="403" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="124" y1="403" x2="124" y2="379" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="294" y1="403" x2="270" y2="403" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="294" y1="403" x2="294" y2="379" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<path d="M 179 313 L 201 337 L 244 280" stroke="var(--gold, #925102)" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path>
+<line x1="310" y1="295" x2="430" y2="295" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="417" y1="289.02" x2="430" y2="295" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="417" y1="300.98" x2="430" y2="295" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<rect x="448" y="215" width="70" height="158" stroke="currentColor" stroke-width="1.75" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="462" y1="249" x2="504" y2="249" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="462" y1="284" x2="504" y2="284" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="462" y1="319" x2="504" y2="319" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="518" y1="294" x2="530" y2="294" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<rect x="530" y="215" width="70" height="158" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="544" y1="249" x2="586" y2="249" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="544" y1="284" x2="586" y2="284" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="544" y1="319" x2="586" y2="319" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="600" y1="294" x2="612" y2="294" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<rect x="612" y="215" width="70" height="158" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="626" y1="249" x2="668" y2="249" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="626" y1="284" x2="668" y2="284" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="626" y1="319" x2="668" y2="319" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="682" y1="294" x2="694" y2="294" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<rect x="694" y="215" width="70" height="158" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="708" y1="249" x2="750" y2="249" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="708" y1="284" x2="750" y2="284" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="708" y1="319" x2="750" y2="319" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="764" y1="294" x2="776" y2="294" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<rect x="776" y="215" width="70" height="158" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"></rect>
+<line x1="790" y1="249" x2="832" y2="249" stroke="currentColor" stroke-width="1" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="790" y1="284" x2="832" y2="284" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<line x1="790" y1="319" x2="832" y2="319" stroke="currentColor" stroke-width="0.6" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></line>
+<circle cx="461" cy="355" r="4" fill="var(--gold, #925102)" stroke="none"></circle>
+<text x="130" y="445" font-family="'Schibsted Grotesk', 'Avenir Next', sans-serif" font-size="24" fill="currentColor">checked entry</text>
+</svg>

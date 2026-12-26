@@ -21,7 +21,7 @@
   --cg-grad-gold: linear-gradient(90deg, #FFD466 0%, #E59822 100%);
 
   /* Typography */
-  --font-display: "Bricolage Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

@@ -57,7 +57,7 @@ export const CATEGORIES = [
     description:
       'Unreal Engine 5 cinematics, archviz pipelines, and handcrafted web portfolios.',
     hubLabel: 'Studios ↓',
-    hubUrl: '#studios',
+    hubUrl: '/#studios',
     hubExternal: false,
   },
 ] as const;
@@ -248,6 +248,8 @@ export const UNIVERSE_GROUPS: UniverseGroup[] = [
     id: 'company-index',
     label: 'Company & Index',
     items: [
+      { name: 'All 16 Projects', url: '/work', meta: '/work', external: false },
+      { name: 'Aviation & Orbital Lab', url: '/lab', meta: '/lab', external: false },
       { name: 'Systems Directory', url: '/systems', meta: '/systems', external: false },
       { name: '60-Sec Quick Pitch', url: '/grants', meta: '/grants', external: false },
       { name: 'Contact', url: '/contact', meta: '/contact', external: false },

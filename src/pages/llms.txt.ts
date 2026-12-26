@@ -83,6 +83,8 @@ export const GET: APIRoute = () => {
     '',
     '## Reviewer Fast Paths',
     '',
+    '- /work - searchable catalogue of all 16 shipped systems (?cat= and ?q= filters)',
+    '- /lab - interactive flight fuel reserve and SkyPass visibility calculators',
     '- /grants?track=ai-grants - 60-second quick pitch (AI & agent grants; works for Cognition, Anthropic, OpenAI, Google, xAI)',
     '- /grants?track=aerospace - quick pitch (aerospace, aviation, drones, defense)',
     '- /grants?track=hackathons - quick pitch (hackathons, accelerators, rapid-shipping teams)',

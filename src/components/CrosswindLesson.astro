@@ -1,0 +1,147 @@
+<section id="education" aria-labelledby="lesson-title">
+  <div class="cw-layout">
+    <div>
+      <p class="cw-kicker">Education <span>/</span> Lesson preview</p>
+      <h2 id="lesson-title">Can you fly north while pointing somewhere else?</h2>
+      <p id="cw-question">The wind is pushing you east. Which way should you point the nose to travel due north?</p>
+    </div>
+
+    <svg class="cw-map" viewBox="0 0 600 440" role="img" aria-labelledby="cw-map-title cw-description" xmlns="http://www.w3.org/2000/svg">
+      <title id="cw-map-title">Heading and ground track</title>
+      <desc id="cw-description">The dashed gold line leads north from Start. The wind blows east, to the right.</desc>
+      <defs>
+        <pattern id="cw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M40 0H0V40" fill="none" stroke="#a9c8e2" stroke-width="1.3"/>
+        </pattern>
+        <pattern id="cw-crosses" width="120" height="120" patternUnits="userSpaceOnUse" x="80">
+          <path d="M0 5V0H5M115 0H120V5M0 115V120H5M115 120H120V115" fill="none" stroke="#8eb3d5" stroke-width="2"/>
+        </pattern>
+        <path id="cw-shore" d="M296 -70C331 -43 325 9 371 13S427 17 435 38Q443 60 472 51C505 40 515 61 536 65S567 58 579 86S571 116 606 131S653 142 653 180L708 -70Z"/>
+        <path id="cw-wing" d="M-4 -20L-62 -17L-89 -12Q-92 -11 -93 -8L-95 -1L-92 -1L-89 -6L-60 -5L-5 -2Z"/>
+      </defs>
+
+      <path fill="#e3f0fa" d="M0 0H600V440H0Z"/>
+      <g fill="none" stroke="#b0cbdd" stroke-width="1.4">
+        <use href="#cw-shore" x="-38" y="46" opacity=".44"/>
+        <use href="#cw-shore" x="-18" y="23" opacity=".74"/>
+        <use href="#cw-shore" fill="#f4f8fa"/>
+        <use href="#cw-shore" x="23" y="-17"/>
+        <use href="#cw-shore" x="51" y="-29"/>
+        <g transform="translate(568 719) rotate(206)">
+          <use href="#cw-shore" x="-45" y="54" opacity=".44"/>
+          <use href="#cw-shore" x="-27" y="26" opacity=".74"/>
+          <use href="#cw-shore" fill="#f4f8fa"/>
+          <use href="#cw-shore" x="24" y="-21"/>
+          <use href="#cw-shore" x="47" y="-45"/>
+        </g>
+      </g>
+      <path fill="url(#cw-grid)" d="M0 0H600V440H0Z"/>
+      <path fill="url(#cw-crosses)" d="M0 0H600V440H0Z"/>
+
+      <g transform="translate(200 60)">
+        <text y="-32" class="cw-label">N</text>
+        <circle r="23" fill="none" stroke="#8caecb" stroke-width="1.5"/>
+        <path d="M-29 0H-17M17 0H29M0 18V27" stroke="#183469" stroke-width="2"/>
+        <path d="M0 -24L-10 13L0 7L10 13Z" fill="#183469"/>
+        <path d="M0 -24V7L10 13Z" fill="#6183c9"/>
+      </g>
+      <path d="M200 96V354" stroke="#c48b1c" stroke-width="4" stroke-dasharray="11 9"/>
+      <g fill="#183469" transform="translate(466 300)">
+        <text class="cw-label" y="-22">Wind</text>
+        <path d="M-80 0H80M62 -13L80 0L62 13" stroke="#183469" stroke-width="5" fill="none"/>
+      </g>
+
+      <g class="cw-result" visibility="hidden">
+        <line class="cw-track" x1="200" y1="354" stroke="#3557b7" stroke-width="5"/>
+        <text class="cw-label cw-track-label">Track</text>
+      </g>
+      <g class="cw-plane" transform="translate(200 270)" fill="#3557b7">
+        <use href="#cw-wing"/>
+        <use href="#cw-wing" transform="scale(-1 1)"/>
+        <path d="M0 -50C-6 -48 -8 -31 -7 -13Q-6 1 -4 8L-2 43L-21 47L-23 53L-2 52L0 58L2 52L23 53L21 47L2 43L4 8Q6 1 7 -13C8 -31 6 -48 0 -50Z"/>
+        <path d="M0 -42Q-5 -38 -4 -22L0 -19L4 -22Q5 -38 0 -42Z" fill="#183469"/>
+        <path d="M-2 -36L-2 -26" stroke="#d6e9fa" stroke-width="1.4"/>
+        <path d="M0 13L-1.5 47L0 56L1.5 47Z" fill="#183469"/>
+      </g>
+      <circle cx="200" cy="354" r="10" fill="#183469" stroke="#fff" stroke-width="4"/>
+      <text class="cw-label" x="200" y="395">Start</text>
+    </svg>
+
+    <div>
+      <div class="cw-options" role="group" aria-labelledby="cw-question" hidden>
+        <button type="button" aria-pressed="false">West of north</button>
+        <button type="button" aria-pressed="false">Due north</button>
+        <button type="button" aria-pressed="false">East of north</button>
+      </div>
+      <p class="cw-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p>West of north. The glider’s westward motion cancels the eastward wind, so you travel due north.</p></noscript>
+      <p class="cw-note">Simplified example for learning, not flight planning.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  let cwController: AbortController | null = null;
+
+  function teardownCrosswind() {
+    if (cwController) {
+      cwController.abort();
+      cwController = null;
+    }
+  }
+
+  function initCrosswind() {
+    const lesson = document.querySelector<HTMLElement>('.cg-home #education');
+    if (!lesson || lesson.dataset.cwBound === '1') return;
+
+    const options = lesson.querySelector<HTMLElement>('.cw-options');
+    const buttons = options?.querySelectorAll<HTMLButtonElement>('button');
+    const track = lesson.querySelector<SVGLineElement>('.cw-track');
+    const label = lesson.querySelector<SVGTextElement>('.cw-track-label');
+    const plane = lesson.querySelector<SVGGElement>('.cw-plane');
+    const result = lesson.querySelector<SVGGElement>('.cw-result');
+    const description = lesson.querySelector<SVGDescElement>('#cw-description');
+    const status = lesson.querySelector<HTMLElement>('.cw-status');
+    if (!options || !buttons || !track || !label || !plane || !result || !description || !status) return;
+
+    teardownCrosswind();
+    cwController = new AbortController();
+    const { signal } = cwController;
+    lesson.dataset.cwBound = '1';
+
+    // SVG north is negative y. Each heading has airspeed 25.
+    const headings = [{ x: -15, y: -20 }, { x: 0, y: -25 }, { x: 15, y: -20 }];
+    const eastWind = 15;
+    const scale = 10;
+    const feedback = [
+      'Correct. Your westward motion cancels the eastward wind, so you travel due north.',
+      'You point north, but the wind carries you east of your route. Try again.',
+      'You and the wind both move east, so you drift even farther off course. Try again.'
+    ];
+
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        const { x, y } = headings[index];
+        const dx = (x + eastWind) * scale;
+        const dy = y * scale;
+        const endX = track.x1.baseVal.value + dx;
+        const endY = track.y1.baseVal.value + dy;
+        const angle = Math.atan2(x, -y) * 180 / Math.PI;
+        plane.setAttribute('transform', `translate(${endX} ${endY}) rotate(${angle})`);
+        track.setAttribute('x2', String(endX));
+        track.setAttribute('y2', String(endY));
+        label.setAttribute('x', String(endX - dx * 0.6 + 59));
+        label.setAttribute('y', String(endY - dy * 0.6 + 8));
+        result.setAttribute('visibility', 'visible');
+        description.textContent = `Nose: ${button.textContent}. Ground track: ${dx === 0 ? 'due north' : 'east of north'}. Wind: east.`;
+        buttons.forEach((choice) => choice.setAttribute('aria-pressed', String(choice === button)));
+        status.textContent = feedback[index];
+      }, { signal });
+    });
+
+    options.hidden = false;
+  }
+
+  document.addEventListener('astro:page-load', initCrosswind);
+  document.addEventListener('astro:before-swap', teardownCrosswind);
+</script>

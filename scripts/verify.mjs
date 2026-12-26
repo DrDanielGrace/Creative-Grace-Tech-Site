@@ -214,6 +214,7 @@ console.log('== Brand assets, tokens & registry ==');
     assert('registry schemaVersion 1.0', regJson.schemaVersion === '1.0');
     assert('registry has 16 projects', regJson.projects?.length === 16, String(regJson.projects?.length));
     assert('registry has 6 categories', regJson.categories?.length === 6, String(regJson.categories?.length));
+    assert('registry categories filterUrl use /work?cat=', regJson.categories?.every((c) => c.filterUrl === `https://creativegrace.tech/work?cat=${c.id}#projects`), JSON.stringify(regJson.categories?.map((c) => c.filterUrl)));
     assert('registry has 7 universe entries (hub + 6 services)', regJson.universe?.length === 7, String(regJson.universe?.length));
     const assets = regJson.brand?.assets ?? {};
     const badAssets = Object.entries(assets).filter(([, v]) => typeof v !== 'string' || !/^https:\/\/creativegrace\.tech\//.test(v));
@@ -232,6 +233,8 @@ console.log('== Brand assets, tokens & registry ==');
       'https://aerospace.creativegrace.tech',
       'https://testnet.creativegrace.tech',
       'https://poa.creativegrace.tech',
+      'https://creativegrace.tech/work',
+      'https://creativegrace.tech/lab',
       'https://creativegrace.tech/systems',
       'https://creativegrace.tech/grants',
       'https://creativegrace.tech/contact',
@@ -271,7 +274,7 @@ async function settleScroll(p) {
 
 // ---------- 1. Page loads, console & pageerror hygiene ----------
 console.log('== Page loads: console & pageerror check ==');
-for (const p of ['/', '/systems', '/grants', '/contact', '/work/skypass', '/work/cg-trivia', '/work/concordium-trusted-agents']) {
+for (const p of ['/', '/work', '/lab', '/systems', '/grants', '/contact', '/work/skypass', '/work/cg-trivia', '/work/concordium-trusted-agents']) {
   await page.goto(BASE + p, { waitUntil: 'networkidle' });
 }
 await page.goto(BASE + '/work/concordium-trusted-agents', { waitUntil: 'domcontentloaded' });
@@ -291,38 +294,42 @@ assert(
 
 // ---------- 2. Images ----------
 console.log('== Images ==');
-await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-await page.evaluate(async () => {
-  await new Promise((resolve) => {
-    let y = 0;
-    const step = () => {
-      y += 700;
-      window.scrollTo({ top: y, behavior: 'instant' });
-      if (y < document.documentElement.scrollHeight) setTimeout(step, 60);
-      else resolve();
-    };
-    step();
+for (const imgRoute of ['/', '/work']) {
+  await page.goto(BASE + imgRoute, { waitUntil: 'domcontentloaded' });
+  await page.evaluate(async () => {
+    await new Promise((resolve) => {
+      let y = 0;
+      const step = () => {
+        y += 700;
+        window.scrollTo({ top: y, behavior: 'instant' });
+        if (y < document.documentElement.scrollHeight) setTimeout(step, 60);
+        else resolve();
+      };
+      step();
+    });
   });
-});
-await page.waitForLoadState('networkidle');
-await page.waitForTimeout(1000);
-const brokenImgs = await page.$$eval('img', (imgs) =>
-  imgs
-    .filter((i) => !i.closest('[hidden]')) // lazy imgs inside hidden flagship-collapsed cards intentionally never fetch
-    .filter((i) => !(i.complete && i.naturalWidth > 0))
-    .map((i) => i.getAttribute('src')),
-);
-assert('all visible <img> loaded (complete && naturalWidth>0)', brokenImgs.length === 0, brokenImgs.join(','));
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(800);
+  const brokenImgs = await page.$$eval('img', (imgs) =>
+    imgs
+      .filter((i) => !i.closest('[hidden]')) // lazy imgs inside hidden flagship-collapsed cards intentionally never fetch
+      .filter((i) => !(i.complete && i.naturalWidth > 0))
+      .map((i) => i.getAttribute('src')),
+  );
+  assert(`all visible <img> loaded on ${imgRoute} (complete && naturalWidth>0)`, brokenImgs.length === 0, brokenImgs.join(','));
+}
+await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await setTheme(page, 'dark');
 const brandBox = await page.evaluate(() => {
   const nav = document.querySelector('.brand .cg-brand')?.getBoundingClientRect();
   const foot = document.querySelector('.footer-wordmark')?.getBoundingClientRect();
-  const studios = document.querySelector('.studios-wordmark')?.getBoundingClientRect();
+  const studioHeading = document.querySelector('.cg-home .studio-copy h2')?.getBoundingClientRect();
   const color = getComputedStyle(document.querySelector('.brand .cg-brand')).color;
-  return { nav, foot, studios, color };
+  return { nav, foot, studioHeading, color };
 });
 assert('nav calligraphy svg has non-zero box', brandBox.nav && brandBox.nav.width > 40 && brandBox.nav.height > 8, JSON.stringify(brandBox.nav));
 assert('footer calligraphy svg has non-zero box', brandBox.foot && brandBox.foot.width > 100, JSON.stringify(brandBox.foot));
-assert('studios calligraphy svg has non-zero box', brandBox.studios && brandBox.studios.width > 140, JSON.stringify(brandBox.studios));
+assert('home studio heading has non-zero box', brandBox.studioHeading && brandBox.studioHeading.width > 80, JSON.stringify(brandBox.studioHeading));
 assert('nav calligraphy uses dark-theme ink color', /\(244, 241, 235\)/.test(brandBox.color), brandBox.color);
 
 // ---------- 3. Overflow + svc-host geometry at 4 widths ----------
@@ -351,81 +358,207 @@ for (const w of [375, 768, 1024, 1440]) {
   await vp.close();
 }
 
-// ---------- 3b. Hero canvas: exists, sized, non-blank pixels, theme-aware, pointer-safe ----------
-console.log('== Hero canvas ==');
+// ---------- 3b. Homepage (/): accordion, lesson, studio toggle, lazy media, overflow, VT, no-JS ----------
+console.log('== Homepage (/): interactive checks & screenshots ==');
 {
-  const hc = await ctx.newPage();
-  watch(hc);
-  await hc.setViewportSize({ width: 1440, height: 900 });
-  await hc.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await hc.waitForTimeout(700); // let a few frames render
-  const geo = await hc.evaluate(() => {
-    const c = document.getElementById('hero-canvas');
-    const r = c?.getBoundingClientRect();
-    return { w: r?.width ?? 0, h: r?.height ?? 0 };
-  });
-  assert('hero canvas >200px wide on desktop', geo.w > 200 && geo.h > 200, JSON.stringify(geo));
-  const ink = await hc.evaluate(() => {
-    const c = document.getElementById('hero-canvas');
-    const x = c.getContext('2d');
-    const d = x.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-    return n;
-  });
-  assert('canvas renders non-blank pixels (dark)', ink > 500, `alpha px=${ink}`);
-  await hc.mouse.move(700, 300);
-  await hc.mouse.move(1100, 450);
-  await hc.waitForTimeout(300);
-  assert('pointermove over canvas throws no errors', pageErrors.length === 0, pageErrors.join('|'));
-  // light theme also paints
-  await setTheme(hc, 'light');
-  await hc.waitForTimeout(400);
-  const inkL = await hc.evaluate(() => {
-    const c = document.getElementById('hero-canvas');
-    const x = c.getContext('2d');
-    const d = x.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-    return n;
-  });
-  assert('canvas renders non-blank pixels (light)', inkL > 500, `alpha px=${inkL}`);
-  await hc.screenshot({ path: `${SHOTS}/v6-hero-1440-light.png` });
-  await setTheme(hc, 'dark');
-  await hc.waitForTimeout(300);
-  await hc.screenshot({ path: `${SHOTS}/v6-hero-1440-dark.png` });
-  await hc.close();
-
-  // mobile canvas strip: no overflow, still paints
   const hm = await ctx.newPage();
   watch(hm);
-  await hm.setViewportSize({ width: 375, height: 844 });
-  await hm.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await hm.waitForTimeout(500);
-  const mGeo = await hm.evaluate(() => ({
-    w: document.getElementById('hero-canvas')?.getBoundingClientRect().width ?? 0,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  await hm.setViewportSize({ width: 1440, height: 900 });
+  await hm.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await hm.evaluate(() => document.fonts?.ready);
+
+  // Compatibility IDs on /
+  const compatIds = ['show', 'divisions', 'categories', 'work', 'projects', 'aerospace', 'lab', 'education', 'software', 'hackathons', 'testnets', 'studios', 'about', 'team', 'updates', 'writing', 'contact'];
+  const missingIds = await hm.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), compatIds);
+  assert('all 17 compatibility IDs present on /', missingIds.length === 0, JSON.stringify(missingIds));
+
+  // #show 3-panel accordion
+  const showInit = await hm.evaluate(() => {
+    const show = document.getElementById('show');
+    const panels = Array.from(document.querySelectorAll('#show h1 a'));
+    const learn = panels[0];
+    const fly = panels[2];
+    return {
+      active: show?.getAttribute('data-active'),
+      flyW: fly?.getBoundingClientRect().width ?? 0,
+      learnW: learn?.getBoundingClientRect().width ?? 0,
+      action: document.getElementById('action')?.textContent?.trim(),
+    };
+  });
+  assert('#show initial data-active="2" (Fly) wider than Learn', showInit.active === '2' && showInit.flyW > showInit.learnW, JSON.stringify(showInit));
+  assert('#action initially reads Open Aerospace Command ↗', /Open Aerospace Command ↗/.test(showInit.action ?? ''), showInit.action);
+
+  await hm.click('[data-slide="next"]');
+  await hm.waitForTimeout(200);
+  const s0 = await hm.evaluate(() => ({ active: document.getElementById('show')?.getAttribute('data-active'), action: document.getElementById('action')?.textContent?.trim() }));
+  assert('#show Next -> data-active="0" (Try the lesson ↓)', s0.active === '0' && /Try the lesson ↓/.test(s0.action ?? ''), JSON.stringify(s0));
+
+  await hm.click('[data-slide="next"]');
+  await hm.waitForTimeout(200);
+  const s1 = await hm.evaluate(() => ({ active: document.getElementById('show')?.getAttribute('data-active'), action: document.getElementById('action')?.textContent?.trim() }));
+  assert('#show Next -> data-active="1" (Play CG Trivia ↗)', s1.active === '1' && /Play CG Trivia ↗/.test(s1.action ?? ''), JSON.stringify(s1));
+
+  await hm.click('[data-slide="previous"]');
+  await hm.waitForTimeout(200);
+  const sPrev = await hm.getAttribute('#show', 'data-active');
+  assert('#show Previous -> data-active="0"', sPrev === '0', String(sPrev));
+
+  await hm.click('[data-slide="play"]');
+  await hm.waitForTimeout(150);
+  assert('#show Play sets aria-pressed="true"', (await hm.getAttribute('[data-slide="play"]', 'aria-pressed')) === 'true');
+  await hm.focus('h1 a');
+  await hm.waitForTimeout(150);
+  assert('focusing h1 a stops auto-play (aria-pressed="false")', (await hm.getAttribute('[data-slide="play"]', 'aria-pressed')) === 'false');
+  await hm.click('[data-slide="play"]');
+  await hm.waitForTimeout(150);
+  assert('Play toggles on again', (await hm.getAttribute('[data-slide="play"]', 'aria-pressed')) === 'true');
+  await hm.click('[data-slide="play"]');
+  await hm.waitForTimeout(150);
+  assert('Play toggles off cleanly', (await hm.getAttribute('[data-slide="play"]', 'aria-pressed')) === 'false');
+
+  // #education Crosswind lesson
+  await hm.evaluate(() => document.getElementById('education')?.scrollIntoView({ block: 'center' }));
+  await hm.waitForTimeout(200);
+  await hm.locator('#education button', { hasText: 'West of north' }).click();
+  await hm.waitForTimeout(150);
+  const cwOk = await hm.textContent('.cw-status');
+  assert('Crosswind "West of north" -> Correct.', /Correct\./.test(cwOk ?? ''), cwOk);
+  await hm.locator('#education button', { hasText: 'Due north' }).click();
+  await hm.waitForTimeout(150);
+  const cwBad = await hm.textContent('.cw-status');
+  assert('Crosswind "Due north" -> Try again.', /Try again\./.test(cwBad ?? ''), cwBad);
+
+  // #studios light study toggle
+  await hm.evaluate(() => document.getElementById('studios')?.scrollIntoView({ block: 'center' }));
+  await hm.waitForTimeout(200);
+  const studyInitHidden = await hm.evaluate(() => {
+    const el = document.querySelector('.studio-study');
+    return !el || el.hidden === true || getComputedStyle(el).display === 'none';
+  });
+  assert('.studio-study hidden initially', studyInitHidden);
+  await hm.click('#studio-toggle');
+  await hm.waitForTimeout(200);
+  const studyOpen = await hm.evaluate(() => {
+    const btn = document.getElementById('studio-toggle');
+    const svg = document.querySelector('.studio-study svg');
+    return {
+      pressed: btn?.getAttribute('aria-pressed'),
+      label: btn?.textContent?.trim(),
+      svgW: svg?.getBoundingClientRect().width ?? 0,
+    };
+  });
+  assert('#studio-toggle opens light study SVG', studyOpen.pressed === 'true' && /Show render/.test(studyOpen.label ?? '') && studyOpen.svgW > 100, JSON.stringify(studyOpen));
+  await hm.click('#studio-toggle');
+  await hm.waitForTimeout(150);
+  const studyClosed = await hm.evaluate(() => ({
+    label: document.getElementById('studio-toggle')?.textContent?.trim(),
+    hidden: document.querySelector('.studio-study')?.hidden === true,
   }));
-  assert('mobile canvas strip paints with zero overflow', mGeo.w > 100 && !mGeo.overflow, JSON.stringify(mGeo));
-  await hm.screenshot({ path: `${SHOTS}/v6-mobile-375.png` });
+  assert('#studio-toggle restores Show light study', /Show light study/.test(studyClosed.label ?? '') && studyClosed.hidden, JSON.stringify(studyClosed));
+
+  // Lazy deferral on /
+  await settleScroll(hm);
+  await hm.waitForTimeout(400);
+  const lazyMedia = await hm.evaluate(() => {
+    const check = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return { exists: false };
+      return {
+        exists: true,
+        inRange: el.classList.contains('in-range'),
+        bg: getComputedStyle(el).backgroundImage,
+      };
+    };
+    return { trivia: check('.trivia-image'), skyburn: check('.skyburn-visual') };
+  });
+  assert('.trivia-image gains .in-range + backgroundImage', lazyMedia.trivia.exists && lazyMedia.trivia.inRange && lazyMedia.trivia.bg && lazyMedia.trivia.bg !== 'none', JSON.stringify(lazyMedia.trivia));
+  assert('.skyburn-visual gains .in-range + backgroundImage', lazyMedia.skyburn.exists && lazyMedia.skyburn.inRange && lazyMedia.skyburn.bg && lazyMedia.skyburn.bg !== 'none', JSON.stringify(lazyMedia.skyburn));
+
+  // Desktop screenshots (light & dark)
+  await setTheme(hm, 'light');
+  await settleScroll(hm);
+  await hm.screenshot({ path: `${SHOTS}/home-1440-light.png`, fullPage: true });
+  await setTheme(hm, 'dark');
+  await settleScroll(hm);
+  await hm.screenshot({ path: `${SHOTS}/home-1440-dark.png`, fullPage: true });
+
+  // Overflow sweep across 5 widths x 2 themes on /
+  for (const w of [375, 768, 1024, 1440, 1728]) {
+    await hm.setViewportSize({ width: w, height: 900 });
+    for (const theme of ['dark', 'light']) {
+      await setTheme(hm, theme);
+      await hm.waitForTimeout(120);
+      const ov = await hm.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      assert(`no horizontal overflow on / @ ${w}px ${theme}`, !ov);
+    }
+  }
+
+  // Mobile 390x844 screenshots (light & dark)
+  await hm.setViewportSize({ width: 390, height: 844 });
+  await setTheme(hm, 'light');
+  await settleScroll(hm);
+  await hm.screenshot({ path: `${SHOTS}/home-390-light.png`, fullPage: true });
+  await setTheme(hm, 'dark');
+  await settleScroll(hm);
+  await hm.screenshot({ path: `${SHOTS}/home-390-dark.png`, fullPage: true });
+
+  // View Transitions round-trip: / -> /work -> /lab -> /systems -> /
+  await hm.setViewportSize({ width: 1440, height: 900 });
+  const vtErrStart = pageErrors.length + consoleErrors.length;
+  await hm.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await hm.locator('main a[href="/work"]').first().click();
+  await hm.waitForURL('**/work**', { timeout: 5000 });
+  await hm.locator('main a[href="/lab"]').first().click();
+  await hm.waitForURL('**/lab**', { timeout: 5000 });
+  await hm.locator('.nav-links a[href="/systems"]').first().click();
+  await hm.waitForURL('**/systems**', { timeout: 5000 });
+  await hm.locator('a.brand[href="/"]').first().click();
+  await hm.waitForURL(BASE + '/', { timeout: 5000 });
+  await hm.waitForTimeout(300);
+  await hm.click('[data-slide="next"]');
+  await hm.waitForTimeout(150);
+  const vtActive = await hm.getAttribute('#show', 'data-active');
+  await hm.locator('#education button', { hasText: 'West of north' }).click();
+  await hm.waitForTimeout(150);
+  const vtCw = await hm.textContent('.cw-status');
+  assert('VT round-trip keeps #show Next & Crosswind working', vtActive === '0' && /Correct\./.test(vtCw ?? ''), `active=${vtActive} cw=${vtCw}`);
+  assert('VT round-trip produces zero new errors', pageErrors.length + consoleErrors.length === vtErrStart, `${pageErrors.length}/${consoleErrors.length}`);
   await hm.close();
 
-  // reduced motion: single static frame, no loop, no throw
+  // Reduced motion on /
   const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', colorScheme: 'dark' });
   const rp = await rctx.newPage();
   watch(rp);
   await rp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  await rp.waitForTimeout(500);
-  const rInk = await rp.evaluate(() => {
-    const c = document.getElementById('hero-canvas');
-    const x = c.getContext('2d');
-    const d = x.getImageData(0, 0, c.width, c.height).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
-    return n;
+  await rp.waitForTimeout(300);
+  const rmCheck = await rp.evaluate(() => {
+    const play = document.querySelector('[data-slide="play"]');
+    const panel = document.querySelector('#show h1 a');
+    return {
+      playHidden: !play || getComputedStyle(play).display === 'none' || play.hidden,
+      transMs: panel ? parseFloat(getComputedStyle(panel).transitionDuration) : 0,
+    };
   });
-  assert('reduced-motion draws one static frame (non-blank)', rInk > 500, `alpha px=${rInk}`);
+  assert('reduced-motion hides Play and disables panel transitions', rmCheck.playHidden && rmCheck.transMs <= 0.01, JSON.stringify(rmCheck));
   await rctx.close();
+
+  // No-JS check on /
+  const nctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  const np = await nctx.newPage();
+  await np.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  const noJs = await np.evaluate(() => ({
+    divLinks: document.querySelectorAll('#divisions a').length,
+    actionHref: document.getElementById('action')?.getAttribute('href') ?? '',
+    slideBtnsHidden: (() => {
+      const el = document.querySelector('.slide-buttons');
+      return !el || getComputedStyle(el).display === 'none' || el.hidden;
+    })(),
+    hasNoscript: !!document.querySelector('#education noscript'),
+  }));
+  assert('no-JS: 6 #divisions links, #action -> aerospace, .slide-buttons hidden, #education noscript',
+    noJs.divLinks === 6 && noJs.actionHref.includes('aerospace.creativegrace.tech') && noJs.slideBtnsHidden && noJs.hasNoscript,
+    JSON.stringify(noJs));
+  await nctx.close();
 }
 
 // ---------- 3c. Subpage h1 sizing ----------
@@ -434,7 +567,7 @@ console.log('== Subpage <h1> sizing (page-title) ==');
   const hp = await ctx.newPage();
   watch(hp);
   await hp.setViewportSize({ width: 1440, height: 900 });
-  for (const route of ['/contact', '/grants', '/systems']) {
+  for (const route of ['/work', '/lab', '/contact', '/grants', '/systems']) {
     await hp.goto(BASE + route, { waitUntil: 'domcontentloaded' });
     const fs = await hp.$eval('main .section h1', (el) => parseFloat(getComputedStyle(el).fontSize));
     assert(`h1 on ${route} >= 32px`, fs >= 32, `${fs}px`);
@@ -504,7 +637,7 @@ await dt.close();
 
 // ---------- 5. Card telemetry: unmocked fallback ----------
 console.log('== Card telemetry graceful fallback (no Function on preview) ==');
-await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await page.goto(BASE + '/work', { waitUntil: 'networkidle' });
 await page.waitForTimeout(400);
 const cardChips = await page.$$eval('.project-card .chip[data-telemetry-service]', (els) =>
   els.map((e) => `${e.dataset.telemetryService}:${e.dataset.probed}:${e.textContent.trim()}`));
@@ -556,7 +689,7 @@ await tPage.route('**/api/telemetry', (route) => {
     }),
   });
 });
-await tPage.goto(BASE + '/', { waitUntil: 'networkidle' });
+await tPage.goto(BASE + '/work', { waitUntil: 'networkidle' });
 await tPage.waitForTimeout(400);
 const liveChips = await tPage.$$eval('.project-card .chip[data-telemetry-service]', (els) =>
   els.map((e) => `${e.dataset.telemetryService}:${e.textContent.trim()}`));
@@ -588,7 +721,7 @@ await tPage.close();
 
 // ---------- 6b. CategoryBrowse tiles -> ProjectGrid filter ----------
 console.log('== CategoryBrowse tiles ==');
-await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
 const projData = JSON.parse(readFileSync(join(ROOT, 'src/data/projects.json'), 'utf8')).projects;
 const tiles = await page.$$eval('[data-cat-tile]', (els) =>
@@ -607,8 +740,8 @@ for (const tile of tiles) {
   const live = inCat.filter((p) => p.status === 'live').length;
   const wantCount = `${inCat.length} system${inCat.length === 1 ? '' : 's'}`;
   assert(
-    `tile ${tile.id} links /?cat=${tile.id}#projects`,
-    tile.tag === 'DIV' && tile.href === `/?cat=${tile.id}#projects`,
+    `tile ${tile.id} links /work?cat=${tile.id}#projects`,
+    tile.tag === 'DIV' && tile.href === `/work?cat=${tile.id}#projects`,
     `${tile.tag} ${tile.href}`,
   );
   assert(
@@ -617,10 +750,20 @@ for (const tile of tiles) {
     JSON.stringify(tile.stats),
   );
 }
+// verify /?cat=blockchain#projects redirects to /work?cat=blockchain#projects
+await page.goto(BASE + '/?cat=blockchain#projects', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(400);
+assert('/?cat=blockchain#projects redirects to /work?cat=blockchain#projects', page.url().includes('/work?cat=blockchain'), page.url());
+const bcRedirVisible = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
+const bcExpected = projData.filter((p) => p.categories.includes('blockchain')).length;
+assert('redirected blockchain view filters grid', bcRedirVisible === bcExpected, `visible=${bcRedirVisible} expected=${bcExpected}`);
+assert('redirected blockchain pill active',
+  (await page.$eval('#project-filters [data-filter="blockchain"]', (e) => e.getAttribute('aria-pressed'))) === 'true');
+await page.click('#project-filters [data-filter="all"]');
+await page.waitForTimeout(200);
 await page.click('[data-cat-tile="blockchain"]');
 await page.waitForTimeout(300);
 const bcVisible = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
-const bcExpected = projData.filter((p) => p.categories.includes('blockchain')).length;
 assert('blockchain tile filters grid to its cards', bcVisible === bcExpected, `visible=${bcVisible} expected=${bcExpected}`);
 assert('URL synced ?cat=blockchain', page.url().includes('cat=blockchain'), page.url());
 assert('blockchain pill active after tile click',
@@ -653,8 +796,6 @@ console.log('== Quick Pitch dialog: a11y, keyboard, copy buttons, scroll lock ==
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
 const grantBtnText = await page.textContent('.btn-grant .btn-grant-text');
 assert('nav button reads Quick Pitch', /Quick Pitch/.test(grantBtnText ?? ''), grantBtnText);
-const heroCta = await page.textContent('[data-open-grant].btn-ghost');
-assert('hero CTA reads 60-Sec Quick Pitch', /Quick Pitch/.test(heroCta ?? ''), heroCta);
 await page.click('[data-open-grant]');
 await page.waitForSelector('dialog#grant-brief[open]', { timeout: 3000 });
 assert('dialog opens via Quick Pitch button', true);
@@ -700,7 +841,7 @@ await page.click('dialog#grant-brief [data-copy-bio]');
 await page.waitForTimeout(200);
 assert('Copy Bio gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-bio]')) ?? ''));
 const bioClip = await page.evaluate(() => navigator.clipboard.readText());
-assert('clipboard holds the bio', /Creative Grace is a two-person/.test(bioClip), bioClip.slice(0, 60));
+assert('clipboard holds the bio', /Creative Grace is a software, AI, and aerospace product company/.test(bioClip), bioClip.slice(0, 80));
 await page.click('dialog#grant-brief [data-copy-intro]');
 await page.waitForTimeout(200);
 assert('Copy Custom Intro gives feedback', /copied/i.test((await page.textContent('dialog#grant-brief [data-copy-intro]')) ?? ''));
@@ -748,7 +889,7 @@ assert('navigated to /grants', page.url().includes('/grants'), page.url());
 
 // ---------- 8. ProjectGrid: flagship-6 default + expand + search ----------
 console.log('== ProjectGrid flagship default, expand toggle, search ==');
-await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(350);
 const visibleDefault = await page.$$eval('#project-grid .project-card:not([hidden])', (els) => els.length);
 assert('default view shows exactly 6 flagship cards', visibleDefault === 6, `visible=${visibleDefault}`);
@@ -794,9 +935,10 @@ await page.waitForTimeout(150);
 const countM = await page.textContent('#project-count');
 assert('search reaches non-flagship cards', /Showing 1 of 16/.test(countM ?? ''), countM);
 await page.fill('#project-search', '');
-// restore on load
+// restore on load via /?q=metal redirect to /work?q=metal#projects
 await page.goto(BASE + '/?q=metal', { waitUntil: 'domcontentloaded' });
-await page.waitForTimeout(300);
+await page.waitForTimeout(400);
+assert('/?q=metal redirects to /work?q=metal#projects', page.url().includes('/work?q=metal'), page.url());
 const count3 = await page.textContent('#project-count');
 assert('?q=metal restores filtered state on load', /Showing \d+ of 16/.test(count3 ?? '') && !count3.includes('flagships'), count3);
 
@@ -810,7 +952,7 @@ await page.waitForTimeout(200);
 const copyEmailLabel = await page.textContent('[data-copy-email]');
 assert('Copy Email gives Copied feedback', /Copied/.test(copyEmailLabel ?? ''), copyEmailLabel);
 const clipEmail = await page.evaluate(() => navigator.clipboard.readText());
-assert('clipboard has email', clipEmail === 'ayobamideledanielojo@gmail.com', clipEmail);
+assert('clipboard has email', clipEmail === 'daniel@creativegrace.tech', clipEmail);
 
 for (const topic of ['engineering', 'ai-hackathons', 'grants', 'studios']) {
   await page.click(`.topic-pills [data-topic="${topic}"]`);
@@ -820,7 +962,7 @@ for (const topic of ['engineering', 'ai-hackathons', 'grants', 'studios']) {
   const noteTxt = await page.textContent('#inquiry-note');
   assert(
     `topic "${topic}" updates mailto + preview`,
-    mailto?.startsWith('mailto:ayobamideledanielojo@gmail.com?subject=') && !mailto?.includes('body=') && subj?.startsWith('Subject: ') && (noteTxt ?? '').length > 20,
+    mailto?.startsWith('mailto:daniel@creativegrace.tech?subject=') && !mailto?.includes('body=') && subj?.startsWith('Subject: ') && (noteTxt ?? '').length > 20,
     `${mailto} | ${subj}`,
   );
   assert(`topic "${topic}" note has zero {braces}`, !/[{}]/.test(noteTxt ?? '') && !/[{}]/.test(subj ?? ''), noteTxt?.slice(0, 60));
@@ -853,22 +995,18 @@ await setTheme(page, 'dark');
 console.log('== Team section & open-source repos ==');
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
 const team = await page.evaluate(() => {
-  const el = document.getElementById('team');
+  const el = document.getElementById('team') ?? document.getElementById('about');
+  const txt = el?.textContent ?? '';
   return {
     exists: !!el,
-    names: Array.from(el?.querySelectorAll('.team-name') ?? []).map((n) => n.textContent.trim()),
-    roles: Array.from(el?.querySelectorAll('.team-role') ?? []).map((n) => n.textContent.trim()),
-    links: Array.from(el?.querySelectorAll('.team-links a') ?? []).map((a) => a.getAttribute('href')),
+    hasDaniel: /Daniel Ayobamidele Grace/.test(txt),
+    hasPromise: /Promise Oluwatosin Grace/.test(txt),
+    hasPromiseSite: !!el?.querySelector('a[href="https://promise.creativegrace.tech/"]'),
   };
 });
-assert('#team section present', team.exists);
-assert(
-  'team lists Daniel + Promise',
-  team.names.some((n) => /Daniel Ayobamidele Grace/.test(n)) && team.names.some((n) => /Promise Oluwatosin Grace/.test(n)),
-  JSON.stringify(team.names),
-);
-assert('roles are Founder & CEO + CFO', team.roles.includes('Founder & CEO') && team.roles.includes('CFO'), JSON.stringify(team.roles));
-assert('Promise LinkedIn link present', team.links.includes('https://www.linkedin.com/in/promisegrace/'), JSON.stringify(team.links));
+assert('#about / #team section present', team.exists);
+assert('team lists Daniel + Promise', team.hasDaniel && team.hasPromise, JSON.stringify(team));
+assert('Promise site link present', team.hasPromiseSite, JSON.stringify(team));
 assert('nav has Team anchor', await page.isVisible('.nav-links a[href="/#team"]'));
 for (const [slug, repo] of [
   ['chessmaster-ai', 'https://github.com/DrDanielGrace/chessmaster-ai'],
@@ -878,12 +1016,8 @@ for (const [slug, repo] of [
   const ok = await page.$(`.case-links a[href="${repo}"]`);
   assert(`/work/${slug} links to ${repo}`, ok !== null);
 }
-await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
 await setTheme(page, 'dark');
-await page.evaluate(() => document.getElementById('team')?.scrollIntoView({ block: 'center' }));
-await page.waitForTimeout(600);
-const teamEl = await page.$('#team');
-await teamEl?.screenshot({ path: `${SHOTS}/v6-team-dark.png` });
 // cg-trivia card dark-mode bezel
 const cgCard = await page.$('.project-card[href="/work/cg-trivia"]');
 if (cgCard) {
@@ -940,12 +1074,12 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     await cp.close();
   }
 
-  // subgrid alignment: row-1 card slots share tops; cat-grid stats aligned per row
+  // subgrid alignment: row-1 card slots share tops; cat-grid stats aligned per row (on /work)
   for (const w of [1440, 1728]) {
     const sp = await ctx.newPage();
     watch(sp);
     await sp.setViewportSize({ width: w, height: 1000 });
-    await sp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await sp.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
     await sp.evaluate(() => document.getElementById('projects')?.scrollIntoView());
     await sp.waitForTimeout(400);
     const tops = await sp.evaluate(() => {
@@ -971,29 +1105,16 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     await sp.close();
   }
 
-  // hero proof-strip stat links
+  // homepage divisions & software proof count
   const hp2 = await ctx.newPage();
   watch(hp2);
   await hp2.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-  const stats = await hp2.$$eval('.proof-strip .stat-link', (els) =>
-    els.map((e) => ({
-      href: e.getAttribute('href'),
-      value: e.querySelector('.stat-value')?.textContent.trim(),
-      num: !!e.querySelector('.stat-value.num'),
-      arrow: !!e.querySelector('.stat-arrow'),
-    })),
-  );
-  const wantStats = [
-    ['#categories', '6'],
-    ['#projects', '16+'],
-    ['/work/cg-trivia', '79,300+'],
-    ['/systems', '6'],
-  ];
-  assert('4 clickable proof stats', stats.length === 4, String(stats.length));
-  wantStats.forEach(([href, value], i) => {
-    const s = stats[i];
-    assert(`stat ${i} value "${value}" href ${href} tabular`, s?.href === href && s?.value === value && s?.num && s?.arrow, JSON.stringify(s));
-  });
+  const homeProof = await hp2.evaluate(() => ({
+    divLinks: document.querySelectorAll('#divisions a').length,
+    matchCount: document.querySelector('#software .match-count')?.textContent?.trim() ?? '',
+  }));
+  assert('/ has 6 #divisions links', homeProof.divLinks === 6, String(homeProof.divLinks));
+  assert('#software .match-count reads 216,361', /216,361/.test(homeProof.matchCount), homeProof.matchCount);
   await hp2.close();
 
   // universe switcher
@@ -1021,6 +1142,8 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     'https://aerospace.creativegrace.tech',
     'https://testnet.creativegrace.tech',
     'https://poa.creativegrace.tech',
+    '/work',
+    '/lab',
     '/systems',
     '/grants',
     '/contact',
@@ -1053,7 +1176,7 @@ console.log('== Theme cookie, container, subgrid, universe ==');
     };
   });
   assert('drawer universe has 4 groups', drawerLinks.groups.length === 4, JSON.stringify(drawerLinks.groups));
-  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://hackathon.creativegrace.tech/runwayguard/', 'https://hackathon.creativegrace.tech/holdshort-sol/', 'https://aerospace.creativegrace.tech', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/registry.json'])
+  for (const u of ['https://hackathon.creativegrace.tech', 'https://hackathon.creativegrace.tech/concordium', 'https://hackathon.creativegrace.tech/delphi', 'https://hackathon.creativegrace.tech/runwayguard/', 'https://hackathon.creativegrace.tech/holdshort-sol/', 'https://aerospace.creativegrace.tech', 'https://testnet.creativegrace.tech', 'https://poa.creativegrace.tech', '/work', '/lab', '/registry.json'])
     assert(`drawer links ${u}`, drawerLinks.hrefs.includes(u));
   await up.keyboard.press('Escape');
   await up.evaluate(() => { document.getElementById('mobile-nav-drawer').hidden = true; document.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false'); });
@@ -1091,9 +1214,9 @@ console.log('== Theme cookie, container, subgrid, universe ==');
   await up.close();
 }
 
-// ---------- 10. Filters regression (category filters search all 14; 'all' returns to flagship-6) ----------
+// ---------- 10. Filters regression (category filters search all 16; 'all' returns to flagship-6) ----------
 console.log('== Project filters (regression) ==');
-await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+await page.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(300);
 for (const cat of ['aerospace', 'systems', 'ai-agents', 'blockchain', 'hackathons', '3d-web']) {
   const expected = await page.$$eval('#project-grid .project-card', (cards, c) =>
@@ -1110,9 +1233,9 @@ assert('filter "all" returns to 6 flagships', visibleAllBtn === 6, `visible=${vi
 
 // ---------- 11. Screenshots ----------
 console.log('== Screenshots ==');
-// v7 sweep: / and /contact at 375/768/1440 in dark + light, plus /grants
-for (const route of ['/', '/contact', '/grants']) {
-  const name = route === '/' ? 'index' : route.slice(1);
+// v7 sweep: /work, /contact and /grants at 375/768/1440 in dark + light (/ captured in 3b)
+for (const route of ['/work', '/contact', '/grants']) {
+  const name = route.slice(1);
   for (const w of [375, 768, 1440]) {
     for (const theme of ['dark', 'light']) {
       const sp = await ctx.newPage();
@@ -1132,23 +1255,7 @@ await setTheme(page, 'dark');
 await settleScroll(page);
 await page.screenshot({ path: `${SHOTS}/v6-desktop-1728-dark.png`, fullPage: true });
 await page.setViewportSize({ width: 1440, height: 900 });
-await setTheme(page, 'light');
-await settleScroll(page);
-await page.screenshot({ path: `${SHOTS}/desktop-1440-light.png`, fullPage: true });
-const studiosEl = await page.$('#studios');
-if (studiosEl) {
-  await studiosEl.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  await studiosEl.screenshot({ path: `${SHOTS}/studios-light.png` });
-  const wm = await page.$('.studios-wordmark');
-  if (wm) {
-    await wm.screenshot({ path: `${SHOTS}/v6-studios-svg-light.png` });
-    await setTheme(page, 'dark');
-    await page.waitForTimeout(300);
-    await wm.screenshot({ path: `${SHOTS}/v6-studios-svg-dark.png` });
-    await setTheme(page, 'light');
-  }
-}
+await page.goto(BASE + '/work', { waitUntil: 'domcontentloaded' });
 const gridShot = await page.$('#project-grid');
 if (gridShot) {
   await gridShot.scrollIntoViewIfNeeded();
@@ -1195,6 +1302,10 @@ const focusedId = await cp.evaluate(() => document.activeElement?.id);
 assert('input focused on open', focusedId === 'cmd-input', focusedId);
 const status0 = await cp.textContent('#cmd-status');
 assert('aria-live shows all commands', /Showing \d+ commands/.test(status0 ?? ''), status0);
+const allCmdLabels = await cp.$$eval('#cmd-results .cp-item .cp-label', (els) => els.map((e) => e.textContent));
+assert('palette includes All 16 Projects and Aviation & Orbital Lab',
+  allCmdLabels.includes('All 16 Projects') && allCmdLabels.includes('Aviation & Orbital Lab'),
+  JSON.stringify(allCmdLabels.filter((l) => /Projects|Lab/i.test(l ?? ''))));
 
 // typo tolerance
 await cp.fill('#cmd-input', 'skypas');
@@ -1246,7 +1357,7 @@ await cp.waitForTimeout(150);
 await cp.keyboard.press('Enter');
 await cp.waitForTimeout(250);
 const clipEmail2 = await cp.evaluate(() => navigator.clipboard.readText());
-assert('"Copy Email" action copies email', clipEmail2 === 'ayobamideledanielojo@gmail.com', clipEmail2);
+assert('"Copy Email" action copies email', clipEmail2 === 'daniel@creativegrace.tech', clipEmail2);
 const emailStatus = await cp.textContent('#cmd-status');
 assert('email action shows confirmation', /Email copied/.test(emailStatus ?? ''), emailStatus);
 
@@ -1290,18 +1401,18 @@ assert('no horizontal overflow @ 375px with palette open', ov);
 await cpMob.screenshot({ path: `${SHOTS}/cmd-palette-mobile.png` });
 await cpMob.close();
 
-// ---------- 13. Aerospace mini-lab (adversarial) ----------
+// ---------- 13. Aerospace mini-lab (on /lab) ----------
 console.log('== Aerospace mini-lab ==');
 await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-await page.evaluate(() => document.getElementById('lab')?.scrollIntoView());
-await page.waitForTimeout(600);
+const homeLabLinks = await page.evaluate(() => ({
+  toLab: !!document.querySelector('#lab a[href="/lab"]'),
+  toSkypass: !!document.querySelector('#lab a[href="/work/skypass"]'),
+}));
+assert('/ #lab links to /lab and /work/skypass', homeLabLinks.toLab && homeLabLinks.toSkypass, JSON.stringify(homeLabLinks));
+await page.goto(BASE + '/lab', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(400);
 const labVisible = await page.isVisible('.aero-lab');
-assert('mini-lab renders near top in #lab section', labVisible);
-const labIndex = await page.evaluate(() => {
-  const ids = Array.from(document.querySelectorAll('section[id]')).map((s) => s.id);
-  return ids.indexOf('lab') - ids.indexOf('categories');
-});
-assert('#lab sits directly after #categories', labIndex === 1, `delta=${labIndex}`);
+assert('mini-lab renders on /lab', labVisible);
 
 const total1 = await page.textContent('#fuel-total');
 await page.click('[data-fuel-preset="los-lhr"]');
@@ -1374,8 +1485,7 @@ await labEl?.screenshot({ path: `${SHOTS}/v6-skypass-lab.png` });
 const labMob = await ctx.newPage();
 watch(labMob);
 await labMob.setViewportSize({ width: 375, height: 844 });
-await labMob.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-await labMob.evaluate(() => document.getElementById('lab')?.scrollIntoView());
+await labMob.goto(BASE + '/lab', { waitUntil: 'domcontentloaded' });
 await labMob.waitForTimeout(500);
 const labOv = await labMob.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 assert('no horizontal overflow @ 375px in mini-lab', labOv);
@@ -1435,7 +1545,8 @@ for (const proof of ['79,300', '150+', 'SkyPass', 'Qt 6.12', 'Metal', 'CS50']) {
   assert(`llms.txt proof point "${proof}"`, llmsText.includes(proof));
 }
 assert('llms.txt has no secret patterns', !/sk-[a-zA-Z0-9]{8,}|api[_-]?key|password|bearer\s+[a-z0-9]/i.test(llmsText));
-assert('llms.txt contains email', llmsText.includes('ayobamideledanielojo@gmail.com'));
+assert('llms.txt contains /work and /lab', llmsText.includes('/work') && llmsText.includes('/lab'));
+assert('llms.txt contains email', llmsText.includes('daniel@creativegrace.tech'));
 
 // ---------- 15. /grants print mode ----------
 console.log('== /grants print export ==');

@@ -1,0 +1,352 @@
+---
+import '../styles/home.css';
+import CrosswindLesson from './CrosswindLesson.astro';
+import testnetsRaw from '../assets/home/testnets.svg?raw';
+import studiosRaw from '../assets/home/studios.svg?raw';
+
+function protectedDrawing(svg: string, prefix: string): string {
+  let out = svg.trim();
+  const ids = [...new Set([...out.matchAll(/id="([^"]+)"/g)].map((m) => m[1]))];
+  for (const id of ids) {
+    out = out.split(id).join(`${prefix}-${id}`);
+  }
+  return out;
+}
+
+const testnetsSvg = protectedDrawing(testnetsRaw, 'tn-drawing');
+const studiosSvg = protectedDrawing(studiosRaw, 'studio-drawing');
+---
+
+<div class="cg-home">
+  <section id="show" data-active="2" aria-label="Featured ways into Creative Grace">
+    <p class="intro">Creative Grace makes learning, software, games and tools for flight.</p>
+    <h1>
+      <a data-topic="Education" href="#education">Learn it.<svg class="wave-trace" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true"><path d="M145 390 C156 318 213 268 252 205 C282 156 326 141 355 159 C381 176 376 216 340 229" fill="none" stroke="#D6A515" stroke-width="3" stroke-linecap="round"/><circle cx="145" cy="390" r="5" fill="#D6A515"/><circle cx="340" cy="229" r="5" fill="#D6A515"/></svg></a>
+      <a data-topic="Software, games &amp; 3D" href="#software">Build it.</a>
+      <a data-topic="Aerospace" href="#aerospace">Fly it.</a>
+    </h1>
+    <div class="controls">
+      <a id="action" href="https://aerospace.creativegrace.tech/">Open Aerospace Command ↗</a>
+      <div class="slide-buttons" hidden>
+        <button type="button" data-slide="previous" aria-label="Previous feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" data-slide="play" aria-label="Play slideshow" aria-pressed="false"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+        <button type="button" data-slide="next" aria-label="Next feature"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <p class="sr-only" id="slide-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <nav id="divisions" class="divisions" aria-label="Creative Grace divisions">
+    <ul id="categories">
+      <li><a href="#aerospace"><svg aria-hidden="true"><use href="#icon-wing"></use></svg>Aerospace</a></li>
+      <li><a href="#education"><svg aria-hidden="true"><use href="#icon-curve"></use></svg>Education</a></li>
+      <li><a href="#software"><svg aria-hidden="true"><use href="#icon-brackets"></use></svg>Software &amp; AI</a></li>
+      <li><a href="#hackathons"><svg aria-hidden="true"><use href="#icon-timer"></use></svg>Hackathons</a></li>
+      <li><a href="#testnets"><svg aria-hidden="true"><use href="#icon-nodes"></use></svg>Testnets</a></li>
+      <li><a href="#studios"><svg aria-hidden="true"><use href="#icon-aperture"></use></svg>Studios</a></li>
+    </ul>
+  </nav>
+
+  <div id="work">
+    <div id="projects">
+      <section id="aerospace" class="aerospace" aria-labelledby="aerospace-title">
+        <div class="aerospace-visual" aria-hidden="true"><p>Aerospace Command · December 2026</p></div>
+        <div class="aerospace-copy">
+          <p class="kicker">Aerospace</p>
+          <h2 id="aerospace-title">What’s overhead?</h2>
+          <p>Follow an aircraft across the Atlantic or find out when a satellite will pass over you.</p>
+          <div class="feature-links" id="lab">
+            <a href="https://aerospace.creativegrace.tech/">Open Aerospace Command ↗</a>
+            <a href="/work/skypass">How SkyPass works ↗</a>
+            <a href="/lab">Open Fuel &amp; SkyPass Lab →</a>
+          </div>
+        </div>
+      </section>
+
+      <CrosswindLesson />
+
+      <section id="software" class="software" aria-labelledby="software-title">
+        <div class="software-media">
+          <div class="trivia-image" role="img" aria-label="CG Trivia match score of 65 to 65 between Glory and Abigail"></div>
+          <p>Match captured in December 2026</p>
+        </div>
+        <div class="software-copy">
+          <p class="kicker">Software &amp; AI</p>
+          <h2 id="software-title">CG Trivia</h2>
+          <p class="match-count">216,361</p>
+          <p class="match-note">matches completed as of 26 December 2026.</p>
+          <a class="button-link" href="https://cgtrivia.creativegrace.tech/">Play CG Trivia ↗</a>
+          <div class="project-register">
+            <a href="https://jury.creativegrace.tech/"><strong>Covenant Jury Guide</strong><span>Check a draft before asking an AI model to review it.</span></a>
+            <a href="https://software.creativegrace.tech/open-grammarly/"><strong>Open Grammarly</strong><span>Check your writing in the browser without sending it away.</span></a>
+            <a href="https://game.creativegrace.tech/chessmaster/"><strong>Chessmaster</strong><span>Replay a finished game and study your moves.</span></a>
+          </div>
+          <p class="also">Browse <a href="/work">all 16 systems</a>, or explore <a href="#hackathons">Hackathons</a> and <a href="#studios">Studios</a>.</p>
+        </div>
+      </section>
+
+      <section class="night-band" aria-label="Hackathons and test networks">
+        <article id="hackathons" aria-labelledby="hackathons-title">
+          <p class="kicker">Hackathons / Competition entry</p>
+          <h2 id="hackathons-title">SkyBurn</h2>
+          <div class="skyburn-visual" role="img" aria-label="SkyBurn globe with satellite paths near London Heathrow"></div>
+          <p>Try a flight simulator built for a coding competition. Turn the globe to follow a satellite’s path.</p>
+          <a class="light-link" href="https://hackathon.creativegrace.tech/openui/skyburn/">Try SkyBurn ↗</a>
+          <div class="cartwitness">
+            <h3>CartWitness</h3>
+            <p>See how a medium shirt ended up in the cart as extra small.</p>
+            <a class="light-link" href="https://hackathon.creativegrace.tech/fireworks/?mode=fixed">Open the fixed demo ↗</a>
+          </div>
+        </article>
+        <article id="testnets" class="testnets" aria-labelledby="testnets-heading">
+          <p class="kicker">Testnets</p>
+          <h2 id="testnets-heading">Trac and FLOP</h2>
+          <div class="testnet-diagram" set:html={testnetsSvg} />
+          <p>Trac and FLOP are practice networks. We run computers on both and check whether they’re keeping up with the latest transactions.</p>
+          <a class="light-link" href="https://testnet.creativegrace.tech/">View network status ↗</a>
+        </article>
+      </section>
+
+      <section id="studios" class="studios" data-mode="render" aria-labelledby="studios-title">
+        <div class="studio-study" hidden set:html={studiosSvg} />
+        <div class="studio-copy">
+          <p class="kicker">Studios / In development</p>
+          <h2 id="studios-title">A river at sunset.</h2>
+          <p>A lighting study for a 3D world, made in Unreal Engine 5.</p>
+          <div class="studio-actions">
+            <a href="/work/creative-grace-studios">See the Studios work ↗</a>
+            <button type="button" id="studio-toggle" aria-pressed="false" hidden>Show light study</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="about-inner" id="team">
+      <p class="kicker">About Creative Grace</p>
+      <h2 id="about-title">Why we built our own lessons</h2>
+      <blockquote>
+        <span aria-hidden="true">“</span>
+        <p>If I get a question wrong, show me where my thinking went off.</p>
+        <cite>Daniel Ayobamidele Grace, Founder</cite>
+      </blockquote>
+      <div class="about-story">
+        <p>Daniel wanted to study aerospace engineering. An early version of his maths course had 48 questions. What it couldn’t do was explain a mistake. That became the starting point for Creative Grace Education.</p>
+        <p>Today we make lessons, software, games and flight tools. Promise Oluwatosin Grace leads finance and operations and shares her scientific research in a public notebook.</p>
+        <a href="https://promise.creativegrace.tech/">Read Promise’s notebook ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates" class="updates" aria-labelledby="updates-title">
+    <p class="kicker">Updates</p>
+    <h2 id="updates-title">Project notes</h2>
+    <div class="update-list" id="writing">
+      <a href="#education"><span>Education · December 2026</span><strong>16 taught maths lessons and 74 study guides in the preview. Maths comes first. Other subjects are planned.</strong></a>
+      <a href="https://github.com/DrDanielGrace/qt-accessible-table-reentrancy-fix"><span>Open source · 2026</span><strong>Reproducing an accessibility crash in Qt 6.12</strong></a>
+      <a href="https://github.com/DrDanielGrace/skypass"><span>Aerospace · 2026</span><strong>Predicting satellite passes without a constant connection</strong></a>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <p class="kicker">Contact</p>
+    <h2 id="contact-title">Work with Creative Grace</h2>
+    <p>For project enquiries, research partnerships and grants, tell us what you have in mind.</p>
+    <div class="contact-actions">
+      <a class="email" href="mailto:daniel@creativegrace.tech">daniel@creativegrace.tech</a>
+      <a class="button-link" href="/contact">Contact us ↗</a>
+    </div>
+  </section>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-wing" viewBox="0 0 36 36"><path d="M5 23C13 18 21 12 31 7M14 20l15 5M19 16l6 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-curve" viewBox="0 0 36 36"><path d="M5 25C10 9 20 8 24 16c3 6-2 11-7 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="icon-brackets" viewBox="0 0 36 36"><path d="M13 9l-7 9 7 9M23 9l7 9-7 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-timer" viewBox="0 0 36 36"><circle cx="18" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M18 13v7l6 3M14 5h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="icon-nodes" viewBox="0 0 36 36"><circle cx="9" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="27" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="27" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 13l12-2M10 15l6 9M25 13l-5 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="icon-aperture" viewBox="0 0 36 36"><circle cx="18" cy="18" r="12" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M18 6l4 11M29 12L19 20M25 29l-8-8M7 25l9-7M6 13l11 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  </svg>
+</div>
+
+<script>
+  let homeController: AbortController | null = null;
+  let homeObserver: IntersectionObserver | null = null;
+  let homeTimer = 0;
+
+  function teardownHome() {
+    if (homeTimer) {
+      clearInterval(homeTimer);
+      homeTimer = 0;
+    }
+    if (homeObserver) {
+      homeObserver.disconnect();
+      homeObserver = null;
+    }
+    if (homeController) {
+      homeController.abort();
+      homeController = null;
+    }
+  }
+
+  function initHome() {
+    const root = document.querySelector<HTMLElement>('.cg-home');
+    if (!root) return;
+
+    teardownHome();
+    homeController = new AbortController();
+    const { signal } = homeController;
+
+    const focusHashTarget = () => {
+      const raw = location.hash.slice(1);
+      if (!raw) return;
+      let id = raw;
+      try {
+        id = decodeURIComponent(raw);
+      } catch {
+        // Keep raw fragment if malformed.
+      }
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isFocusable = target.matches('a[href],button,input,select,textarea,summary,[tabindex]');
+      if (!isFocusable && !target.hasAttribute('tabindex')) {
+        target.setAttribute('tabindex', '-1');
+        target.style.outline = 'none';
+        target.addEventListener('blur', () => {
+          target.removeAttribute('tabindex');
+          target.style.outline = '';
+        }, { once: true });
+      }
+      target.focus({ preventScroll: true });
+    };
+    window.addEventListener('hashchange', focusHashTarget, { signal });
+
+    const show = root.querySelector<HTMLElement>('#show');
+    if (show) {
+      const order = [2, 0, 1];
+      const features = [
+        {
+          action: 'Try the lesson ↓',
+          href: '#education',
+          label: 'Education feature'
+        },
+        {
+          action: 'Play CG Trivia ↗',
+          href: 'https://cgtrivia.creativegrace.tech/',
+          label: 'Build feature'
+        },
+        {
+          action: 'Open Aerospace Command ↗',
+          href: 'https://aerospace.creativegrace.tech/',
+          label: 'Aerospace feature'
+        }
+      ];
+      const action = show.querySelector<HTMLAnchorElement>('#action');
+      const buttons = show.querySelector<HTMLElement>('.slide-buttons');
+      const status = show.querySelector<HTMLElement>('#slide-status');
+      const playButton = buttons?.querySelector<HTMLButtonElement>('[data-slide="play"]');
+      const prevButton = buttons?.querySelector<HTMLButtonElement>('[data-slide="previous"]');
+      const nextButton = buttons?.querySelector<HTMLButtonElement>('[data-slide="next"]');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let active = Number(show.dataset.active || 2);
+
+      if (action && buttons && status && playButton && prevButton && nextButton) {
+        const render = () => {
+          show.dataset.active = String(active);
+          const feature = features[active];
+          action.textContent = feature.action;
+          action.href = feature.href;
+          status.textContent = feature.label;
+        };
+        const stop = () => {
+          if (homeTimer) {
+            clearInterval(homeTimer);
+            homeTimer = 0;
+          }
+          playButton.setAttribute('aria-pressed', 'false');
+          playButton.setAttribute('aria-label', 'Play slideshow');
+        };
+        const move = (direction: number) => {
+          const position = order.indexOf(active);
+          active = order[(position + direction + order.length) % order.length];
+          render();
+        };
+        const syncReducedMotion = () => {
+          playButton.hidden = reducedMotion.matches;
+          if (reducedMotion.matches) stop();
+        };
+
+        buttons.hidden = false;
+        syncReducedMotion();
+        reducedMotion.addEventListener('change', syncReducedMotion, { signal });
+        prevButton.addEventListener('click', () => {
+          stop();
+          move(-1);
+        }, { signal });
+        nextButton.addEventListener('click', () => {
+          stop();
+          move(1);
+        }, { signal });
+        playButton.addEventListener('click', () => {
+          if (homeTimer) {
+            stop();
+            return;
+          }
+          if (reducedMotion.matches) return;
+          playButton.setAttribute('aria-pressed', 'true');
+          playButton.setAttribute('aria-label', 'Pause slideshow');
+          homeTimer = window.setInterval(() => move(1), 7000);
+        }, { signal });
+        show.addEventListener('focusin', (event) => {
+          if (event.target !== playButton) stop();
+        }, { signal });
+        show.addEventListener('focusout', (event) => {
+          if (!event.relatedTarget || !show.contains(event.relatedTarget as Node)) stop();
+        }, { signal });
+        show.querySelectorAll('h1 a, #action').forEach((link) => {
+          link.addEventListener('click', stop, { signal });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stop();
+        }, { signal });
+        render();
+      }
+    }
+
+    const studio = root.querySelector<HTMLElement>('#studios');
+    const toggle = root.querySelector<HTMLButtonElement>('#studio-toggle');
+    if (studio && toggle) {
+      const study = studio.querySelector<HTMLElement>('.studio-study');
+      if (study) {
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+          const showingStudy = studio.dataset.mode !== 'study';
+          studio.dataset.mode = showingStudy ? 'study' : 'render';
+          study.hidden = !showingStudy;
+          toggle.setAttribute('aria-pressed', String(showingStudy));
+          toggle.textContent = showingStudy ? 'Show render' : 'Show light study';
+        }, { signal });
+      }
+    }
+
+    const deferredTargets = root.querySelectorAll<HTMLElement>('.trivia-image, .skyburn-visual');
+    if (!('IntersectionObserver' in window)) {
+      deferredTargets.forEach((el) => el.classList.add('in-range'));
+    } else if (document.documentElement.classList.contains('defer-pictures')) {
+      homeObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-range');
+            homeObserver?.unobserve(entry.target);
+          }
+        }
+      }, { rootMargin: '1000px 0px' });
+      deferredTargets.forEach((el) => homeObserver?.observe(el));
+    } else {
+      deferredTargets.forEach((el) => el.classList.add('in-range'));
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHome);
+  document.addEventListener('astro:before-swap', teardownHome);
+</script>

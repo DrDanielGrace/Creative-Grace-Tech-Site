@@ -41,7 +41,7 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     <div class="cat-tile" role="listitem" data-cat-tile={t.id}>
       <span class="cat-tile-top">
         <svg class="cat-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={t.icon} />
-        <a class="cat-tile-link" href={`/?cat=${t.id}#projects`}>{t.label}</a>
+        <a class="cat-tile-link" href={`/work?cat=${t.id}#projects`}>{t.label}</a>
       </span>
       <span class="cat-desc">{t.description}</span>
       <span class="cat-stats">

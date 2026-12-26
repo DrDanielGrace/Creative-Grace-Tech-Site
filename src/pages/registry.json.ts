@@ -64,7 +64,7 @@ export const GET: APIRoute = () => {
         description: c.description,
         total: inCat.length,
         live: inCat.filter((p) => p.status === 'live').length,
-        filterUrl: `https://creativegrace.tech/?cat=${c.id}#projects`,
+        filterUrl: `https://creativegrace.tech/work?cat=${c.id}#projects`,
       };
     }),
     projects: projects.map((p) => ({

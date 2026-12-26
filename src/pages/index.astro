@@ -1,53 +1,40 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import CategoryBrowse from '../components/CategoryBrowse.astro';
-import AerospaceLab from '../components/AerospaceLab.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
-import Studios from '../components/Studios.astro';
-import Aerospace from '../components/Aerospace.astro';
-import Team from '../components/Team.astro';
-import Writing from '../components/Writing.astro';
+import HomePage from '../components/HomePage.astro';
 ---
 
 <BaseLayout
-  title="Creative Grace | Software, AI, and Aerospace Product Company"
-  description="Creative Grace is a software, AI, and aerospace product company in Lagos, Nigeria building across AI agents, aerospace and flight software, low-level systems, distributed systems and verification, live hackathons, and 3D studios."
+  title="Creative Grace | Learn it. Build it. Fly it."
+  description="Creative Grace makes learning, software, games and tools for flight."
 >
-  <Hero />
-  <section class="section" id="categories" aria-label="Browse projects by category">
-    <div class="container" data-reveal>
-      <CategoryBrowse />
-    </div>
-  </section>
-  <section class="section" id="lab" aria-label="Interactive aviation and orbital lab">
-    <div class="container" data-reveal>
-      <AerospaceLab />
-    </div>
-  </section>
-  <section class="section" id="projects" aria-label="Project showcase">
-    <div class="container" data-reveal>
-      <ProjectGrid />
-    </div>
-  </section>
-  <section class="section" id="studios" aria-label="Creative Grace Studios 3D showcase">
-    <div class="container" data-reveal>
-      <Studios />
-    </div>
-  </section>
-  <section class="section" id="aerospace" aria-label="Aerospace story and credentials">
-    <div class="container" data-reveal>
-      <Aerospace />
-    </div>
-  </section>
-  <section class="section" id="team" aria-label="Creative Grace team">
-    <div class="container" data-reveal>
-      <Team />
-    </div>
-  </section>
-  <section class="section" id="writing" aria-label="Writing and video demos">
-    <div class="container" data-reveal>
-      <Writing />
-    </div>
-  </section>
+  <Fragment slot="head">
+    <link rel="preload" href="/media/wing.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="preload" href="/media/wave.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="preload" href="/media/canyon.webp" as="image" type="image/webp" fetchpriority="high" />
+    <script is:inline>
+      (() => {
+        if (location.pathname === '/') {
+          const params = new URLSearchParams(location.search);
+          if (params.has('cat') || params.has('q')) {
+            location.replace('/work' + location.search + (location.hash || '#projects'));
+            return;
+          }
+        }
+        const syncDefer = () => {
+          const isHome = location.pathname === '/';
+          if (isHome && 'IntersectionObserver' in window) {
+            document.documentElement.classList.add('defer-pictures');
+          } else {
+            document.documentElement.classList.remove('defer-pictures');
+          }
+        };
+        syncDefer();
+        if (!window.__cgDeferBound) {
+          window.__cgDeferBound = true;
+          document.addEventListener('astro:after-swap', syncDefer);
+        }
+      })();
+    </script>
+  </Fragment>
+  <HomePage />
 </BaseLayout>
