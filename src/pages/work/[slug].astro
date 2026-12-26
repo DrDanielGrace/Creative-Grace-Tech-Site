@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
 import { projects, categoryLabel, statusChip, type Project } from '../../lib/data';
+import '../../styles/work-lab.css';
 
 export function getStaticPaths() {
   return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
@@ -19,60 +20,62 @@ const chip = statusChip(p.status);
   title={`${p.title} · Case Study | Creative Grace`}
   description={p.tagline}
 >
-  <section class="case-hero">
-    <div class="container">
-      <span class="eyebrow">Case study · {p.year}</span>
-      <h1 class="page-title" transition:name={`project-${p.slug}`}>{p.title}</h1>
-      <div class="case-meta">
-        {p.categories.map((c) => <span class="chip cat">{categoryLabel(c)}</span>)}
-        <span class:list={['chip', chip.cls]}>{chip.label}</span>
-        {p.stack.slice(0, 5).map((s) => <span class="chip">{s}</span>)}
-      </div>
-      <p style="max-width: 62ch; color: var(--text-secondary); font-size: 1.05rem;">{p.tagline}</p>
-      <div class="case-links">
-        {p.links.live && <a class="btn btn-primary" href={p.links.live} target="_blank" rel="noopener">Visit live ↗</a>}
-        {p.links.github && <a class="btn btn-ghost" href={p.links.github} target="_blank" rel="noopener">GitHub ↗</a>}
-        {p.links.demo && <a class="btn btn-ghost" href={p.links.demo} target="_blank" rel="noopener">Demo ↗</a>}
-        {p.links.video && <a class="btn btn-ghost" href={p.links.video} target="_blank" rel="noopener">Video ↗</a>}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top: 0;">
-    <div class="container">
-      {p.media.type === 'image' && p.media.src && (
-        <div class="studios-hero" style="max-width: 760px;">
-          <img src={p.media.src} alt={p.media.alt ?? p.title} width="1120" height="630" loading="lazy" />
+  <div class="cg-case">
+    <section class="section case-hero">
+      <div class="container">
+        <span class="page-kicker">Case study · {p.year}</span>
+        <h1 class="page-title" transition:name={`project-${p.slug}`}>{p.title}</h1>
+        <div class="case-meta">
+          {p.categories.map((c) => <span class="chip cat">{categoryLabel(c)}</span>)}
+          <span class:list={['chip', chip.cls]}>{chip.label}</span>
+          {p.stack.slice(0, 5).map((s) => <span class="chip">{s}</span>)}
         </div>
-      )}
-      {p.media.type === 'terminal' && p.media.preview && (
-        <pre class="terminal" style="max-width: 760px;">{p.media.preview}</pre>
-      )}
-      {p.media.type === 'youtube' && p.media.videoId && (
-        <div style="max-width: 760px;">
-          <YouTubeFacade videoId={p.media.videoId} title={p.title} />
+        <p class="page-lead">{p.tagline}</p>
+        <div class="case-links">
+          {p.links.live && <a class="btn btn-primary" href={p.links.live} target="_blank" rel="noopener">Visit live ↗</a>}
+          {p.links.github && <a class="btn btn-ghost" href={p.links.github} target="_blank" rel="noopener">GitHub ↗</a>}
+          {p.links.demo && <a class="btn btn-ghost" href={p.links.demo} target="_blank" rel="noopener">Demo ↗</a>}
+          {p.links.video && <a class="btn btn-ghost" href={p.links.video} target="_blank" rel="noopener">Video ↗</a>}
         </div>
-      )}
+      </div>
+    </section>
 
-      <div class="prose-block">
-        <h2>The problem</h2>
-        <p>{p.caseStudy.problem}</p>
-        <h2>How it's built</h2>
-        <p>{p.caseStudy.architecture}</p>
-        <h2>Proof</h2>
-        <p>{p.caseStudy.proof}</p>
-        {p.highlights && p.highlights.length > 0 && (
-          <>
-            <h2>Highlights</h2>
-            <ul>
-              {p.highlights.map((h) => <li>{h}</li>)}
-            </ul>
-          </>
+    <section class="section case-body">
+      <div class="container">
+        {p.media.type === 'image' && p.media.src && (
+          <div class="studios-hero" style="max-width: 760px;">
+            <img src={p.media.src} alt={p.media.alt ?? p.title} width="1120" height="630" loading="lazy" />
+          </div>
         )}
-        <p style="margin-top: var(--space-10);">
-          <a href="/work">← Back to all projects</a>
-        </p>
+        {p.media.type === 'terminal' && p.media.preview && (
+          <pre class="terminal" style="max-width: 760px;">{p.media.preview}</pre>
+        )}
+        {p.media.type === 'youtube' && p.media.videoId && (
+          <div style="max-width: 760px;">
+            <YouTubeFacade videoId={p.media.videoId} title={p.title} />
+          </div>
+        )}
+
+        <div class="prose-block">
+          <h2>The problem</h2>
+          <p>{p.caseStudy.problem}</p>
+          <h2>How it's built</h2>
+          <p>{p.caseStudy.architecture}</p>
+          <h2>Proof</h2>
+          <p>{p.caseStudy.proof}</p>
+          {p.highlights && p.highlights.length > 0 && (
+            <>
+              <h2>Highlights</h2>
+              <ul>
+                {p.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </>
+          )}
+          <div class="case-back-wrap">
+            <a class="case-back" href="/work">← Back to all projects</a>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>

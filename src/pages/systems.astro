@@ -2,70 +2,84 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TelemetryStrip from '../components/TelemetryStrip.astro';
 import { services } from '../lib/data';
+import '../styles/systems-grants.css';
 ---
 
 <BaseLayout
   title="Systems Directory · Creative Grace"
   description="Full directory of live creativegrace.tech subdomains, endpoints, and backend architecture: CG Trivia, Covenant Jury, Hackathon Command Center, Trac/FLOP monitors, and the PoA Fleet Console."
 >
-  <section class="section">
-    <div class="container">
-      <span class="eyebrow">Systems directory</span>
-      <h1 class="page-title">Live subdomains &amp; architecture map.</h1>
-      <p style="max-width: 68ch; color: var(--text-secondary);">
-        The root site is a static Cloudflare Pages deploy, zero shared failure domain with the fleet.
-        Everything below runs on a managed cloud host behind Caddy. Badges refresh from the edge cache.
-      </p>
-      <div style="margin: var(--space-8) 0;">
-        <TelemetryStrip heading={false} />
+  <div class="cg-systems">
+    <section class="section systems-hero">
+      <div class="container">
+        <span class="page-kicker">Systems directory</span>
+        <h1 class="page-title">Live subdomains &amp; architecture map.</h1>
+        <p class="page-lead">
+          The root site is a static Cloudflare Pages deploy, zero shared failure domain with the fleet.
+          Everything below runs on a managed cloud host behind Caddy. Badges refresh from the edge cache.
+        </p>
       </div>
+    </section>
 
-      <h2 style="margin-top: var(--space-10);">Service directory</h2>
-      <div style="overflow-x: auto;">
-        <table class="systems-table">
-          <thead>
-            <tr>
-              <th>Service</th>
-              <th>Subdomain</th>
-              <th>Backend</th>
-              <th>Edge probe</th>
-              <th>Key endpoints</th>
-            </tr>
-          </thead>
-          <tbody>
-            {services.map((s) => (
+    <section class="section systems-main">
+      <div class="container">
+        <div class="systems-telemetry">
+          <TelemetryStrip heading={false} />
+        </div>
+
+        <div class="systems-section-head">
+          <span class="page-kicker">Endpoints</span>
+          <h2>Service directory</h2>
+        </div>
+        <div class="systems-table-wrap">
+          <table class="systems-table">
+            <thead>
               <tr>
-                <td>{s.name}</td>
-                <td><a class="mono" href={s.url}>{s.subdomain}</a></td>
-                <td class="mono">{s.backend}</td>
-                <td class="mono">
-                  {s.probeInEdge && s.healthUrl
-                    ? `GET ${new URL(s.healthUrl).pathname}`
-                    : 'static card'}
-                </td>
-                <td class="mono">{s.endpoints.join(' · ')}</td>
+                <th>Service</th>
+                <th>Subdomain</th>
+                <th>Backend</th>
+                <th>Edge probe</th>
+                <th>Key endpoints</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {services.map((s) => (
+                <tr>
+                  <td>{s.name}</td>
+                  <td><a class="mono" href={s.url}>{s.subdomain}</a></td>
+                  <td class="mono">{s.backend}</td>
+                  <td class="mono">
+                    {s.probeInEdge && s.healthUrl
+                      ? `GET ${new URL(s.healthUrl).pathname}`
+                      : 'static card'}
+                  </td>
+                  <td class="mono">{s.endpoints.join(' · ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-      <h2 style="margin-top: var(--space-10);">How it's wired</h2>
-      <div class="prose-block">
-        <p>
-          <strong>creativegrace.tech</strong> (this site) is pure static HTML on Cloudflare Pages, it cannot
-          502 because there is no upstream process. Telemetry badges are served by a Cloudflare Pages
-          Function at <code class="mono">/api/telemetry</code> that probes the three live product health
-          endpoints server-side with a 4.5s timeout, a 60s edge cache, and 300s stale-while-revalidate,
-          so visitors never hit the VPS directly and there are no CORS issues.
-        </p>
-        <p>
-          The five subdomains resolve to a managed cloud host running Caddy as a modular reverse proxy:
-          per-service <code class="mono">.caddy</code> snippets, a canonical localhost port registry, and
-          process managers matched to each workload (systemd, pm2, Docker). Heavy fleet stats APIs like
-          PoA's <code class="mono">/api/stats</code> are deliberately never pulled into the homepage.
-        </p>
+        <div class="systems-section-head">
+          <span class="page-kicker">Architecture</span>
+          <h2>How it's wired</h2>
+        </div>
+        <div class="prose-block">
+          <p>
+            <strong>creativegrace.tech</strong> (this site) is pure static HTML on Cloudflare Pages, it cannot
+            502 because there is no upstream process. Telemetry badges are served by a Cloudflare Pages
+            Function at <code class="mono">/api/telemetry</code> that probes the three live product health
+            endpoints server-side with a 4.5s timeout, a 60s edge cache, and 300s stale-while-revalidate,
+            so visitors never hit the VPS directly and there are no CORS issues.
+          </p>
+          <p>
+            The five subdomains resolve to a managed cloud host running Caddy as a modular reverse proxy:
+            per-service <code class="mono">.caddy</code> snippets, a canonical localhost port registry, and
+            process managers matched to each workload (systemd, pm2, Docker). Heavy fleet stats APIs like
+            PoA's <code class="mono">/api/stats</code> are deliberately never pulled into the homepage.
+          </p>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>

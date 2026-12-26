@@ -2,32 +2,35 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CategoryBrowse from '../../components/CategoryBrowse.astro';
 import ProjectGrid from '../../components/ProjectGrid.astro';
+import '../../styles/work-lab.css';
 ---
 
 <BaseLayout
   title="All Projects · Creative Grace"
   description="Browse and filter all 16 Creative Grace systems across aerospace, AI agents, low-level systems, distributed systems, hackathons, and 3D studios."
 >
-  <section class="section" style="padding-bottom: 0;">
-    <div class="container">
-      <span class="eyebrow">Project catalogue</span>
-      <h1 class="page-title">All 16 shipped systems.</h1>
-      <p style="color: var(--text-secondary); max-width: 62ch; margin: 0;">
-        Filter by discipline or search across live production products, open-source tooling, and local builds.
-        Try the interactive calculators in the <a href="/lab">Aviation &amp; Orbital Lab</a> or check live service health in <a href="/systems">/systems</a>.
-      </p>
-    </div>
-  </section>
+  <div class="cg-work">
+    <section class="section work-hero">
+      <div class="container">
+        <span class="page-kicker">Project catalogue</span>
+        <h1 class="page-title">All 16 shipped systems.</h1>
+        <p class="page-lead">
+          Filter by discipline or search across live production products, open-source tooling, and local builds.
+          Try the interactive calculators in the <a href="/lab">Aviation &amp; Orbital Lab</a> or check live service health in <a href="/systems">/systems</a>.
+        </p>
+      </div>
+    </section>
 
-  <section class="section" id="categories" aria-label="Browse projects by category">
-    <div class="container">
-      <CategoryBrowse />
-    </div>
-  </section>
+    <section class="section" id="categories" aria-label="Browse projects by category">
+      <div class="container">
+        <CategoryBrowse />
+      </div>
+    </section>
 
-  <section class="section" id="projects" aria-label="Project showcase">
-    <div class="container">
-      <ProjectGrid />
-    </div>
-  </section>
+    <section class="section" id="projects" aria-label="Project showcase">
+      <div class="container">
+        <ProjectGrid />
+      </div>
+    </section>
+  </div>
 </BaseLayout>

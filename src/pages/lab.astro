@@ -1,20 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AerospaceLab from '../components/AerospaceLab.astro';
+import '../styles/work-lab.css';
 ---
 
 <BaseLayout
   title="Aviation & Orbital Lab · Creative Grace"
   description="Interactive Flight Fuel Reserve dispatch calculator and SkyPass satellite visibility window calculator."
 >
-  <section class="section" id="lab" aria-label="Interactive aviation and orbital lab">
-    <div class="container">
-      <span class="eyebrow">Aerospace tools</span>
-      <h1 class="page-title">Aviation &amp; Orbital Lab.</h1>
-      <p style="color: var(--text-secondary); max-width: 62ch; margin-bottom: var(--space-8);">
-        Interactive dispatch fuel math and satellite pass visibility geometry. Also try the <a href="/#education">crosswind heading lesson</a> on the homepage.
-      </p>
-      <AerospaceLab />
-    </div>
-  </section>
+  <div class="cg-lab">
+    <section class="section lab-hero" id="lab" aria-label="Interactive aviation and orbital lab">
+      <div class="container">
+        <span class="page-kicker">Aerospace tools</span>
+        <h1 class="page-title">Aviation &amp; Orbital Lab.</h1>
+        <p class="page-lead">
+          Interactive dispatch fuel math and satellite pass visibility geometry. Also try the <a href="/#education">crosswind heading lesson</a> on the homepage.
+        </p>
+      </div>
+    </section>
+
+    <section class="section lab-main" aria-label="Interactive calculators">
+      <div class="container">
+        <AerospaceLab />
+      </div>
+    </section>
+  </div>
 </BaseLayout>

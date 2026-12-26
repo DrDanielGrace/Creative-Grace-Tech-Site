@@ -63,7 +63,7 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
   .cat-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
+    gap: 16px;
   }
   @media (max-width: 1020px) {
     .cat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -77,14 +77,20 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
-    padding: var(--space-4);
-    background: var(--surface);
-    border: var(--hairline);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-card);
-    color: var(--text);
-    transition: border-color var(--dur-fast) var(--ease-out),
-                transform var(--dur-fast) var(--ease-out);
+    padding: 20px 22px;
+    background: #FFFFFF;
+    border: 1px solid #DDD8CE;
+    border-top: 2px solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    color: #303B55;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  :global(:root[data-theme="dark"]) .cat-tile {
+    background: #121D33;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-top-color: transparent;
+    color: #CFD7E7;
   }
   /* A subgrid item cannot be a size query container: narrow-tile adjustments
      use the viewport media query instead of @container. */
@@ -97,30 +103,48 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     }
   }
   @media (max-width: 420px) {
-    .cat-tile { padding: var(--space-3); gap: var(--space-2); }
-    .cat-desc { font-size: 0.8rem; }
+    .cat-tile { padding: 16px; gap: var(--space-2); }
+    .cat-desc { font-size: 0.82rem; }
   }
-  .cat-tile:hover { border-color: var(--accent-border); transform: translateY(-2px); }
+  .cat-tile:hover {
+    border-color: #3557B7;
+    border-top-color: #3557B7;
+    background: #EEF2FC;
+  }
+  :global(:root[data-theme="dark"]) .cat-tile:hover {
+    border-color: #93ADFF;
+    border-top-color: #93ADFF;
+    background: rgba(147, 173, 255, 0.08);
+  }
   .cat-tile-top {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
-  .cat-icon { color: var(--accent); flex: none; }
+  .cat-icon { color: #3557B7; flex: none; }
+  :global(:root[data-theme="dark"]) .cat-icon { color: #93ADFF; }
   .cat-tile-link {
-    font-family: var(--font-display);
+    font-family: "Bricolage Grotesque", var(--font-display);
     font-weight: 700;
-    font-size: 0.98rem;
-    color: var(--text);
+    font-size: 1.04rem;
+    letter-spacing: -0.015em;
+    color: #183469;
     text-decoration: none;
   }
+  :global(:root[data-theme="dark"]) .cat-tile-link { color: #F4F1EB; }
   .cat-tile-link::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: inherit;
+    border-radius: 0;
   }
-  .cat-desc { font-size: 0.85rem; color: var(--text-secondary); margin: 0; }
+  .cat-desc {
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: #5B6478;
+    margin: 0;
+  }
+  :global(:root[data-theme="dark"]) .cat-desc { color: #9BA7BE; }
   .cat-stats {
     display: flex;
     flex-wrap: wrap;
@@ -131,31 +155,19 @@ const tiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => {
     position: relative;
     z-index: 2;
     text-decoration: none;
-    color: var(--text-secondary);
+    color: #303B55;
+    border-radius: 0;
   }
+  :global(:root[data-theme="dark"]) .cat-hub-pill { color: #CFD7E7; }
   .cat-hub-pill:hover {
-    border-color: var(--accent-border);
-    color: var(--accent);
+    border-color: #3557B7;
+    color: #183469;
+    background: #FFFFFF;
   }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .cat-tile::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        240px circle at var(--mx, 50%) var(--my, 50%),
-        color-mix(in srgb, var(--accent) 16%, transparent),
-        transparent 70%
-      );
-      opacity: 0;
-      transition: opacity 0.25s var(--ease-out);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .cat-tile:hover::before { opacity: 1; }
-    .cat-tile > * { position: relative; z-index: 1; }
-    .cat-hub-pill { z-index: 2; }
+  :global(:root[data-theme="dark"]) .cat-hub-pill:hover {
+    border-color: #93ADFF;
+    color: #FFFFFF;
+    background: rgba(147, 173, 255, 0.14);
   }
 </style>
 
